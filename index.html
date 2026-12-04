@@ -431,7 +431,7 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .pic.plain .scope{display:none}#inspect .pic.plain{cursor:ew-resize}
 #inspect .viewlab{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.66);padding:5px 9px;border-radius:3px;z-index:4;pointer-events:none;white-space:nowrap}
 /* compare: another version lies over the work, cut at a divider she drags */
-#inspect .cmp{position:absolute;inset:0;overflow:hidden;display:none;pointer-events:none;z-index:1;clip-path:inset(0 0 0 var(--cx,50%))}#inspect .cmp img{display:block;width:100%;height:100%;object-fit:cover}
+#inspect .cmp{position:absolute;inset:0;overflow:hidden;display:none;pointer-events:none;z-index:1;clip-path:inset(0 0 0 var(--cx,50%))}#inspect .cmp{background:#0d0e12}#inspect .cmp img{display:block;width:100%;height:100%;object-fit:contain}
 #inspect .cmpbar{position:absolute;top:0;bottom:0;left:var(--cx,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 14px rgba(143,240,255,.8);display:none;pointer-events:none;z-index:4}
 #inspect .cmpbar::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;font:700 11px var(--mono);padding:6px 6px;border-radius:12px;white-space:nowrap}
 #inspect .cmplab{position:absolute;top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:3px;z-index:4;display:none;pointer-events:none}#inspect .cmplab.l{left:8px}#inspect .cmplab.r{right:8px}
@@ -1443,15 +1443,16 @@ $('#vClose').addEventListener('click', closeViewer);
 /* the examination: the picture fills the room under her scope. Four tools; each mark shows under only one of them.
    The signal bars say how close she is to something. Hold the scope still on it with the right tool and it is hers, circled in red pen. */
 let INS = null;
-function openImage(w){ w.opened++; closeViewer(); const pic = $('#iPic'); pic.replaceChildren(); if (INS) cancelAnimationFrame(INS.raf);
+function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !== w) PREV_W = LAST_OPEN; LAST_OPEN = w; const pic = $('#iPic'); pic.replaceChildren(); if (INS) cancelAnimationFrame(INS.raf);
   const img = document.createElement('img'); img.src = w.src; img.alt = w.title; img.draggable = false;
   const scope = el('div', 'scope'), sin = el('div', 'sin'), a = document.createElement('img'), b = document.createElement('img'); a.src = b.src = w.src; a.alt = b.alt = ''; a.draggable = b.draggable = false; b.className = 'flip';
   const gr = document.createElement('canvas'); gr.className = 'gr'; sin.append(a, b, xrayLayer(w), gr);
   if (PATTERN[w.id]){ const dc = document.createElement('img'); dc.className = 'dc'; dc.src = PATTERN[w.id].view; dc.alt = ''; dc.draggable = false; sin.append(dc); } scope.append(sin, el('div', 'ring'), el('div', 'xh'), el('div', 'lbl')); pic.append(img, scope, el('span', 'viewlab'));
-  const ref = REF[w.id]; if (ref){ const cmp = el('div', 'cmp'), ci = document.createElement('img'); ci.src = ref[0]; ci.alt = ''; ci.draggable = false; cmp.appendChild(ci); pic.append(cmp, el('div', 'cmpbar'), el('span', 'cmplab l', 'this work'), el('span', 'cmplab r', ref[1])); pic.style.setProperty('--cx', '50%'); }
+  /* Compare holds this look against the one she examined before it */
+  const prevW = PREV_W && PREV_W !== w ? PREV_W : null, ref = prevW ? [prevW.src, prevW.title] : null; if (ref){ const cmp = el('div', 'cmp'), ci = document.createElement('img'); ci.src = ref[0]; ci.alt = ''; ci.draggable = false; cmp.appendChild(ci); pic.append(cmp, el('div', 'cmpbar'), el('span', 'cmplab l', 'this work'), el('span', 'cmplab r', ref[1])); pic.style.setProperty('--cx', '50%'); }
   INS = { w, pic, img, scope, sin, ref, tool: INS ? INS.tool : 'loupe', dwell: 0, near: null, wrongT: 0, hintFor: null, last: null, raf: 0, ask: null, cmin: 0.5, cmax: 0.5, angle: 0, level: null, drag: null, hseen: new Set(), sideHint: false }; insAsk(null);
   $('#iName').textContent = `${w.id}.jpg`; $('#iTag').textContent = 'tag: ' + (w.shown ? MAKER_TXT[w.shown] : 'blank');
-  INS.tools = toolsFor(w); if (!INS.tools.some(t => t.k === INS.tool)) INS.tool = 'loupe'; const tl = $('#iTools'); tl.replaceChildren(); INS.tools.forEach((t, i) => { const bt = el('button', 'tool'); bt.type = 'button'; bt.dataset.k = t.k; bt.innerHTML = `${t.svg}<span>${t.name}</span><small>${t.sub}</small><kbd>${i + 1}</kbd>`; bt.addEventListener('click', () => setTool(t.k)); bt.classList.toggle('na', (t.k === 'turn' && !TURNS[w.id]) || (t.k === 'history' && !HIST[w.id]) || (t.k === 'compare' && !REF[w.id])); tl.appendChild(bt); });
+  INS.tools = toolsFor(w); if (!INS.tools.some(t => t.k === INS.tool)) INS.tool = 'loupe'; const tl = $('#iTools'); tl.replaceChildren(); INS.tools.forEach((t, i) => { const bt = el('button', 'tool'); bt.type = 'button'; bt.dataset.k = t.k; bt.innerHTML = `${t.svg}<span>${t.name}</span><small>${t.sub}</small><kbd>${i + 1}</kbd>`; bt.addEventListener('click', () => setTool(t.k)); bt.classList.toggle('na', (t.k === 'turn' && !TURNS[w.id]) || (t.k === 'history' && !HIST[w.id]) || (t.k === 'compare' && !ref)); tl.appendChild(bt); });
   { const sb = el('button', 'tool snap'); sb.type = 'button'; sb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.5 8h3.2l1.8-2.6h7l1.8 2.6h3.2v11h-17z"/><circle cx="12" cy="13.2" r="3.6"/></svg><span>Snap</span><kbd>P</kbd>'; sb.title = 'Snapshot of what the lens shows (P)'; sb.addEventListener('click', snap);
     /* not on the tool rail: a small camera button on the picture itself, there only while she's zoomed in with the Loupe or Grain */
     sb.classList.add('fab'); $('#iStage .snap')?.remove(); $('#iStage').appendChild(sb); }
@@ -1548,7 +1549,7 @@ function setTool(k){ if (!INS) return; INS.tool = k; INS.dwell = 0; INS.hintFor 
   if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l < 5; l++) new Image().src = histSrc(HIST[w.id][0], l);
   if (INS.ask) return;
   if (INS.ready && SNAP_TOOLS.includes(k) && !SNAP.hinted && !w.verdict){ SNAP.hinted = true; insStatus('Press P (or Snap) to keep what the lens shows. It goes into your notebook.'); return; }
-  if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}.` : 'No other version of this one in the Archive.');
+  if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}.` : 'Nothing to compare yet: examine another look first, then come back.');
   else if (turn) insStatus(TURNS[w.id] ? 'Drag to turn it (or ← →). Leave it on a side, then use any tool there.' : 'The Archive has only one side of this one.');
   else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
   else if (pat) insStatus('Deconstruct: move the lens over the garment to see the flat pattern pieces it was cut from.');
@@ -1594,6 +1595,8 @@ function drawPen(c, anim){ if (!INS) return; const d = el('div', 'pen ' + (c.x <
   if (!anim){ const p = d.querySelector('path'); p.style.animation = 'none'; p.style.strokeDashoffset = 0; s.style.animation = 'none'; s.style.opacity = 1; } INS.pic.appendChild(d); }
 function insMarks(){ if (!INS) return; const w = INS.w, got = w.clues.filter(c => c.got); $('#iCount').textContent = `${got.length} / ${w.clues.length} marks`; $('#iMarks').replaceChildren(...got.map(c => { const s = el('span', c.exposed ? 'fake' : c.lensed ? 'real' : '', c.text + (c.read ? ` · ${READ_TXT[c.read]}` : ' · ?')); if (c.read) s.dataset.r = c.read; s.title = 'read it again'; s.addEventListener('click', () => { if (!w.verdict && INS && !INS.ask) askRead(w, c); }); return s; })); }
 function insStatus(t, warm){ const s = $('#iStatus'); s.textContent = t; s.classList.toggle('warm', !!warm); }
+/* the look she examined before this one (the last different one), for Compare */
+let PREV_W = null, LAST_OPEN = null;
 function closeInspect(){ if (!INS && $('#inspect').hidden) return; if (INS) cancelAnimationFrame(INS.raf); $('#inspect').hidden = true; INS = null; if (!$('#world').hidden) render(); }
 $('#iClose').addEventListener('click', closeInspect);
 /* the notebook in the scope: on a narrow screen the question page opens over the picture and closes again; on a wide one it is already beside it, so it scrolls to the top and flashes */

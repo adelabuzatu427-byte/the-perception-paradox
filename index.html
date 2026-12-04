@@ -1545,7 +1545,7 @@ function setTool(k){ if (!INS) return; INS.tool = k; INS.dwell = 0; INS.hintFor 
   INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); INS.pic.classList.toggle('plain', turn || hist); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
   if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l < 5; l++) new Image().src = histSrc(HIST[w.id][0], l);
   if (INS.ask) return;
-  if (INS.ready && SNAP_TOOLS.includes(k) && !SNAP.hinted && !w.verdict){ SNAP.hinted = true; insStatus('Zoomed in. Press P (or Snap) to keep what the lens shows for your page.'); return; }
+  if (INS.ready && SNAP_TOOLS.includes(k) && !SNAP.hinted && !w.verdict){ SNAP.hinted = true; insStatus('Press P (or Snap) to keep what the lens shows. It goes into your notebook.'); return; }
   if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}.` : 'No other version of this one in the Archive.');
   else if (turn) insStatus(TURNS[w.id] ? 'Drag to turn it (or ← →). Leave it on a side, then use any tool there.' : 'The Archive has only one side of this one.');
   else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
@@ -1572,9 +1572,8 @@ function askRead(w, c){ if (!INS || w.verdict) return; insAsk(`“${c.text}” W
 const MARKS_OFF = true;
 function insTick(dt){ const I = INS, w = I.w; const bars = [...$('#iSig').children], sig = v => bars.forEach((b, i) => b.classList.toggle('on', i < Math.round(v * 5)));
   if (I.tool === 'xray' && I.last && !I.ask && !w.verdict) xrayTick(dt);
-  /* Deconstruct: once she has looked under the garment for a few seconds, the scope asks what the pieces tell her */
-  if (I.tool === 'pattern' && I.last && !I.ask && !w.verdict){ if (!w.patUsed){ w.patUsed = 0; note(w, 'deconstructed it under the lens'); } w.patUsed += dt;
-    if (!w.patSaw && w.patUsed > 2.5) insAsk('What do the pieces tell you?', PAT_SAW, v => { w.patSaw = v; note(w, `deconstructed: ${PAT_SAW.find(x => x[0] === v)[1]}`); insStatus('Noted on your page. Keep looking, or pick another tool.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); }
+  /* Deconstruct: no question. She looks at the pattern under the garment and makes of it what she will (and can snap it) */
+  if (I.tool === 'pattern' && I.last && !w.verdict && !w.patUsed){ w.patUsed = 1; note(w, 'deconstructed it under the lens'); }
   /* no ready-made marks: the scope never finds anything for her or tells her what it means. She looks, and snaps (P) what she sees in her own words */
   if (MARKS_OFF){ I.dwell = 0; I.scope.style.setProperty('--p', 0); I.scope.classList.remove('hot'); sig(0); return; }
   if (!I.last || w.verdict || I.ask || ['compare', 'turn', 'history', 'xray', 'pattern'].includes(I.tool)){ I.dwell = 0; I.scope.style.setProperty('--p', 0); I.scope.classList.remove('hot'); sig(0); return; }

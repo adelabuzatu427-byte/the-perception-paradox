@@ -1216,7 +1216,7 @@ const SURE_TXT = ['', 'a guess', 'not very', 'fairly', 'sure', 'certain'];
 function photo(src, cls = 'photo'){ const sp = el('span', cls); const img = document.createElement('img'); img.src = src; img.alt = ''; img.draggable = false; sp.appendChild(img); return sp; }
 let HEADSET_AT = null;
 function gameClock(){ return ''; if (!HEADSET_AT) return '23:58'; const mins = 58 + Math.min(361, (performance.now() - HEADSET_AT) / 1000 / 60 * 12); const h = (23 + Math.floor(mins / 60)) % 24, m = Math.floor(mins % 60); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; }
-function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = WORKS.indexOf(w), filed = !!w.verdict, hall = GNAME[w.cat], marks = w.clues.filter(c => c.got), found = w.frags.filter(f => f.found), gutLocked = filed || marks.length > 0;
+function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = WORKS.indexOf(w), filed = !!w.verdict, hall = GNAME[w.cat], marks = w.clues.filter(c => c.got), found = w.frags.filter(f => f.found && f.read) /* only files she has actually seen in recovered info */, gutLocked = filed || marks.length > 0;
   const close = el('button', 'pclose', 'close'); close.type = 'button'; close.addEventListener('click', () => { if (document.body.classList.contains('nbq')) closeQs(); else { document.body.classList.remove('paperopen'); syncNbBtn(); } }); P.append(close);
   /* opened from the notebook: one tab per look, to move between their question pages */
   /* only the looks she has opened have a page in her notebook */
@@ -1245,7 +1245,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
     P.append(aBtn, el('p', 'pl plock', 'Answer who, how sure and whether you like it. Then the tools and the files open, and B · What I found.')); check(); return; }
   /* 2 · what she found. She says what each clue points to, then puts the finding in her own words */
   sec('B · What I found', filed ? '' : 'say what each clue points to');
-  if (!marks.length && !found.length) line(el('span', 'k', 'nothing yet. Look closely, snap what you notice, open its files.'));
+  if (!marks.length && !found.length && !(w.snaps || []).length) line(el('span', 'k', 'Nothing yet. Use the tools and snap (P) what you notice, and open the recovered info folder. What you find shows up here.'));
   marks.forEach(c => { const db = c.doubt && !c.exposed, p = el('p', 'pl ev'), t = el('span', (c.exposed ? 'dim' : c.lensed ? 'ok' : '') + (db ? ' doubt' : ''), `“${c.text}”${db ? ' ?' : ''}`);
     if (db && !filed){ t.title = 'trust it again'; t.style.cursor = 'pointer'; t.addEventListener('click', () => { c.doubt = false; note(w, `trust again: “${c.text}”`); renderPaper(w); }); }
     p.append(el('span', 'k', 'mark: '), t); P.append(p);
@@ -1263,7 +1263,6 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
     if (!filed){ const x = el('button', 'snapx', 'remove'); x.type = 'button'; x.addEventListener('click', () => { w.snaps.splice(k, 1); note(w, 'took a snapshot off the page'); renderPaper(w); }); box.append(x); }
     row.append(im, box); P.append(row); });
   if (!SNAP.ever && !filed && (marks.length || w.opened)) line(el('span', 'k', 'tip: zoom in with the Loupe, press P to snap a detail onto this page.'));
-  if (found.length < w.frags.length && !filed) line(el('span', 'k', `files opened: ${found.length} of ${w.frags.length}`));
   if (w.cmpSaw) line(el('span', 'k', 'compared: '), w.cmpSaw === 'nothing' ? 'nothing changed that I can see.' : `${CMP_SAW.find(x => x[0] === w.cmpSaw)[1]} changed.`);
   if (w.xraySaw) line(el('span', 'k', 'x-ray: '), `${XR_SAW.find(x => x[0] === w.xraySaw)[1]} underneath.`);
   if (w.histSaw) line(el('span', 'k', 'in its series: '), `${HIST_SAW.find(x => x[0] === w.histSaw)[1]}.`);
@@ -1678,7 +1677,7 @@ function openRecovered(w){ const box = el('div', 'reclist');
     if (f.img && !f.exposed){ const im = document.createElement('img'); im.src = f.img; im.alt = ''; row.append(im); } else row.append(el('i', 'recicon', /\.(txt|log)$/.test(f.name) ? 'TXT' : 'FILE'));
     const tx = el('div', 'rectx'); tx.append(el('b', null, f.name), el('span', null, f.exposed ? 'Pip: forged' : f.text)); if (f.lensed) tx.append(el('em', null, 'proven real'));
     row.append(tx); row.addEventListener('click', () => openFrag(w, f)); box.append(row); });
-  openWin('recovered info', box); }
+  openWin('recovered info', box); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
 function takeKey(id){ KEYS.got = KEYS.got || {}; if (KEYS.got[id]){ toast('Already taken'); return; } KEYS.got[id] = true; KEYS.v++; $('#keys').textContent = KEYS.v; toast('Lens key · press L in a frame'); render(); }
 function openFrag(w, f){ if (!f.read){ f.read = true; note(w, `read ${f.name}: ${f.text.toLowerCase()}`); } const box = document.createElement('div'); box.style.display = 'grid'; box.style.gap = '12px';
   const p = document.createElement('div'); p.className = 'body'; p.textContent = f.text;

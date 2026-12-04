@@ -1322,17 +1322,18 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   ask('Which clue settles it for you?', sel(wopts, () => w.weigh, v => { w.weigh = v; check(); }, bDone, 'pick one'));
   const bReady = () => !!(w.q2 && w.q2.length >= 6 && sus && w.finalSure && w.weigh);
   if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!bReady()) return; w.bDone = true; note(w, `concluded: ${MAKER_TXT[sus]}, ${SURE_TXT[w.finalSure]}`); renderPaper(w); });
-    P.append(bBtn, el('p', 'pl plock', 'Write your conclusion and say who made it. Then C · My call opens.')); check(); return; }
+    P.append(bBtn, el('p', 'pl plock', 'Write your conclusion and say who made it. Then C · My call opens: rate it again and say if it goes in the magazine.')); check(); return; }
   /* C · knowing what she concluded: would it go in the magazine, and does she like it now? */
   sec('C · My call');
   const mk = lcMk(sus);
-  ask(`You think it’s ${mk}. Would you place it in the magazine?`, sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one'));
-  ask(`Knowing it’s ${mk}, how much do you like it now?`, stars(() => w.rate2, v => { w.rate2 = v; }, filed));
+  /* first the new rating, then whether it goes in the magazine */
+  ask(`You think it’s ${mk}. How much do you like it now?`, stars(() => w.rate2, v => { w.rate2 = v; }, filed));
+  ask('Would you consider having it in the magazine?', sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one'));
   /* no ink to stake any more: each call counts the same */
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.ifAI && 'the magazine question', !w.rate2 && 'your new rating'].filter(Boolean);
+  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.rate2 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }

@@ -6,14 +6,6 @@
 
 ---
 
-## The story
-
-Lumi is an editor at *Glitch* magazine, checking the final details of issue 08, "the future issue," before it goes out the next day. Then, suddenly, something goes wrong with her computer. The names of who made each work get mixed up, and some of the images disappear from the drive. She has one night to fix everything.
-
-The Archive, the magazine's computer, still has the pictures in its memory. But its memory has gaps, and where it forgot, it filled in. The only way to save the issue in time is to go inside that memory and find them.
-
-Inside, Lumi walks across the board of the computer, past its memory, its cooler and its power supply, to the banks where the works are kept. The Archive talks to her from its tower of screens at the core. She has to examine every work, gather her own evidence, and decide who really made it before morning.
-
 ## How to play
 
 1. **Look first.** Before you examine a work, give your gut call on your report page: who made it, how sure you are, and whether you like it.

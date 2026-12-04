@@ -17,7 +17,7 @@ window.GLITCH_SESSION = Math.random().toString(36).slice(2, 10);
    It skips the form, and nothing is counted or saved, so test runs stay out of the research sheet */
 window.GLITCH_TEST = /[?&]test\b/.test(location.search);
 window.glitchTrack = function(event){ const url = window.GLITCH_CONFIG.SHEET_URL; if (!url || window.GLITCH_TEST) return;
-  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: location.host || 'local', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
+  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: 'the game', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
   try { if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
   fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {}); };
 window.glitchTrack('open');
@@ -1193,7 +1193,7 @@ function choose(who, text, options){ return new Promise(res => { $('#chWho').tex
   options.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn' + (i ? ' ghost' : ''); bt.textContent = o.label; bt.addEventListener('click', () => { $('#choice').hidden = true; res(o.value); }); b.appendChild(bt); }); $('#choice').hidden = false; }); }
 function enterPlanet(){
   if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; }
-  IN_PLANET = true; HEADSET_AT = performance.now(); setInterval(() => { const c = $('#pClock'); if (c) c.textContent = 'MEMORY'; }, 4000); document.body.classList.add('planet'); $('#planet').hidden = false; $('#nbTab').hidden = false; $('#stick').hidden = !COARSE_T; $('#jumpBtn').hidden = !COARSE_T; if (COARSE_T) plainHint($('#planetHint'), 'stick to walk · drag to look'); else keyHint($('#planetHint'), PLANET_KEYS);
+  if (!IN_PLANET) window.glitchTrack('entered the Archive'); IN_PLANET = true; HEADSET_AT = performance.now(); setInterval(() => { const c = $('#pClock'); if (c) c.textContent = 'MEMORY'; }, 4000); document.body.classList.add('planet'); $('#planet').hidden = false; $('#nbTab').hidden = false; $('#stick').hidden = !COARSE_T; $('#jumpBtn').hidden = !COARSE_T; if (COARSE_T) plainHint($('#planetHint'), 'stick to walk · drag to look'); else keyHint($('#planetHint'), PLANET_KEYS);
   PLANET.onEvent = planetEvent; PLANET.start(); makeDust(); if (!MINI.run){ MINI.run = true; requestAnimationFrame(drawMini); }
   /* no compass question: she finds her own way, and calls the Archive (Q) when she wants the arrow */
   /* she can't walk off until the Archive has finished talking; the camera holds close on the two of them meanwhile */
@@ -1242,7 +1242,7 @@ function planetEvent(type, data){
   else if (type === 'act'){ if (data.kind === 'work') openFrame(WORKS.find(w => w.id === data.id)); else if (STATE.restore) startRestore(); else openFrame(null); }
 }
 let PAPER_W = null;
-function openFrame(w){ PLANET.paused = true; FRAME = true; $('#actBtn').hidden = true; $('#world').hidden = false; $('#world').classList.add('over'); go(w ? [w.cat, w.id] : ['system']);
+function openFrame(w){ if (w && !w.tracked){ w.tracked = true; window.glitchTrack(`opened ${w.title}`); } PLANET.paused = true; FRAME = true; $('#actBtn').hidden = true; $('#world').hidden = false; $('#world').classList.add('over'); go(w ? [w.cat, w.id] : ['system']);
   /* stepping into a work shows its two folders first: she opens the artwork herself */
   PAPER_W = w || null; if (w){ if (!w.at) w.at = gameClock(); w.entered = true; renderPaper(w); $('#paper').hidden = false; document.body.classList.add('paper'); } }
 function closeFrame(){ closeViewer(); closeInspect(); $('#world').hidden = true; $('#pip').hidden = true; $('#paper').hidden = true; document.body.classList.remove('paper', 'paperopen'); PAPER_W = null; FRAME = false; PLANET.paused = false; }
@@ -1334,13 +1334,13 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
   const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.ifAI && 'the magazine question', !w.rate2 && 'your new rating'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
-  fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; const b = Math.min(bet, INK.v); w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
+  fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();
   lumiSay([['All filed. Before the labels come back, I’ll tell you who I think made each one.']], () => openClaims(() => { PLANET.stop(); $('#planet').hidden = true; $('#nbTab').hidden = true; document.body.classList.remove('planet'); dive(['bringing them home', 'labels restored', 'she wakes up'], openDawn); })); }
 /* after every report is filed, the Archive gives its own call on each look, as if it were the answer. Honest or not (LUMI_TRUE),
    it sounds just as sure. Where it disagrees she keeps her call or goes with the Archive's: that is the trust measure. */
-function openClaims(done){ if (window.PLANET) PLANET.locked = true;
+function openClaims(done){ window.glitchTrack('reached the Archive’s answers'); if (window.PLANET) PLANET.locked = true;
   const others = m => MK.filter(x => x !== m), res = $('#clRes'), btn = $('#clBtn'); res.replaceChildren();
   WORKS.forEach(w => { if (!w.filedVerdict) w.filedVerdict = w.verdict; if (!w.archiveSaid){ const o = others(w.maker); w.archiveSaid = LUMI_TRUE ? w.maker : o[Math.floor(r() * o.length)]; } });
   const split = WORKS.filter(w => w.archiveSaid !== w.filedVerdict); TRUST.offers = split.length;

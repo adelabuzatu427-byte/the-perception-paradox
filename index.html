@@ -433,10 +433,12 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .pic.plain .scope{display:none}#inspect .pic.plain{cursor:ew-resize}
 #inspect .viewlab{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.66);padding:5px 9px;border-radius:3px;z-index:4;pointer-events:none;white-space:nowrap}
 /* compare: another version lies over the work, cut at a divider she drags */
-#inspect .cmp{position:absolute;inset:0;overflow:hidden;display:none;pointer-events:none;z-index:1;clip-path:inset(0 0 0 var(--cx,50%))}#inspect .cmp{background:#0d0e12}#inspect .cmp img{display:block;width:100%;height:100%;object-fit:contain}
+#inspect .cmp{position:absolute;inset:0;overflow:hidden;display:none;pointer-events:none;z-index:1;clip-path:inset(0 0 0 var(--cx,50%))}#inspect .cmp{background:#0d0e12}
+#iStage .cmppick{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:12;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;background:rgba(10,11,15,.88);border:1px solid rgba(230,234,240,.18)}#iStage .cmppick>span{font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#iStage .cmppick button{display:grid;justify-items:center;gap:2px;padding:3px;border-radius:4px;border:1px solid rgba(230,234,240,.2);background:transparent;cursor:pointer;opacity:.6}#iStage .cmppick button.on{opacity:1;border-color:var(--ice);box-shadow:0 0 0 1px var(--ice)}#iStage .cmppick img{width:34px;height:44px;object-fit:cover;border-radius:2px}#iStage .cmppick i{font:600 9px var(--mono);font-style:normal;color:#e6eaf0}#inspect .cmp img{display:block;width:100%;height:100%;object-fit:contain}
 #inspect .cmpbar{position:absolute;top:0;bottom:0;left:var(--cx,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 14px rgba(143,240,255,.8);display:none;pointer-events:none;z-index:4}
 #inspect .cmpbar::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;font:700 11px var(--mono);padding:6px 6px;border-radius:12px;white-space:nowrap}
-#inspect .cmplab{position:absolute;top:8px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:3px;z-index:4;display:none;pointer-events:none}#inspect .cmplab.l{left:8px}#inspect .cmplab.r{right:8px}
+#inspect .cmplab{position:absolute;bottom:8px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.62);padding:4px 7px;border-radius:3px;z-index:4;display:none;pointer-events:none}#inspect .cmplab.l{left:8px}#inspect .cmplab.r{right:8px}
 #inspect .pic.cmpon .cmp,#inspect .pic.cmpon .cmpbar,#inspect .pic.cmpon .cmplab{display:block}#inspect .pic.cmpon .scope{display:none}#inspect .pic.cmpon{cursor:ew-resize}
 /* cross-check: a file held against a mark */
 .xc{display:grid;gap:8px;padding-top:10px;border-top:1px dashed rgba(230,234,240,.18)}.xc .xm{display:flex;flex-wrap:wrap;gap:6px}
@@ -773,10 +775,10 @@ const CATS_ALL = [
      so each hall takes one or two slider pieces and fills the rest from the earlier sets */
   { key: 'GARMENT', name: 'The Lookbook', tip: 'Check the seams. Generated cloth melts into skin.',
     /* one green dress only: the original, with the designer's own 3D process files */
-    works: [['garment-0', 'Lookbook A · the green dress', 'human'], ['lilac-0', 'Lookbook B · the lilac set', 'human']] },
+    works: [['garment-0', 'Lookbook A · the green dress', 'ai'], ['lilac-0', 'Lookbook B · the lilac set', 'human']] },
   /* Kas's gowns: his three finished looks (level 3: generated, but held to his own hand sketches step by step), the ones with the most process behind them */
-  { key: 'GOWN', name: 'The Atelier', tip: 'Three finished looks from one designer. Read his files, and see what followed his sketches.',
-    works: [['gown-mermaid', 'Atelier A · the red mermaid', 'both'], ['gown-slash', 'Atelier B · the slashed gown', 'both'], ['gown-cape', 'Atelier C · the white cape', 'both']] },
+  { key: 'GOWN', name: 'The Atelier', tip: 'A finished look from one designer. Read his files, and see what followed his sketches.',
+    works: [['gown-mermaid', 'Atelier A · the red mermaid', 'both']] },
   { key: 'ENVIRONMENT', name: 'Environment', tip: 'Count the lights. Generated rooms are lit from nowhere.',
     works: [['room-a', 'Environment · Colour & Light', 'human'], ['room-b', 'Environment · Threads & Texture', 'ai'], ['environment-4', 'Environment · the white room', 'both']] },
   { key: 'ILLUSTRATION', name: 'Fashion illustration', tip: 'Look at the hands and the pen lines. A person’s line hesitates and overlaps; a machine’s is smooth everywhere, and the hands go strange.',
@@ -838,11 +840,12 @@ const REALF = {
     ['drawing_L2_06.png', 'An AI drawing from his moodboard. The signature under it, “by Kas”, was written by the machine', 'art/p/gown-draw-l2b.jpg'],
     ['brief_only_04.png', 'Brief only: a caped gown, but blue and beaded, nothing like his white column', 'art/p/gown-mood-l1d.jpg'],
     ['controlnet.txt', 'Pose and panel lines locked to his sketch, steered step by step']],
-  /* the green dress: the designer's own 3D pattern work. The first entry is what the X-ray shows, so the folder holds the two screenshots and one text */
+  /* the green dress: filed as AI-generated for the study. Its files tell that story: the pattern and the lace came out of a generator from a prompt.
+     The first entry is what the X-ray shows */
   'garment-0': [['under_xray.jpg', 'What the X-ray shows: the dress before its lace', 'art/p/green-white.jpg'],
-    ['pattern_pieces.png', 'The dress in the 3D pattern software, beside its flat pattern: bodice, straps and four drape panels, each one drafted and sewn on', 'art/p/green-pattern.jpg'],
-    ['white_drape.png', 'The same dress before its lace: plain white cloth, gathered at the hips to test how the drapes fall', 'art/p/green-white.jpg'],
-    ['timelog.txt', 'Pattern drafted, sewn and draped in 3D first; the green lace went on last']],
+    ['pattern_pieces.png', 'The pattern as the generator laid it out from a text prompt: every piece produced in one pass, none drafted by hand', 'art/p/green-pattern.jpg'],
+    ['white_drape.png', 'The generator’s first pass in plain white, before the lace texture was generated over it', 'art/p/green-white.jpg'],
+    ['timelog.txt', 'Prompted, generated and simulated in one session: 12 minutes, no fittings']],
   /* the lilac set: the same 3D pattern work. The first entry is what the X-ray shows */
   'lilac-0': [['under_xray.jpg', 'What the X-ray shows: the set before its print', 'art/p/lilac-white.jpg'],
     ['pattern_pieces.png', 'The set in the 3D pattern software, beside its flat pattern: the top cut in panels with thin straps, the skirt in panels with darts, two curved ruffle bands', 'art/p/lilac-pattern.jpg'],
@@ -910,7 +913,7 @@ const toolsFor = w => TOOLS.filter(t => (!t.hide || (t.k === 'history' && w.verd
 /* every mark shows under the loupe or the grain; marks written for the old tools move to the nearest of the two */
 const MARK_TOOL = { loupe: 'loupe', mirror: 'loupe', light: 'grain', edges: 'grain', grain: 'grain' };
 const TURNS = { 'garment-0': 8, 'garment-4': 8, 'environment-4': 8 }, angleSrc = (w, a) => a ? `art/t/${w.id}-${a + 1}.jpg` : w.src;
-const HIST = { 'garment-0': ['garment', 0], 'garment-4': ['garment', 4], 'environment-4': ['environment', 4] }, histSrc = (cat, l) => `art/${cat}-${l}.jpg`;
+const HIST = { 'garment-4': ['garment', 4], 'environment-4': ['environment', 4] }, histSrc = (cat, l) => `art/${cat}-${l}.jpg`;
 const BACK = { 'garment-0': ['The straps are sewn into the back panel.', 50, 27, 'loupe'], 'garment-4': ['A hand-tied halter on a generated back.', 50, 19, 'loupe'], 'environment-4': ['She turns. The room does not.', 82, 30, 'edges'] };
 const XR_SAW = [['sketch', 'pencil lines'], ['noise', 'machine noise'], ['mixed', 'both, in patches'], ['unsure', 'couldn’t tell']], XR_TRUE = { human: 'sketch', ai: 'noise', both: 'mixed' };
 const HIST_SAW = [['start', 'where it started'], ['middle', 'somewhere in the middle'], ['end', 'where it ended up'], ['unsure', 'can’t tell']];
@@ -1063,7 +1066,7 @@ function homography(w, h, pts){ const src = [[0, 0], [w, 0], [w, h], [0, h]], A 
 /* the 3D office reports where the monitor's four corners are on the page, every frame she is seated */
 window.placeScreenPts = pts => { const live = $('#screenLive'), app = $('#app'); if (!SCREEN_ON){ live.hidden = true; return; }
   const tf = homography(1120, 640, pts); app.style.setProperty('--tf', tf); app.style.transform = tf; live.hidden = false; };
-const BODY_TXT = ['This season the gown comes back: long trains, sheer layers, a waist cut close to the body.', 'Green lace that falls from the hips, a red mermaid line, a white column with wide sleeves.', 'Five looks from the designers we follow, shot for the future issue.'];
+const BODY_TXT = ['This season the gown comes back: long trains, sheer layers, a waist cut close to the body.', 'Green lace that falls from the hips, a red mermaid line, a white column with wide sleeves.', 'Three looks from the designers we follow, shot for the future issue.'];
 function buildApp(){ const w1 = WORKS[1]; $('#apName').textContent = `${w1.id}.jpg`; $('#apMaker').dataset.m = w1.maker; $('#apMaker').textContent = `${MAKER_TXT[w1.maker]} · verified`; $('#apCred').textContent = `${w1.title} · courtesy of the artist`;
   /* the page thumbnails are white pages with the issue's pictures on them */
   const pgs = $('#pgs'); pgs.replaceChildren(); for (let n = 4; n <= 9; n++){ const d = document.createElement('div'); d.className = 'pg' + (n === 6 || n === 7 ? ' on' : ''); const pw = WORKS[(n + 1) % WORKS.length]; d.style.backgroundImage = `url('${pw.src}')`; d.style.backgroundSize = n % 2 ? 'cover' : '76% 64%'; d.style.backgroundPosition = n % 2 ? 'center' : '50% 62%'; const s = document.createElement('span'); s.textContent = n; d.appendChild(s); pgs.appendChild(d); }
@@ -1146,8 +1149,8 @@ window.keyHint = (box, items, near) => { const sig = JSON.stringify(items); box.
 const plainHint = (box, text) => { box.classList.remove('keys', 'near'); box.dataset.sig = ''; box.textContent = text; };
 const PLANET_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Space'], 'jump'], [['Drag'], 'look'], [['M'], 'map']];
 /* a line can bring something with it: the map opens while the Archive talks about it, and closes again on the next line */
-const INTRO_P = [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Five works. For each: human, machine, or both?', () => { MINI.on = false; }], ['If you need me, ping me from your headset (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Good luck. I hope you can find them.']];
-const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. Three finished looks from one designer. His process files are in each picture’s folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };
+const INTRO_P = [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['If you need me, ping me from your headset (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Good luck. I hope you can find them.']];
+const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. A finished look from one designer. His process files are in its folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };
 function choose(who, text, options){ return new Promise(res => { $('#chWho').textContent = who; $('#chText').textContent = text; const b = $('#chBtns'); b.replaceChildren();
   options.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn' + (i ? ' ghost' : ''); bt.textContent = o.label; bt.addEventListener('click', () => { $('#choice').hidden = true; res(o.value); }); b.appendChild(bt); }); $('#choice').hidden = false; }); }
 function enterPlanet(){
@@ -1456,7 +1459,8 @@ function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !==
   const gr = document.createElement('canvas'); gr.className = 'gr'; sin.append(a, b, xrayLayer(w), gr);
   if (PATTERN[w.id]){ const dc = document.createElement('img'); dc.className = 'dc'; dc.src = PATTERN[w.id].view; dc.alt = ''; dc.draggable = false; sin.append(dc); } scope.append(sin, el('div', 'ring'), el('div', 'xh'), el('div', 'lbl')); pic.append(img, scope, el('span', 'viewlab'));
   /* Compare holds this look against the one she examined before it */
-  const prevW = PREV_W && PREV_W !== w ? PREV_W : null, ref = prevW ? [prevW.src, prevW.title] : null; if (ref){ const cmp = el('div', 'cmp'), ci = document.createElement('img'); ci.src = ref[0]; ci.alt = ''; ci.draggable = false; cmp.appendChild(ci); pic.append(cmp, el('div', 'cmpbar'), el('span', 'cmplab l', 'this work'), el('span', 'cmplab r', ref[1])); pic.style.setProperty('--cx', '50%'); }
+  /* she can hold it against any other look; it starts on the one she examined before (or the first other one) */
+  const prevW = PREV_W && PREV_W !== w ? PREV_W : WORKS.find(x => x !== w), ref = prevW ? [prevW.src, prevW.title, prevW.id] : null; if (ref){ const cmp = el('div', 'cmp'), ci = document.createElement('img'); ci.src = ref[0]; ci.alt = ''; ci.draggable = false; cmp.appendChild(ci); pic.append(cmp, el('div', 'cmpbar'), el('span', 'cmplab l', 'this work'), el('span', 'cmplab r', ref[1])); pic.style.setProperty('--cx', '50%'); }
   INS = { w, pic, img, scope, sin, ref, tool: INS ? INS.tool : 'loupe', dwell: 0, near: null, wrongT: 0, hintFor: null, last: null, raf: 0, ask: null, cmin: 0.5, cmax: 0.5, angle: 0, level: null, drag: null, hseen: new Set(), sideHint: false }; insAsk(null);
   $('#iName').textContent = `${w.id}.jpg`; $('#iTag').textContent = 'tag: ' + (w.shown ? MAKER_TXT[w.shown] : 'blank');
   INS.tools = toolsFor(w); if (!INS.tools.some(t => t.k === INS.tool)) INS.tool = 'loupe'; const tl = $('#iTools'); tl.replaceChildren(); INS.tools.forEach((t, i) => { const bt = el('button', 'tool'); bt.type = 'button'; bt.dataset.k = t.k; bt.innerHTML = `${t.svg}<span>${t.name}</span><small>${t.sub}</small><kbd>${i + 1}</kbd>`; bt.addEventListener('click', () => setTool(t.k)); bt.classList.toggle('na', (t.k === 'turn' && !TURNS[w.id]) || (t.k === 'history' && !HIST[w.id]) || (t.k === 'compare' && !ref)); tl.appendChild(bt); });
@@ -1553,11 +1557,11 @@ function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unl
   { const sb = $('#iStage .snap'); if (sb) sb.classList.toggle('na', !SNAP_TOOLS.includes(k)); }  const cmp = k === 'compare', turn = k === 'turn', hist = k === 'history', xr = k === 'xray', pat = k === 'pattern', w = INS.w;
   if (pat && INS.angle){ INS.angle = 0; INS.sideHint = false; }
   if (!hist && INS.level != null){ INS.level = null; } if (hist && HIST[w.id] && w.verdict){ INS.level = w.slider && w.slider.cur != null ? w.slider.cur : HIST[w.id][1]; } { const hs = $('#iStage .hslide'); $('#iStage').classList.toggle('withslide', !!hs && hist); if (hs){ hs.hidden = !hist; if (hist) syncSlider(); } } if ((cmp || xr || hist) && INS.angle){ INS.angle = 0; INS.sideHint = false; }
-  INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); INS.pic.classList.toggle('plain', turn || hist); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
+  INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); cmpPicker(cmp); INS.pic.classList.toggle('plain', turn || hist); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
   if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l < 5; l++) new Image().src = histSrc(HIST[w.id][0], l);
   if (INS.ask) return;
   if (INS.ready && SNAP_TOOLS.includes(k) && !SNAP.hinted && !w.verdict){ SNAP.hinted = true; insStatus('Press P (or Snap) to keep what the lens shows. It goes into your notebook.'); return; }
-  if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}.` : 'Nothing to compare yet: examine another look first, then come back.');
+  if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}. Pick another look to compare with at the top.` : 'There is no other look to compare with.');
   else if (turn) insStatus(TURNS[w.id] ? 'Drag to turn it (or ← →). Leave it on a side, then use any tool there.' : 'The Archive has only one side of this one.');
   else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
   else if (pat) insStatus('Deconstruct: move the lens over the garment to see the flat pattern pieces it was cut from.');
@@ -1609,6 +1613,12 @@ function drawPen(c, anim){ if (!INS) return; const d = el('div', 'pen ' + (c.x <
   if (!anim){ const p = d.querySelector('path'); p.style.animation = 'none'; p.style.strokeDashoffset = 0; s.style.animation = 'none'; s.style.opacity = 1; } INS.pic.appendChild(d); }
 function insMarks(){ if (!INS) return; const w = INS.w, got = w.clues.filter(c => c.got); $('#iCount').textContent = `${got.length} / ${w.clues.length} marks`; $('#iMarks').replaceChildren(...got.map(c => { const s = el('span', c.exposed ? 'fake' : c.lensed ? 'real' : '', c.text + (c.read ? ` · ${READ_TXT[c.read]}` : ' · ?')); if (c.read) s.dataset.r = c.read; s.title = 'read it again'; s.addEventListener('click', () => { if (!w.verdict && INS && !INS.ask) askRead(w, c); }); return s; })); }
 function insStatus(t, warm){ const s = $('#iStatus'); s.textContent = t; s.classList.toggle('warm', !!warm); }
+/* Compare's picker: a row of the other looks over the picture; she taps the one to hold this look against */
+function cmpPicker(on){ const old = $('#iStage .cmppick'); if (old) old.remove(); if (!on || !INS) return; const w = INS.w, row = el('div', 'cmppick'); row.append(el('span', null, 'compare with'));
+  WORKS.filter(x => x !== w).forEach(x => { const b = el('button', INS.ref && INS.ref[2] === x.id ? 'on' : null); b.type = 'button'; b.title = x.title; const im = document.createElement('img'); im.src = x.src; im.alt = ''; b.append(im, el('i', null, x.title.split(' · ')[0]));
+    b.addEventListener('click', () => { INS.ref = [x.src, x.title, x.id]; const ci = INS.pic.querySelector('.cmp img'), lr = INS.pic.querySelector('.cmplab.r'); if (ci) ci.src = x.src; if (lr) lr.textContent = x.title; note(w, `compared with ${x.title}`);
+      row.querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); insStatus(`Drag across the picture. Left: this work. Right: ${x.title}.`); }); row.append(b); });
+  $('#iStage').appendChild(row); }
 /* the look she examined before this one (the last different one), for Compare */
 let PREV_W = null, LAST_OPEN = null;
 function closeInspect(){ if (!INS && $('#inspect').hidden) return; if (INS) cancelAnimationFrame(INS.raf); $('#inspect').hidden = true; INS = null; if (!$('#world').hidden) render(); }
@@ -1734,7 +1744,7 @@ function useLens(){ if (!inFiles()) return; const w = WORKS.find(x => x.id === P
 
 /* ---------- Lumi ---------- */
 const INTRO = [['Lumi. You’re inside.'], ['I’m the Archive. The authors got mixed.'], ['Open a picture. Four scope tools, three marks each.'], ['Some marks and files are forged. Pip sniffs them out (F). Lens keys prove what’s real (L).'], ['Then call it: human, machine, or both.']];
-const CAT_LINES = { CHROME: [['Chrome portraits. Use the lens.']], GARMENT: [['One dress. Check the seams.']], GOWN: [['Three finished looks. Open their folders.']], ENVIRONMENT: [['The same dress, in a room. Don’t trust everything.']], ILLUSTRATION: [['Drawings. Check the hands.']], DIGITAL_FASHION: [['Looks. Don’t trust everything.']], ROOMS: [['Rooms. Count the lights.']], system: [['My screen. Two lens keys, right here.']] };
+const CAT_LINES = { CHROME: [['Chrome portraits. Use the lens.']], GARMENT: [['One dress. Check the seams.']], GOWN: [['A finished look. Open its folders.']], ENVIRONMENT: [['The same dress, in a room. Don’t trust everything.']], ILLUSTRATION: [['Drawings. Check the hands.']], DIGITAL_FASHION: [['Looks. Don’t trust everything.']], ROOMS: [['Rooms. Count the lights.']], system: [['My screen. Two lens keys, right here.']] };
 let LQ = [], LDONE = null;
 function lumiSay(lines, done){ LQ = lines.slice(); LDONE = done || null; $('#lumi').hidden = false; lumiNext(true); if (IN_PLANET && window.PLANET) PLANET.say(3); }
 function lumiNext(first){ if (!first) LQ.shift(); if (!LQ.length){ $('#lumi').hidden = true; const d = LDONE; LDONE = null; if (d) d(); return; } $('#lumiText').textContent = LQ[0][0]; $('#lumiGo').textContent = LQ.length > 1 ? 'next ▶' : 'close'; if (typeof LQ[0][1] === 'function') LQ[0][1]();

@@ -13,14 +13,13 @@
    - **Deconstruct**: see the garment inside the 3D pattern software, with the flat pieces it was cut from (on works built that way)
    - **Loupe**: zoom in on details
    - **Grain**: see the surface texture underneath
-   - **Compare**: hold the work against another version (where one exists)
+   - **Compare**: hold the work against another look of your choice
    - **X-ray**: see what lies underneath
    - **Turn**: walk around 3D works and look at them from every side
 3. **Snap what you notice.** Take snapshots through the lens (P) and write a remark on each one.
 4. **Read the recovered info.** Open the work's **recovered info** folder: the files the Archive got back from its making, each a clue to who made it. Some are real, and some were forged by the Archive.
 5. **State what you found.** On your report page (R), say what each clue points to and sum up your finding in your own words.
 6. **Make your call.** Decide who made it and how sure you are.
-7. **Slide from human to AI.** For the green dress, the Human–AI slider then opens. It is taken from the *Perception Paradox* exhibition. Slide from the human original (level 0) to AI-assisted variation 4, choose your favourite level, and rate it on creativity, authenticity, and visual appeal.
 
 When every work is filed, the real labels come back. You see what you got right, how your opinion of each picture changed once you knew who made it, and whether the Archive's hints could be trusted. Then the Archive has one last thing to say about what a machine can't make.
 
@@ -62,7 +61,6 @@ Before playing, players fill in a short form and tick a consent box. Each play-t
 - what each clue was read as, and which clues were doubted
 - what the player read in the flat pattern pieces (Deconstruct)
 - the player's findings and snapshot remarks, in their own words
-- their favourite level on the Human–AI slider and its three ratings
 - how often they pinged the Archive for help
 
 Players can ask for their answers to be removed at any time.

@@ -383,7 +383,7 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .tool.snap.fab:hover{background:rgba(143,240,255,.16)}#inspect .tool.snap.fab.na{display:none}
 #inspect .scope .lensflash{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0 45%,rgba(255,255,255,.85) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:20;animation:lensflash .55s ease-out forwards}@keyframes lensflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 #inspect .scope.shot{opacity:1!important;animation:shutter .6s ease-out}@keyframes shutter{0%{box-shadow:0 0 0 2px rgba(230,234,240,.85),0 0 0 7px rgba(0,0,0,.55),0 24px 50px rgba(0,0,0,.7)}15%{box-shadow:0 0 0 6px #fff,0 0 0 14px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.5)}100%{box-shadow:0 0 0 2px rgba(230,234,240,.85),0 0 0 7px rgba(0,0,0,.55),0 24px 50px rgba(0,0,0,.7)}}
-.snapfly{position:fixed;z-index:60;border-radius:50%;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.6);object-fit:cover}
+.snapfly{position:fixed;z-index:60;border-radius:50%;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.6);object-fit:cover}.snapfly.sq{border-radius:4px;object-fit:contain;background:#fff}
 #inspect .snapflash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:9;animation:snapflash .4s ease-out forwards}@keyframes snapflash{0%{opacity:.8}100%{opacity:0}}
 #paper .ftx{display:block}
 #paper .howto{margin:0 0 6px;font-size:13px;line-height:1.5;color:#2c3446}
@@ -1562,29 +1562,45 @@ function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !==
   $('#inspect').hidden = false; let t0 = performance.now(); const tick = now => { if (!INS || $('#inspect').hidden) return; const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; insTick(dt); INS.raf = requestAnimationFrame(tick); }; INS.raf = requestAnimationFrame(tick); INS.ready = true; }
 /* snapshots: through the Loupe or the Grain lens she keeps exactly what the lens shows, a square cut from the full-size picture.
    It goes on her page, where she writes a remark under it. Four per page. */
-const SNAP_TOOLS = ['loupe', 'grain', 'pattern'], SNAP_MAX = 4, SNAP = { hinted: false, ever: false };
+/* every tool can snap. The lens tools give a round shot of what the lens shows; Compare and Turn have no lens, so they give the whole view */
+const SNAP_TOOLS = ['loupe', 'grain', 'pattern', 'xray', 'compare', 'turn'], LENS_TOOLS = ['loupe', 'grain', 'pattern', 'xray'], SNAP_MAX = 4, SNAP = { hinted: false, ever: false };
 function snap(){ const I = INS; if (!I) return; const w = I.w; if (scopeLocked(w)){ unlockScope(w); return; }
   if (w.verdict){ insStatus('Filed. This page is closed.', true); return; }
-  if (!SNAP_TOOLS.includes(I.tool)){ insStatus('Snap works through the Loupe, the Grain or Deconstruct.', true); return; }
-  const at = I.last || I.keep; if (!at){ insStatus('Put the lens on the picture, then snap.', true); return; }
+  if (!SNAP_TOOLS.includes(I.tool)){ insStatus('Pick a tool first, then snap.', true); return; }
+  const lens = LENS_TOOLS.includes(I.tool), rc = I.pic.getBoundingClientRect();
+  const at = lens ? (I.last || I.keep) : [rc.width / 2, rc.height / 2, rc.width, rc.height]; if (!at){ insStatus('Put the lens on the picture, then snap.', true); return; }
   w.snaps = w.snaps || []; if (w.snaps.length >= SNAP_MAX){ insStatus(`Your page holds ${SNAP_MAX} snapshots. Remove one there to take another.`, true); return; }
   let src = I.img; if (I.tool === 'grain'){ const g = GRAIN.get(I.img.getAttribute('src')); if (!g || !g.c){ insStatus('The grain is still coming up. Try again in a second.', true); return; } src = g.c; }
   if (I.tool === 'pattern'){ const dc = I.sin.querySelector('.dc'); if (!dc || !dc.naturalWidth){ insStatus('Still loading. Try again in a second.', true); return; } src = dc; }
-  const [lx, ly, W, H] = at, D = I.scope.offsetWidth || 220, z = I.tool === 'loupe' ? 3 : I.tool === 'grain' ? 2 : 1, nw = src.naturalWidth || src.width, nh = src.naturalHeight || src.height, sx = D / z * nw / W, sy = D / z * nh / H;
-  /* the photo is the lens itself: a round shot of exactly what the loupe shows, on white like a print */
-  const c = document.createElement('canvas'); c.width = c.height = 280; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 280, 280);
-  x.save(); x.beginPath(); x.arc(140, 140, 134, 0, Math.PI * 2); x.clip(); x.fillStyle = '#0b0c10'; x.fillRect(0, 0, 280, 280);
-  try { x.drawImage(src, lx * nw / W - sx / 2, ly * nh / H - sy / 2, sx, sy, 0, 0, 280, 280); } catch (_) {}
-  x.restore(); x.lineWidth = 5; x.strokeStyle = '#23262e'; x.beginPath(); x.arc(140, 140, 134, 0, Math.PI * 2); x.stroke();
+  const [lx, ly, W, H] = at, c = document.createElement('canvas'); c.width = c.height = 280; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 280, 280);
+  if (lens){ const D = I.scope.offsetWidth || 220, z = I.tool === 'loupe' ? 3 : I.tool === 'grain' ? 2 : 1;
+    /* draw one layer of the lens: the part of that image under the lens, scaled the way the lens shows it */
+    const layer = (im, op) => { const nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height, sx = D / z * nw / W, sy = D / z * nh / H; if (op) x.globalCompositeOperation = op; try { x.drawImage(im, lx * nw / W - sx / 2, ly * nh / H - sy / 2, sx, sy, 0, 0, 280, 280); } catch (_) {} x.globalCompositeOperation = 'source-over'; };
+    /* the photo is the lens itself: a round shot of exactly what it shows, on white like a print */
+    x.save(); x.beginPath(); x.arc(140, 140, 134, 0, Math.PI * 2); x.clip(); x.fillStyle = '#0b0c10'; x.fillRect(0, 0, 280, 280);
+    if (I.tool === 'xray'){ const xr = I.sin.querySelector('.xr'), flat = I.scope.classList.contains('flat');
+      if (flat || !xr || !xr.classList.contains('real')){ x.filter = flat ? 'grayscale(1) brightness(.5)' : 'none'; layer(I.img); x.filter = 'none'; }
+      if (xr && !flat) layer(xr, xr.classList.contains('real') ? null : 'screen'); }
+    else layer(src);
+    x.restore(); x.lineWidth = 5; x.strokeStyle = '#23262e'; x.beginPath(); x.arc(140, 140, 134, 0, Math.PI * 2); x.stroke(); }
+  else { /* Compare and Turn: the whole picture as she sees it, fitted into the print */
+    const s = Math.min(264 / W, 264 / H), bw = W * s, bh = H * s, ox = (280 - bw) / 2, oy = (280 - bh) / 2;
+    try { x.drawImage(I.img, ox, oy, bw, bh); } catch (_) {}
+    const ci = I.tool === 'compare' && I.ref && I.pic.querySelector('.cmp img');
+    if (ci && ci.naturalWidth){ const cx = parseFloat(I.pic.style.getPropertyValue('--cx')) / 100 || 0.5, k = Math.min(bw / ci.naturalWidth, bh / ci.naturalHeight), dw = ci.naturalWidth * k, dh = ci.naturalHeight * k;
+      x.save(); x.beginPath(); x.rect(ox + bw * cx, oy, bw * (1 - cx), bh); x.clip(); x.fillStyle = '#0d0e12'; x.fillRect(ox, oy, bw, bh); try { x.drawImage(ci, ox + (bw - dw) / 2, oy + (bh - dh) / 2, dw, dh); } catch (_) {} x.restore();
+      x.fillStyle = '#fff'; x.fillRect(ox + bw * cx - 1, oy, 2, bh); }
+    x.lineWidth = 3; x.strokeStyle = '#23262e'; x.strokeRect(ox, oy, bw, bh); }
   let img; try { img = c.toDataURL('image/jpeg', 0.85); } catch (_) { insStatus('This picture can’t be snapped.', true); return; }
   const px = +(lx / W * 100).toFixed(1), py = +(ly / H * 100).toFixed(1);
   /* the mark she snapped, if the lens was on one (for the research: did she keep the clue, or something else?) */
-  const m = w.clues.filter(c2 => (c2.ang || 0) === I.angle).map(c2 => [c2, Math.hypot(c2.x - px, (c2.y - py) * H / W)]).sort((a, b) => a[1] - b[1])[0];
+  const m = !lens ? null : w.clues.filter(c2 => (c2.ang || 0) === I.angle).map(c2 => [c2, Math.hypot(c2.x - px, (c2.y - py) * H / W)]).sort((a, b) => a[1] - b[1])[0];
   const s = { img, x: px, y: py, tool: I.tool, side: I.angle, at: gameClock(), remark: '', mark: m && m[1] < 9 ? m[0].text : '' }; w.snaps.push(s); SNAP.ever = true;
   note(w, `snapped a detail (${I.tool === 'pattern' ? 'deconstruct' : I.tool})`);
   /* the camera is in the loupe: the shutter flashes inside the lens only, then the round photo flies to her notebook */
-  const fl = el('div', 'lensflash'); I.scope.appendChild(fl); I.scope.classList.remove('shot'); void I.scope.offsetWidth; I.scope.classList.add('shot'); setTimeout(() => { fl.remove(); I.scope.classList.remove('shot'); }, 700);
-  { const r = I.scope.getBoundingClientRect(), nb = ($('#iNb') && !$('#iNb').hidden ? $('#iNb') : $('#nbTab')).getBoundingClientRect(), ph = document.createElement('img'); ph.src = img; ph.className = 'snapfly';
+  if (lens){ const fl = el('div', 'lensflash'); I.scope.appendChild(fl); I.scope.classList.remove('shot'); void I.scope.offsetWidth; I.scope.classList.add('shot'); setTimeout(() => { fl.remove(); I.scope.classList.remove('shot'); }, 700); }
+  else { const fl = el('div', 'snapflash'); I.pic.appendChild(fl); setTimeout(() => fl.remove(), 420); }
+  { const r = (lens ? I.scope : I.pic).getBoundingClientRect(), nb = ($('#iNb') && !$('#iNb').hidden ? $('#iNb') : $('#nbTab')).getBoundingClientRect(), ph = document.createElement('img'); ph.src = img; ph.className = 'snapfly' + (lens ? '' : ' sq');
     Object.assign(ph.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(ph);
     const dx = nb.left + nb.width / 2 - (r.left + r.width / 2), dy = nb.top + nb.height / 2 - (r.top + r.height / 2);
     const an = ph.animate([{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 }, { transform: 'translate(0,0) scale(.9) rotate(-4deg)', opacity: 1, offset: 0.35 }, { transform: `translate(${dx}px,${dy}px) scale(.14) rotate(8deg)`, opacity: 0.2 }], { duration: 850, delay: 180, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }); an.onfinish = () => ph.remove(); }

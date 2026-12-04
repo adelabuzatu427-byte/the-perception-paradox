@@ -37,7 +37,7 @@ When every work is filed, the Archive gives its own answer for each look. Where 
 | **1–6** | pick a scope tool |
 | **P** | take a snapshot (Loupe or Grain) |
 | **← →** | turn a 3D work |
-| **F** | let Pip, the dog the Archive sends you, sniff out forgeries |
+| **F** | in a look's folder: let Pip, the dog the Archive sends you, sniff out the forged files (once per look) |
 | **L** | use a lens key to prove a file is real |
 | **Esc** | close / step back |
 

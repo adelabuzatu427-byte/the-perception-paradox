@@ -699,7 +699,8 @@ const nearKey = n => n ? n.kind + ':' + (n.id || '') : '';
 function updateNear(){ for (const b of BAD){ if (Math.abs(PL.pos.x - b.x) < b.r && Math.abs(PL.pos.z - b.z) < b.r){ glitch(240 + Math.random() * 220); break; } }
   let near = null;
   for (const s of SHARDS){ if (!s.found && Math.hypot(PL.pos.x - s.x, PL.pos.z - s.z) < 1.5){ s.found = true; s.g.visible = false; emit('shard', { workId: s.workId, name: s.name, i: s.i }); } }
-  for (const G of GALLERIES){ for (const w of G.works){ if (Math.hypot(PL.pos.x - w.view.x, PL.pos.z - w.view.z) < 1.9){ near = { kind: 'work', id: w.id, cat: G.key, title: w.title }; break; } } if (near) break;
+  /* she can step into a work only while she stands on its circle on the floor (the ring is 0.6 m across the middle) */
+  for (const G of GALLERIES){ for (const w of G.works){ if (Math.hypot(PL.pos.x - w.view.x, PL.pos.z - w.view.z) < 0.7){ near = { kind: 'work', id: w.id, cat: G.key, title: w.title }; break; } } if (near) break;
     if (!G.said && Math.hypot(PL.pos.x - G.at[0], PL.pos.z - G.at[1]) < 14){ G.said = true; emit('gallery', G.key); } }
   if (!near && Math.hypot(PL.pos.x - WELL.x, PL.pos.z - WELL.z) < 4.8) near = { kind: 'well' };
   if (nearKey(near) !== nearKey(NEAR)){ NEAR = near; emit('near', near); }

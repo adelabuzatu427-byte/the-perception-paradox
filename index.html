@@ -1358,7 +1358,8 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   /* the Archive's last word. Not a motive: a machine that can make any picture, telling her what it can't make */
   const line = 'I can make a thousand pictures before you blink. I can’t tell you which one matters. You can.';
   const sure = LUMI_TRUE ? 'This time, when I pointed, I was right.' : 'When I pointed, I was wrong, and I sounded just as sure.';
-  const sure2 = LUMI_TRUE ? 'This time, my answers were right.' : 'My answers were wrong, and I sounded just as sure.';
+  const aRight = WORKS.filter(w => w.archiveSaid === w.maker).length, aN = WORKS.length;
+  const sure2 = aRight === aN ? 'This time, my answers were right.' : aRight === 0 ? 'My answers were wrong, and I sounded just as sure.' : `I was right on ${aRight} of ${aN}, and I sounded just as sure on all of them.`;
   const took = off === 0 ? `We agreed on every one. ${sure2}` : acc === 0 ? `Where we differed, you kept your own call every time. ${sure2}` : `Where we differed, you took my answer ${acc} of ${off} times. ${sure2}`;
   $('#revLine').textContent = line;
   $('#revMore').textContent = `${took} The pictures never changed. Only what you knew about them did.\n\nYou looked longer than any label asked you to. Keep looking like that, at mine too.`;

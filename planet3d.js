@@ -555,8 +555,19 @@ function updateLumi(dt, t){
 
 /* ---------- Pip ---------- */
 import { makePip } from './rose.js?v=10';
-const PIP = makePip(); scene.add(PIP.g);
+const PIP = makePip(); scene.add(PIP.g); PIP.given = false; PIP.arrive = 1; PIP.g.visible = false;
+/* Pip is not hers at first: the Archive makes him in its core and sends him out to her. He appears at the core's edge in a burst of light, then runs to her. */
+const PIP_GLOW = halo(0x9fefff, 1.1, 0.8); PIP_GLOW.visible = false; scene.add(PIP_GLOW);
+function givePip(){ if (PIP.given) return; PIP.given = true; PIP.arrive = 0;
+  const dx = PL.pos.x - WELL.x, dz = PL.pos.z - WELL.z, dl = Math.hypot(dx, dz) || 1;
+  PIP.pos.set(WELL.x + dx / dl * 3.9, 0, WELL.z + dz / dl * 3.9); PIP.pos.y = terrainH(PIP.pos.x, PIP.pos.z); PIP.yaw = Math.atan2(dx, dz);
+  PIP.g.position.copy(PIP.pos); PIP.g.rotation.y = PIP.yaw; PIP.g.scale.setScalar(0.01); PIP.g.visible = true; PIP_GLOW.visible = true; }
 function updatePip(dt, t){
+  if (!PIP.given){ PIP.g.visible = false; return; }
+  if (PIP.arrive < 1){ PIP.arrive = Math.min(1, PIP.arrive + dt / 1.4); const a = PIP.arrive, grow = Math.min(1, a / 0.55), s = grow < 1 ? 1 - Math.pow(1 - grow, 3) * Math.cos(grow * 4.2) : 1;
+    PIP.g.scale.setScalar(Math.max(0.01, s)); PIP_GLOW.position.set(PIP.pos.x, PIP.pos.y + 0.45, PIP.pos.z); PIP_GLOW.scale.setScalar(3.2 * (1 - a) + 0.3); PIP_GLOW.material.opacity = 1 - a;
+    PIP.tail.rotation.x = -0.9 + Math.sin(t * 14) * 0.45; if (a < 0.6) return; }
+  else if (PIP_GLOW.visible){ PIP_GLOW.visible = false; PIP.g.scale.setScalar(1); }
   const want = new V3(PL.pos.x - Math.sin(PL.yaw) * 0.9 + Math.cos(PL.yaw) * 0.7, 0, PL.pos.z - Math.cos(PL.yaw) * 0.9 - Math.sin(PL.yaw) * 0.7);
   const dx = want.x - PIP.pos.x, dz = want.z - PIP.pos.z, d = Math.hypot(dx, dz); let sp = 0;
   if (d > 0.35){ sp = Math.min(9, d * 3.2); PIP.pos.x += dx / d * sp * dt; PIP.pos.z += dz / d * sp * dt; PIP.yaw = angLerp(PIP.yaw, Math.atan2(dx, dz), 1 - Math.exp(-dt * 8)); }
@@ -741,7 +752,7 @@ window.PLANET = {
   set onEvent(f){ onEvent = f; },
   act(){ if (NEAR) emit('act', NEAR); }, get near(){ return NEAR; },
   setGoal(g){ GOAL = g; }, sites: S, lumiHome(){ LUMI.goal.copy(LUMI.home); }, lumiCome(){ LUMI.goal.set(PL.pos.x + 2.0, 0, PL.pos.z - 1.5); },
-  openWell(){ WELL.want = 1; }, lookAtArchive(){ CAMS.yaw = Math.atan2(PL.pos.x - LUMI.pos.x, PL.pos.z - LUMI.pos.z); CAMS.pitch = 0.12; }, get dimmAt(){ return DIMM_AT; }, get pcAt(){ return PC_AT; }, get archivePos(){ return LUMI.pos.toArray().map(v => +v.toFixed(1)); }, teleport(x, z){ PL.pos.set(x, terrainH(x, z), z); PL.vel.set(0, 0, 0); CAMS.look.copy(PL.pos); CAMS.pos.set(x - 3, terrainH(x, z) + 2, z + 3); },
+  openWell(){ WELL.want = 1; }, givePip, get pipGiven(){ return PIP.given; }, lookAtArchive(){ CAMS.yaw = Math.atan2(PL.pos.x - LUMI.pos.x, PL.pos.z - LUMI.pos.z); CAMS.pitch = 0.12; }, get dimmAt(){ return DIMM_AT; }, get pcAt(){ return PC_AT; }, get archivePos(){ return LUMI.pos.toArray().map(v => +v.toFixed(1)); }, teleport(x, z){ PL.pos.set(x, terrainH(x, z), z); PL.vel.set(0, 0, 0); CAMS.look.copy(PL.pos); CAMS.pos.set(x - 3, terrainH(x, z) + 2, z + 3); },
   _step(n = 1, dt = 1 / 30){ for (let i = 0; i < n; i++){ simT += dt; TIME.value = simT; if (INTRO_K < 1) INTRO_K = Math.min(1, INTRO_K + dt / 4.5); updatePlayer(dt, simT); updateLumi(dt, simT); updatePip(dt, simT); ANIM.forEach(fn => fn(simT, dt)); updateCamera(dt); if (!paused) updateNear(); } renderer.render(scene, camera); },
   /* for the small map: where she is, which way the camera looks, the works, the banks, the core and the files still lying around */
   get mapData(){ const fx = PL.pos.x - camera.position.x, fz = PL.pos.z - camera.position.z; return { me: [PL.pos.x, PL.pos.z], fwd: Math.atan2(fx, -fz), near: NEAR && NEAR.id, core: [WELL.x, WELL.z], start: S.start,

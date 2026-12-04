@@ -382,7 +382,7 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .tool.snap.fab:hover{background:rgba(143,240,255,.16)}#inspect .tool.snap.fab.na{display:none}
 #inspect .snapflash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:9;animation:snapflash .4s ease-out forwards}@keyframes snapflash{0%{opacity:.8}100%{opacity:0}}
 #paper .ftx{display:block}
-#paper .howto{margin:0 0 6px;padding-left:20px;font-size:13px;line-height:1.5;color:#2c3446}#paper .howto li{margin:2px 0}
+#paper .howto{margin:0 0 6px;font-size:13px;line-height:1.5;color:#2c3446}
 #paper .checks{display:grid;gap:4px;margin:6px 0 10px}#paper .checks label{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.4;cursor:pointer;color:#2c3446}#paper .checks label.on span{text-decoration:line-through;color:#7a8396}#paper .checks input{appearance:none;-webkit-appearance:none;flex:none;width:15px;height:15px;margin:0;border:1.5px solid #9aa3b5;border-radius:3px;background:#fbf8f1;display:grid;place-items:center;cursor:pointer}#paper .checks input:checked{background:#b4343a;border-color:#b4343a}#paper .checks input:checked::after{content:"✓";color:#fff;font:700 11px/1 var(--display)}#paper .checks i{font:600 9.5px var(--mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#7a8396;margin-left:auto}
 #paper .plock{font-size:12.5px;line-height:1.45;color:#7a8396;font-style:italic;margin-top:6px}
 #inspect .tool.locked{opacity:.28;cursor:not-allowed;filter:grayscale(1)}
@@ -1248,8 +1248,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   /* 2 · what she found. She says what each clue points to, then puts the finding in her own words */
   sec('B · What I found', filed ? '' : 'say what each clue points to');
   /* how to find clues, and a list of things to check she can tick as she goes (the ticks go into the results: what people looked at) */
-  if (!filed){ const how = el('ol', 'howto'); ['Pick a tool and move the lens over the outfit.', 'When you see something telling, press P to take a picture of it. It lands here, and you write what it shows.', 'Open the recovered info folder for the files from its making.'].forEach(t => how.append(el('li', null, t)));
-    P.append(el('p', 'pl k', 'How to find clues:'), how);
+  if (!filed){ P.append(el('p', 'pl howto', 'Look over the outfit with the tools, press P to snap anything telling and say what it shows, and check the recovered info folder.'));
     const CHECKS = [['seams', 'seams and stitching', 'Loupe'], ['surface', 'the fabric surface', 'Grain'], ['pattern', 'the flat pattern', 'Deconstruct'], ['under', 'what’s underneath', 'X-ray'], ['side', 'side by side with another look', 'Compare'], ['files', 'the recovered files', 'folder']].filter(([k]) => k !== 'pattern' || PATTERN[w.id]);
     w.checks = w.checks || {}; const box = el('div', 'checks'); box.append(el('span', 'k', 'Things to check:'));
     CHECKS.forEach(([k, label, tool]) => { const lb = el('label', w.checks[k] ? 'on' : null), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!w.checks[k]; cb.addEventListener('change', () => { w.checks[k] = cb.checked; lb.classList.toggle('on', cb.checked); if (cb.checked) note(w, `checked ${label}`); }); lb.append(cb, el('span', null, label), el('i', null, tool)); box.append(lb); });

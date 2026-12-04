@@ -381,6 +381,7 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .tool.snap.fab svg{width:20px;height:20px}#inspect .tool.snap.fab span{font-size:11px;letter-spacing:.14em;text-transform:uppercase}#inspect .tool.snap.fab kbd{margin:0}
 #inspect .tool.snap.fab:hover{background:rgba(143,240,255,.16)}#inspect .tool.snap.fab.na{display:none}
 #inspect .snapflash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:9;animation:snapflash .4s ease-out forwards}@keyframes snapflash{0%{opacity:.8}100%{opacity:0}}
+#paper .ftx{display:block}
 #paper .snaprow{display:flex;gap:12px;align-items:flex-start;margin:10px 0 8px}
 #paper .snaprow img{width:88px;height:88px;object-fit:cover;flex:none;border:4px solid #fff;border-bottom-width:12px;box-shadow:0 3px 8px rgba(0,0,0,.25);transform:rotate(-2deg)}
 #paper .snapbox{flex:1;min-width:0;line-height:20px}#paper .snapbox .k{font-size:11px;color:#5f6a85}#paper .snapbox textarea{min-height:46px;line-height:22px}
@@ -1241,9 +1242,10 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
     p.append(el('span', 'k', 'mark: '), t); P.append(p);
     if (c.exposed) p.append(el('span', 'k', ' · forged, Pip caught it'));
     else ask('→ this points to', sel(READO, () => c.read, v => { c.read = v; note(w, `read it as: ${READ_TXT[v]}`); }, filed, 'who?')).classList.add('ev2'); });
-  found.forEach(f => { const p = el('p', 'pl ev'); p.append(el('span', 'k', 'file: '), el('span', (f.exposed ? 'dim' : f.lensed ? 'ok' : f.pinned ? 'star' : '') + (f.doubt && !f.exposed ? ' doubt' : ''), `${f.pinned ? '★ ' : ''}${f.name}`)); P.append(p);
-    if (f.exposed){ p.append(el('span', 'k', ' · forged, Pip caught it')); return; }
-    p.append(el('span', 'k', ` · “${f.text}”`));
+  /* each file: "file name:" with its name, and what it shows on the line below */
+  found.forEach(f => { const p = el('p', 'pl ev'); p.append(el('span', 'k', 'file name: '), el('span', (f.exposed ? 'dim' : f.lensed ? 'ok' : f.pinned ? 'star' : '') + (f.doubt && !f.exposed ? ' doubt' : ''), `${f.pinned ? '★ ' : ''}${f.name}`)); P.append(p);
+    if (f.exposed){ p.append(el('span', 'k ftx', 'forged, Pip caught it')); return; }
+    p.append(el('span', 'ftx', f.text));
     ask('→ this points to', sel(READO, () => f.says, v => { f.says = v; note(w, `${f.name} points to: ${READ_TXT[v]}`); }, filed, 'who?')).classList.add('ev2'); });
   /* her snapshots from the lens, each with a remark in her own words */
   (w.snaps || []).forEach((s, k) => { const row = el('div', 'snaprow'), im = document.createElement('img'), box = el('div', 'snapbox'); im.src = s.img; im.alt = `snapshot ${k + 1}`; im.draggable = false;
@@ -1741,7 +1743,8 @@ $('#restoreBtn').addEventListener('click', () => { if (!STATE.restore) return; i
 const BASIS = [['files', 'the files from its making'], ['marks', 'what I saw under the lens'], ['tag', 'the tag on file'], ['pip', 'Pip’s nose'], ['archive', 'the Archive’s reading'], ['gut', 'instinct']];
 const SLIP_TXT = { none: 'don’t run', quarter: 'quarter page', full: 'full page', cover: 'cover' };
 /* an inline blank in a sentence: a select styled as a dashed underline */
-function blank(options, get, set, empty = '________'){ const s = document.createElement('select'); s.className = 'fill' + (get() ? '' : ' empty'); const o0 = document.createElement('option'); o0.value = ''; o0.textContent = empty; s.appendChild(o0);
+/* the placeholder ("who?") shows in the empty box but is not one of the choices in the list */
+function blank(options, get, set, empty = '________'){ const s = document.createElement('select'); s.className = 'fill' + (get() ? '' : ' empty'); const o0 = document.createElement('option'); o0.value = ''; o0.textContent = empty; o0.disabled = true; o0.hidden = true; o0.selected = !get(); s.appendChild(o0);
   options.forEach(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; if (get() === v) o.selected = true; s.appendChild(o); });
   s.addEventListener('change', () => { set(s.value || null); s.classList.toggle('empty', !s.value); dawnCount(); }); return s; }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

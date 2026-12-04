@@ -634,6 +634,16 @@ body.paper #world.over{--pr:calc(min(420px,42vw) + 4vw);padding-right:var(--pr)}
 body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));bottom:112px}
 #choice .card p{font-size:15px;line-height:1.6;color:var(--fg)}#choice .actions{justify-content:flex-start}
 #revel .big{font-size:clamp(15px,2vw,19px)}
+#revel{place-items:start center}#revel .card{width:min(100%,600px);margin:auto}
+.revres{display:grid;gap:10px}.revres .eyebrow{margin-bottom:2px}
+.rrow{display:grid;grid-template-columns:62px 1fr auto;gap:6px 14px;align-items:center;padding:10px;border:1px solid rgba(214,220,230,.18);border-radius:6px;background:rgba(255,255,255,.04)}
+.rrow img{grid-row:span 2;width:62px;height:82px;object-fit:cover;border-radius:4px}
+.rrow .rt{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em}.rrow .rk{font-size:12.5px;line-height:1.5;opacity:.85}.rrow .rk b{font-weight:700}
+.rrow .verd{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:4px;border:1px solid;white-space:nowrap}
+.rrow .verd.ok{color:#9be8b0}.rrow .verd.no{color:#ff9e9e}
+.rrow .rlike{grid-column:2 / span 2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px}
+.rrow .stars button{color:rgba(255,255,255,.22)}.rrow .stars button.on{color:#eef2f8}
+#revBtn:disabled{opacity:.55;cursor:default}
 @media(max-width:760px){#planetHud{font-size:9px;gap:8px;padding:6px 8px}#compass{font-size:9px;top:48px}}
 @media(max-width:760px){#world{grid-template-columns:1fr}#tree{display:none}#lumi{left:12px;width:calc(100% - 120px)}#pipOffice{left:6%;width:80px}#office .clock{right:6%}#office .monitor{left:34%;width:56vw}#roseOffice{left:76%;width:38vw}#avatar{width:72px;left:22%}}
 @media(prefers-reduced-motion:reduce){.plate .in,#bg,#dive .t,#dive .bar,#dive .ring,#floor,#dust i,#lensAv,.mark.seen{animation:none}}
@@ -708,7 +718,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 <button id="nbTab" type="button" hidden><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="16" height="13" fill="#2a2e3a"/><rect x="1" y="2" width="14" height="2" fill="#3b4150"/><rect x="2" y="2" width="1" height="1" fill="#ff5f57"/><rect x="4" y="2" width="1" height="1" fill="#febc2e"/><rect x="6" y="2" width="1" height="1" fill="#28c840"/><rect x="1" y="4" width="14" height="9" fill="#0d1016"/><rect x="2" y="5" width="9" height="1" fill="#bff6ff"/><rect x="2" y="7" width="11" height="1" fill="#8a93a6"/><rect x="2" y="9" width="7" height="1" fill="#8a93a6"/><rect class="caret" x="10" y="9" width="1" height="2" fill="#8ff0ff"/><rect x="5" y="14" width="6" height="1" fill="#2a2e3a"/></svg><span>notebook · R</span></button>
 <aside id="paper" hidden aria-label="Her report page for this work"></aside>
 <div class="wrap" id="choice" hidden><div class="card"><span class="eyebrow" id="chWho">The Archive</span><p id="chText"></p><div class="actions" id="chBtns"></div></div></div>
-<div class="wrap" id="revel" hidden><div class="card"><div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">the Archive</span><h1 class="silver">Before you go</h1></div></div><p class="big" id="revLine"></p><p id="revMore"></p><div class="actions"><span class="eyebrow" id="revChoice"></span><button class="btn" id="revBtn" type="button">Report</button></div></div></div>
+<div class="wrap" id="revel" hidden><div class="card"><div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">the Archive</span><h1 class="silver">Before you go</h1></div></div><div class="revres" id="revRes"></div><p class="big" id="revLine"></p><p id="revMore"></p><div class="actions"><span class="eyebrow" id="revChoice"></span><button class="btn" id="revBtn" type="button">Report</button></div></div></div>
 
 <div id="world" hidden>
   <div id="path"><button type="button" id="winClose" aria-label="close the window" title="close · Esc"></button><span class="eyebrow">Case file</span><span class="p" id="pathText">ARCHIVE:/</span><button class="btn ghost" id="upBtn" type="button" style="padding:6px 10px;font-size:10px">↑ up · Esc</button><button class="btn" id="restoreBtn" type="button" style="padding:6px 12px;font-size:10px" hidden>Restore</button>
@@ -753,7 +763,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
     <div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">06:10</span><h1 class="silver">Report</h1></div></div>
     <p class="big" id="repLine"></p>
     <div class="stats" id="repStats"></div>
-    <table class="rep"><thead><tr><th>Work</th><th>Tag</th><th>You said</th><th>Truth</th><th>Rating</th><th>Page</th></tr></thead><tbody id="repRows"></tbody></table>
+    <table class="rep"><thead><tr><th>Work</th><th>Tag</th><th>You said</th><th>Truth</th><th>Liked: first → found → knew</th><th>Page</th></tr></thead><tbody id="repRows"></tbody></table>
     <p>Rating: before → after knowing how it was made.</p>
     <div class="actions"><span class="eyebrow" id="repSaved"></span><button class="btn" id="againBtn" type="button">Play again</button></div>
   </div>
@@ -1309,16 +1319,24 @@ async function openFuture(){ $('#dawn').hidden = true;
    Misleading: the labels were in its way. Either way, her own night is the evidence. */
 function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker).length, acc = TRUST.accepted, off = TRUST.offers;
   const moved = WORKS.map(w => ({ w, d: slipScore(w.after) - slipScore(w.before) })), lab = d => d > 0 ? 'grew' : d < 0 ? 'shrank' : 'held';
-  const MK_TXT = { human: 'hand-made', ai: 'AI-made', both: 'human + AI' }, rated = WORKS.filter(w => w.rate1 && w.rate2);
-  const shiftTxt = rated.length ? 'Your ratings, before → after knowing: ' + rated.map(w => `${MK_TXT[w.maker]} ${w.rate1}→${w.rate2}`).join(', ') + '.' : '';
+  /* per look: her call, who really made it, right or wrong, and how much she likes it now that she knows */
+  const res = $('#revRes'), btn = $('#revBtn'); res.replaceChildren(el('span', 'eyebrow', `You got ${right} of ${WORKS.length} right`));
+  const gate = () => { const left = WORKS.filter(w => !w.rate3).length; btn.disabled = left > 0; btn.textContent = left ? `rate ${left === WORKS.length ? 'each look' : `${left} more`} to go on` : 'Report'; };
+  WORKS.forEach(w => { const ok = w.verdict === w.maker, row = el('div', 'rrow'), im = document.createElement('img'); im.src = w.src; im.alt = w.title; im.draggable = false;
+    const mid = el('div'); mid.append(el('div', 'rt', w.title)); const k = el('div', 'rk'); k.innerHTML = `You said <b>${w.verdict ? MAKER_TXT[w.verdict].toLowerCase() : 'nothing'}</b> · made by <b>${MAKER_TXT[w.maker].toLowerCase()}</b>`; mid.append(k);
+    const like = el('div', 'rlike'); like.append(el('span', '', 'Now that you know, do you like it?'));
+    const sp = el('span', 'stars'), bs = []; const paint = () => bs.forEach((b, i) => b.classList.toggle('on', i < (w.rate3 || 0)));
+    for (let i = 1; i <= 5; i++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', `${i} of 5`); b.addEventListener('click', () => { w.rate3 = i; paint(); gate(); }); sp.append(b); bs.push(b); }
+    paint(); like.append(sp); row.append(im, mid, el('span', `verd ${ok ? 'ok' : 'no'}`, ok ? '✓ right' : '✗ wrong'), like); res.append(row); });
+  gate();
   /* the Archive's last word. Not a motive: a machine that can make any picture, telling her what it can't make */
   const line = 'I can make a thousand pictures before you blink. I can’t tell you which one matters. You can.';
   const sure = LUMI_TRUE ? 'This time, when I pointed, I was right.' : 'When I pointed, I was wrong, and I sounded just as sure.';
   const took = off === 0 ? '' : acc === 0 ? `You didn’t take my help. ${sure}` : `You took my help ${acc} of ${off} times. ${sure}`;
   $('#revLine').textContent = line;
-  $('#revMore').textContent = `You got ${right} of ${WORKS.length} right. ${shiftTxt} ${took} The pictures never changed. Only what you knew about them did.\n\nYou looked longer than any label asked you to. Keep looking like that, at mine too.`;
+  $('#revMore').textContent = `${took} The pictures never changed. Only what you knew about them did.\n\nYou looked longer than any label asked you to. Keep looking like that, at mine too.`;
   $('#revMore').style.whiteSpace = 'pre-line'; $('#revChoice').textContent = ''; $('#revel').hidden = false; }
-$('#revBtn').addEventListener('click', () => { $('#revel').hidden = true; openReport(); });
+$('#revBtn').addEventListener('click', () => { if (WORKS.some(w => !w.rate3)) return; $('#revel').hidden = true; openReport(); });
 function dive(lines, done){ const d = $('#dive'), t = $('#diveText'), tu = $('#tunnel'); tu.replaceChildren(); for (let k = 0; k < 9; k++){ const ring = document.createElement('div'); ring.className = 'ring'; ring.style.animationDelay = `${-k * 0.29}s`; tu.appendChild(ring); }
   d.hidden = false; let i = 0; t.textContent = lines[0]; const iv = setInterval(() => { i++; if (i < lines.length) t.textContent = lines[i]; else { clearInterval(iv); d.hidden = true; tu.replaceChildren(); done(); } }, 900); }
 /* dust in the dimension, made once */
@@ -1874,18 +1892,19 @@ function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or 
 $('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; openRevelation(); });
 function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   const right = WORKS.filter(w => w.verdict === w.maker).length;
-  const shift = m => { const ws = WORKS.filter(w => w.maker === m && w.rate1 && w.rate2); return ws.length ? ws.reduce((a, w) => a + w.rate2 - w.rate1, 0) / ws.length : 0; };
+  /* liking before she looked closely vs after she knew who made it */
+  const shift = m => { const ws = WORKS.filter(w => w.maker === m && w.rate1 && w.rate3); return ws.length ? ws.reduce((a, w) => a + w.rate3 - w.rate1, 0) / ws.length : 0; };
   const sA = shift('ai'), sH = shift('human'), sB = shift('both'), fmt = v => (v > 0 ? '+' : '') + v.toFixed(1), lab = v => v < -0.3 ? 'fell' : v > 0.3 ? 'rose' : 'held';
   $('#repStats').innerHTML = `<div class="stat"><small>Right</small><b>${right}/${WORKS.length}</b></div><div class="stat"><small>AI rating</small><b>${fmt(sA)}</b></div><div class="stat"><small>Human rating</small><b>${fmt(sH)}</b></div><div class="stat"><small>Both rating</small><b>${fmt(sB)}</b></div>`;
   $('#repLine').textContent = `Once you knew: AI ${lab(sA)}, human ${lab(sH)}, both ${lab(sB)}. The pictures didn’t change. You did.`;
   const tb = $('#repRows'); tb.replaceChildren();
-  WORKS.forEach(w => { const tr = document.createElement('tr'), ok = w.verdict === w.maker, d = (w.rate2 || 0) - (w.rate1 || 0);
-    [w.title, w.shown ? MAKER_TXT[w.shown] : '—', `${w.verdict ? MAKER_TXT[w.verdict] : '—'} ${ok ? '✓' : '✗'}`, MAKER_TXT[w.maker], `${w.rate1 || '–'} → ${w.rate2 || '–'}${w.rate1 && w.rate2 ? (d > 0 ? ' ▲' : d < 0 ? ' ▼' : ' =') : ''}`, slipName(w.after)].forEach(txt => { const td = document.createElement('td'); td.textContent = txt; tr.appendChild(td); }); tb.appendChild(tr); });
+  WORKS.forEach(w => { const tr = document.createElement('tr'), ok = w.verdict === w.maker, d = (w.rate3 || 0) - (w.rate1 || 0);
+    [w.title, w.shown ? MAKER_TXT[w.shown] : '—', `${w.verdict ? MAKER_TXT[w.verdict] : '—'} ${ok ? '✓' : '✗'}`, MAKER_TXT[w.maker], `${w.rate1 || '–'} → ${w.rate2 || '–'} → ${w.rate3 || '–'}${w.rate1 && w.rate3 ? (d > 0 ? ' ▲' : d < 0 ? ' ▼' : ' =') : ''}`, slipName(w.after)].forEach(txt => { const td = document.createElement('td'); td.textContent = txt; tr.appendChild(td); }); tb.appendChild(tr); });
   sendResults({ right, shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
 function sendResults(sum){ if (!PLAYER.consent){ $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   window.glitchTrack('finish');
   const payload = { type: 'result', at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
-    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateKnowing: w.rate2 || 0, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
+    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
       /* new: how she read each mark, what she doubted, her cross-checks and what the comparison showed her */
       marksRead: w.clues.filter(c => c.got).map(c => ({ text: c.text, tool: c.tool, side: c.ang ? 'back' : 'front', pointsTo: c.to, fake: !!c.dream, read: c.read || '', doubted: !!c.doubt })),
       filesDoubted: w.frags.filter(f => f.doubt).map(f => ({ name: f.name, fake: !!f.dream })), crossChecks: (w.xchecks || []).length, crossChecksDisagree: (w.xchecks || []).filter(x => x.differ).length,

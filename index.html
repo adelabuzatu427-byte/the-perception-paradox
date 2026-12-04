@@ -1319,7 +1319,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   /* her final conclusion: in her own words, then who made it, how sure, and which clue settles it */
   let sus = w.sus || w.verdict || null, bet = w.bet || w.betPick || 1;
   ask('Your final conclusion:');
-  const fta = ta('q2', 'e.g. the files say it was made in 12 minutes with no fittings, so…', bDone); fta.addEventListener('input', () => check());
+  const fta = ta('q2', '', bDone); fta.addEventListener('input', () => check());
   ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, bDone, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; check(); }, bDone, 'how sure?'));
   const wopts = [...marks.filter(c => !c.exposed).map(c => ['mark:' + c.text, `“${c.text.slice(0, 34)}${c.text.length > 34 ? '…' : ''}”`]), ...found.filter(f => !f.exposed).map(f => ['file:' + f.name, f.name]), ...(w.snaps || []).map((s, k) => ['snap:' + (k + 1), `snapshot ${k + 1}${s.remark ? `: ${s.remark.slice(0, 26)}${s.remark.length > 26 ? '…' : ''}` : ''}`]), ['tag', 'the tag'], ['gut', 'just my gut']];
   ask('Which clue settles it for you?', sel(wopts, () => w.weigh, v => { w.weigh = v; check(); }, bDone, 'pick one'));

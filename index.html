@@ -1253,7 +1253,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const ask = (q, ...parts) => { const p = line(el('span', 'k', q)); parts.forEach(x => p.append(' ', x)); return p; };
   line(el('span', 'k', 'the tag says: '), w.shown ? MAKER_TXT[w.shown] : 'nothing (blank)', el('span', 'k', ' · unchecked'));
   /* A · the gut call, from the picture alone, before any tool. It locks once she starts investigating */
-  sec('A · First look', aDone ? 'done' : 'just look, no tools yet');
+  sec('A · First look', aDone ? 'done' : '');
   ask('At a glance, who made this?', sel(MKO, () => w.gut, v => { w.gut = v; }, aDone, 'who?'), sel(SURE_O, () => w.gutSure, v => { w.gutSure = +v; }, aDone, 'how sure?'));
   ask('Do you like it?', stars(() => w.rate1, v => { w.rate1 = v; }, aDone));
   ask('What catches your eye first?'); ta('q1', 'the first thing you notice…', aDone);

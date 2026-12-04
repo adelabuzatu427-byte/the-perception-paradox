@@ -420,6 +420,8 @@ body.paper #inspect{right:min(420px,42vw)}
 @media(max-height:640px){#inspect .tools{gap:5px;padding:8px}#inspect .tool{padding:6px 4px 5px;width:72px}#inspect .tool small{display:none}#inspect .tool svg{width:20px;height:20px;margin:0}}
 @media(max-width:700px){#inspect .tools{grid-template-columns:none;grid-auto-flow:column;justify-content:start;overflow-x:auto}}
 /* x-ray: the picture goes pale and blue in the scope, and what lies under it shows through */
+/* Deconstruct: under the lens, the garment as built in the 3D pattern software */
+#inspect .scope .sin .dc{position:absolute;inset:0;width:100%;height:100%;display:none;object-fit:cover}#inspect .scope[data-t=pattern] .sin .dc{display:block}#inspect .scope[data-t=pattern]{box-shadow:0 0 0 2px #c9b8ff,0 0 0 7px rgba(0,0,0,.55),0 0 36px rgba(180,150,255,.45)}
 #inspect .scope .sin .xr{position:absolute;inset:0;width:100%;height:100%;display:none;mix-blend-mode:screen}#inspect .scope .sin .xr.real{mix-blend-mode:normal}
 #inspect .scope[data-t=xray] .sin img:first-child{filter:grayscale(1) invert(1) contrast(1.25) brightness(.55) sepia(1) hue-rotate(165deg) saturate(2.2)}
 #inspect .scope[data-t=xray] .sin .xr{display:block}#inspect .scope[data-t=xray]{box-shadow:0 0 0 2px #bfeaff,0 0 0 7px rgba(0,0,0,.55),0 0 36px rgba(120,200,255,.5)}
@@ -846,9 +848,10 @@ const REALF = {
 };
 /* reconstructions: where an artist's folder had gaps, the Archive generated files to fill them. They look right. They are not evidence */
 const DREAM = {
-  human: [['hand_study.jpg', 'A hand with six fingers'], ['sketchbook.pdf', 'Every line the same weight'], ['coffee.jpg', 'A logo melting into the table']],
-  ai: [['prompt_log.txt', 'Dated a day that never existed'], ['grid.png', 'Every version is this one'], ['room.jpg', 'An empty studio, lit from nowhere']],
-  both: [['swap.mp4', 'A hand and screen that never touch'], ['choosing.jpg', 'Someone choosing, face slightly wrong'], ['sketch.psd', 'A sketch drawn in one stroke']],
+  /* fashion files that look like they belong, each pointing to a maker the work doesn't have */
+  human: [['fitting_notes.txt', 'Fitting notes: hem taken up 2 cm, side seams let out by hand'], ['first_sketch.jpg', 'A pencil sketch of the look, dated the week before the shoot']],
+  ai: [['prompt.txt', '“Full-length gown, sheer layers, soft studio light, editorial, 8k”'], ['generation.log', 'Made in 40 seconds: seed 418227, 30 steps, version 3 of 64']],
+  both: [['controlnet.txt', 'A hand sketch fed to an image model, its outline held in place'], ['retouch.psd', 'A generated image with layers painted over it by hand']],
 };
 /* marks: what a lens finds in the picture itself. Three per work: two true, one the dream put there */
 const CLUES = {
@@ -898,7 +901,8 @@ TOOLS.push({ k: 'xray', name: 'X-ray', sub: 'underneath', svg: '<svg viewBox="0 
 const PATTERN = { 'garment-0': { view: 'art/p/green-3d.jpg', pieces: 'art/p/green-pieces.jpg' }, 'lilac-0': { view: 'art/p/lilac-3d.jpg', pieces: 'art/p/lilac-pieces.jpg' } };
 const PATTERN_TOOL = { k: 'pattern', name: 'Deconstruct', sub: 'into its pieces', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6l4-2 2 3h4l2-3 4 2-2 5-2-1v10H8V10l-2 1z"/><path d="M12 7v13" stroke-dasharray="1.6 1.6"/></svg>' };
 const PAT_SAW = [['cut', 'cut and sewn from pieces'], ['gen', 'no real pieces: generated'], ['mixed', 'pieces, with a machine’s surface'], ['unsure', 'can’t tell']];
-const toolsFor = w => (PATTERN[w.id] ? [PATTERN_TOOL] : []).concat(TOOLS.filter(t => (!t.hide || (t.k === 'history' && w.verdict && HIST[w.id])) && (t.k !== 'turn' || TURNS[w.id])));
+/* Deconstruct comes last on the rail, and works as a lens like the others: under it, the garment as it was built in the 3D pattern software */
+const toolsFor = w => TOOLS.filter(t => (!t.hide || (t.k === 'history' && w.verdict && HIST[w.id])) && (t.k !== 'turn' || TURNS[w.id])).concat(PATTERN[w.id] ? [PATTERN_TOOL] : []);
 /* every mark shows under the loupe or the grain; marks written for the old tools move to the nearest of the two */
 const MARK_TOOL = { loupe: 'loupe', mirror: 'loupe', light: 'grain', edges: 'grain', grain: 'grain' };
 const TURNS = { 'garment-0': 8, 'garment-4': 8, 'environment-4': 8 }, angleSrc = (w, a) => a ? `art/t/${w.id}-${a + 1}.jpg` : w.src;
@@ -961,9 +965,10 @@ function noteSeen(){ NB_NEW = 0; const b = $('#nbTab .badge'); if (b) b.hidden =
     /* Kas's looks bring their own real files. His drawing of the look is under the X-ray now, so the files are the rest of his process: two pictures and one text */
     /* Kas's three looks carry more of his folder: three of his pictures and one text */
     const KAS = w.cat === 'GOWN';
-    const realSrc = REALF[w.id] ? pickN(REALF[w.id].slice(1).filter(f => f[2]), KAS ? 3 : 2).concat(pickN(REALF[w.id].filter(f => !f[2]), 1)) : pickN(FRAG[w.maker], 3);
+    /* three files a look: two real pictures from its making, and one forgery */
+    const realSrc = REALF[w.id] ? pickN(REALF[w.id].slice(1).filter(f => f[2]), 2) : pickN(FRAG[w.maker], 2);
     const real = realSrc.map(([name, text, img]) => ({ name, text, img: img || null, to: w.maker, dream: false, found: true, date: date(), size: `${12 + Math.floor(r() * 900)} KB` }));
-    const dream = pickN(DREAM[bias], 2).map(([name, text]) => ({ name, text, to: bias, dream: true, found: true, date: '??.??.????', size: '?? KB' }));
+    const dream = pickN(DREAM[bias], 1).map(([name, text]) => ({ name, text, to: bias, dream: true, found: true, date: '??.??.????', size: '?? KB' }));
     w.frags = pickN(real.concat(dream), real.length + dream.length);
     /* three marks in the picture: two real, one from the dream, each placed where the others are not */
     const dm = bias !== w.maker ? bias : MK.filter(m => m !== w.maker)[Math.floor(r() * 2)];
@@ -1242,7 +1247,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   /* her snapshots from the lens, each with a remark in her own words */
   (w.snaps || []).forEach((s, k) => { const row = el('div', 'snaprow'), im = document.createElement('img'), box = el('div', 'snapbox'); im.src = s.img; im.alt = `snapshot ${k + 1}`; im.draggable = false;
     box.append(el('span', 'k', `snapshot ${k + 1} · ${s.tool}${s.side ? ` · side ${s.side + 1}` : ''}`));
-    const t = document.createElement('textarea'); t.rows = 2; t.maxLength = 160; t.placeholder = 'my remark: what this shows…'; t.value = s.remark || ''; t.disabled = filed; t.addEventListener('input', () => { s.remark = t.value.trim(); }); t.addEventListener('keydown', e => e.stopPropagation()); box.append(t);
+    const t = document.createElement('textarea'); t.rows = 2; t.maxLength = 160; t.placeholder = 'my remark: what this shows…'; t.value = s.remark || ''; t.dataset.snap = k; t.disabled = filed; t.addEventListener('input', () => { s.remark = t.value.trim(); }); t.addEventListener('keydown', e => e.stopPropagation()); box.append(t);
     if (!filed){ const x = el('button', 'snapx', 'remove'); x.type = 'button'; x.addEventListener('click', () => { w.snaps.splice(k, 1); note(w, 'took a snapshot off the page'); renderPaper(w); }); box.append(x); }
     row.append(im, box); P.append(row); });
   if (!SNAP.ever && !filed && (marks.length || w.opened)) line(el('span', 'k', 'tip: zoom in with the Loupe, press P to snap a detail onto this page.'));
@@ -1438,7 +1443,8 @@ let INS = null;
 function openImage(w){ w.opened++; closeViewer(); const pic = $('#iPic'); pic.replaceChildren(); if (INS) cancelAnimationFrame(INS.raf);
   const img = document.createElement('img'); img.src = w.src; img.alt = w.title; img.draggable = false;
   const scope = el('div', 'scope'), sin = el('div', 'sin'), a = document.createElement('img'), b = document.createElement('img'); a.src = b.src = w.src; a.alt = b.alt = ''; a.draggable = b.draggable = false; b.className = 'flip';
-  const gr = document.createElement('canvas'); gr.className = 'gr'; sin.append(a, b, xrayLayer(w), gr); scope.append(sin, el('div', 'ring'), el('div', 'xh'), el('div', 'lbl')); pic.append(img, scope, el('span', 'viewlab'));
+  const gr = document.createElement('canvas'); gr.className = 'gr'; sin.append(a, b, xrayLayer(w), gr);
+  if (PATTERN[w.id]){ const dc = document.createElement('img'); dc.className = 'dc'; dc.src = PATTERN[w.id].view; dc.alt = ''; dc.draggable = false; sin.append(dc); } scope.append(sin, el('div', 'ring'), el('div', 'xh'), el('div', 'lbl')); pic.append(img, scope, el('span', 'viewlab'));
   const ref = REF[w.id]; if (ref){ const cmp = el('div', 'cmp'), ci = document.createElement('img'); ci.src = ref[0]; ci.alt = ''; ci.draggable = false; cmp.appendChild(ci); pic.append(cmp, el('div', 'cmpbar'), el('span', 'cmplab l', 'this work'), el('span', 'cmplab r', ref[1])); pic.style.setProperty('--cx', '50%'); }
   INS = { w, pic, img, scope, sin, ref, tool: INS ? INS.tool : 'loupe', dwell: 0, near: null, wrongT: 0, hintFor: null, last: null, raf: 0, ask: null, cmin: 0.5, cmax: 0.5, angle: 0, level: null, drag: null, hseen: new Set(), sideHint: false }; insAsk(null);
   $('#iName').textContent = `${w.id}.jpg`; $('#iTag').textContent = 'tag: ' + (w.shown ? MAKER_TXT[w.shown] : 'blank');
@@ -1446,7 +1452,7 @@ function openImage(w){ w.opened++; closeViewer(); const pic = $('#iPic'); pic.re
   { const sb = el('button', 'tool snap'); sb.type = 'button'; sb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3.5 8h3.2l1.8-2.6h7l1.8 2.6h3.2v11h-17z"/><circle cx="12" cy="13.2" r="3.6"/></svg><span>Snap</span><kbd>P</kbd>'; sb.title = 'Snapshot of what the lens shows (P)'; sb.addEventListener('click', snap);
     /* not on the tool rail: a small camera button on the picture itself, there only while she's zoomed in with the Loupe or Grain */
     sb.classList.add('fab'); $('#iStage .snap')?.remove(); $('#iStage').appendChild(sb); }
-  buildSlider(w); buildPattern(w); setTool(INS.tool); w.clues.forEach(c => { if (c.got) drawPen(c, false); }); insMarks(); insStatus(w.verdict ? 'Filed.' : w.clues.every(c => c.got) ? `All ${w.clues.length === 4 ? 'four' : 'three'} marks found.` : !w.gut ? 'First look: make your gut call on the page. Then look closely.' : 'Pick a tool and look. Press P to snap what you notice.');
+  buildSlider(w); setTool(INS.tool); w.clues.forEach(c => { if (c.got) drawPen(c, false); }); insMarks(); insStatus(w.verdict ? 'Filed.' : w.clues.every(c => c.got) ? `All ${w.clues.length === 4 ? 'four' : 'three'} marks found.` : !w.gut ? 'First look: make your gut call on the page. Then look closely.' : 'Pick a tool and look. Press P to snap what you notice.');
   { const unread = w.clues.find(c => c.got && !c.read); if (unread && !w.verdict) askRead(w, unread); }
   const move = e => { if (!INS) return; const rc = img.getBoundingClientRect(); INS.last = [e.clientX - rc.left, e.clientY - rc.top, rc.width, rc.height]; INS.keep = INS.last; pic.classList.add('on'); placeScope();
     /* compare: the divider follows her hand. Once she has swept most of the picture, she says what she saw change */
@@ -1462,14 +1468,15 @@ function openImage(w){ w.opened++; closeViewer(); const pic = $('#iPic'); pic.re
   $('#inspect').hidden = false; let t0 = performance.now(); const tick = now => { if (!INS || $('#inspect').hidden) return; const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; insTick(dt); INS.raf = requestAnimationFrame(tick); }; INS.raf = requestAnimationFrame(tick); INS.ready = true; }
 /* snapshots: through the Loupe or the Grain lens she keeps exactly what the lens shows, a square cut from the full-size picture.
    It goes on her page, where she writes a remark under it. Four per page. */
-const SNAP_TOOLS = ['loupe', 'grain'], SNAP_MAX = 4, SNAP = { hinted: false, ever: false };
+const SNAP_TOOLS = ['loupe', 'grain', 'pattern'], SNAP_MAX = 4, SNAP = { hinted: false, ever: false };
 function snap(){ const I = INS; if (!I) return; const w = I.w;
   if (w.verdict){ insStatus('Filed. This page is closed.', true); return; }
-  if (!SNAP_TOOLS.includes(I.tool)){ insStatus('Snap works through the Loupe or the Grain. Zoom in first.', true); return; }
+  if (!SNAP_TOOLS.includes(I.tool)){ insStatus('Snap works through the Loupe, the Grain or Deconstruct.', true); return; }
   const at = I.last || I.keep; if (!at){ insStatus('Put the lens on the picture, then snap.', true); return; }
   w.snaps = w.snaps || []; if (w.snaps.length >= SNAP_MAX){ insStatus(`Your page holds ${SNAP_MAX} snapshots. Remove one there to take another.`, true); return; }
   let src = I.img; if (I.tool === 'grain'){ const g = GRAIN.get(I.img.getAttribute('src')); if (!g || !g.c){ insStatus('The grain is still coming up. Try again in a second.', true); return; } src = g.c; }
-  const [lx, ly, W, H] = at, D = I.scope.offsetWidth || 220, z = I.tool === 'loupe' ? 3 : 2, nw = src.naturalWidth || src.width, nh = src.naturalHeight || src.height, sx = D / z * nw / W, sy = D / z * nh / H;
+  if (I.tool === 'pattern'){ const dc = I.sin.querySelector('.dc'); if (!dc || !dc.naturalWidth){ insStatus('Still loading. Try again in a second.', true); return; } src = dc; }
+  const [lx, ly, W, H] = at, D = I.scope.offsetWidth || 220, z = I.tool === 'loupe' ? 3 : I.tool === 'grain' ? 2 : 1, nw = src.naturalWidth || src.width, nh = src.naturalHeight || src.height, sx = D / z * nw / W, sy = D / z * nh / H;
   const c = document.createElement('canvas'); c.width = c.height = 280; const x = c.getContext('2d'); x.fillStyle = '#0b0c10'; x.fillRect(0, 0, 280, 280);
   try { x.drawImage(src, lx * nw / W - sx / 2, ly * nh / H - sy / 2, sx, sy, 0, 0, 280, 280); } catch (_) {}
   let img; try { img = c.toDataURL('image/jpeg', 0.85); } catch (_) { insStatus('This picture can’t be snapped.', true); return; }
@@ -1477,8 +1484,11 @@ function snap(){ const I = INS; if (!I) return; const w = I.w;
   /* the mark she snapped, if the lens was on one (for the research: did she keep the clue, or something else?) */
   const m = w.clues.filter(c2 => (c2.ang || 0) === I.angle).map(c2 => [c2, Math.hypot(c2.x - px, (c2.y - py) * H / W)]).sort((a, b) => a[1] - b[1])[0];
   const s = { img, x: px, y: py, tool: I.tool, side: I.angle, at: gameClock(), remark: '', mark: m && m[1] < 9 ? m[0].text : '' }; w.snaps.push(s); SNAP.ever = true;
-  note(w, `snapped a detail (${I.tool === 'grain' ? 'grain' : 'loupe'})`); const fl = el('div', 'snapflash'); I.pic.appendChild(fl); setTimeout(() => fl.remove(), 420);
-  insStatus(`Snapped (${w.snaps.length}/${SNAP_MAX}). It’s on your page: add a remark there.`);
+  note(w, `snapped a detail (${I.tool === 'pattern' ? 'deconstruct' : I.tool})`); const fl = el('div', 'snapflash'); I.pic.appendChild(fl); setTimeout(() => fl.remove(), 420);
+  insStatus(`Snapped (${w.snaps.length}/${SNAP_MAX}). It’s in your notebook: write what it shows.`);
+  /* the snapshot goes straight into her notebook, open at its own text box, ready to type in */
+  setTimeout(() => { if (PAPER_W !== w) return; if (document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); if (innerWidth <= 700) document.body.classList.add('paperopen'); syncNbBtn();
+    const ta = $(`#paper textarea[data-snap="${w.snaps.length - 1}"]`); if (ta){ ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => ta.focus({ preventScroll: true }), 350); } }, 450);
   if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
 /* the Human–AI slider, from the Perception Paradox exhibition. Once a work is filed she sees its whole series, from the human
    original (level 0) to AI-assisted variation 4, picks the level she likes best and rates it on creativity, authenticity and visual appeal */
@@ -1529,19 +1539,19 @@ function showGrain(){ if (!INS || INS.tool !== 'grain') return; const gc = INS.s
   grainOf(src, c => { if (gc.dataset.src !== src) return; gc.width = c.width; gc.height = c.height; gc.getContext('2d').drawImage(c, 0, 0); }); }
 function setTool(k){ if (!INS) return; INS.tool = k; INS.dwell = 0; INS.hintFor = null; INS.wrongT = 0; INS.scope.dataset.t = k; INS.scope.querySelector('.lbl').textContent = (TOOLS.find(t => t.k === k) || PATTERN_TOOL).name; [...$('#iTools').children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); placeScope();
   { const sb = $('#iStage .snap'); if (sb) sb.classList.toggle('na', !SNAP_TOOLS.includes(k)); }  const cmp = k === 'compare', turn = k === 'turn', hist = k === 'history', xr = k === 'xray', pat = k === 'pattern', w = INS.w;
-  { const ps = $('#iStage .pslide'); $('#iStage').classList.toggle('withpat', !!ps && pat); if (ps) ps.hidden = !pat; } if (pat && INS.angle){ INS.angle = 0; INS.sideHint = false; }
+  if (pat && INS.angle){ INS.angle = 0; INS.sideHint = false; }
   if (!hist && INS.level != null){ INS.level = null; } if (hist && HIST[w.id] && w.verdict){ INS.level = w.slider && w.slider.cur != null ? w.slider.cur : HIST[w.id][1]; } { const hs = $('#iStage .hslide'); $('#iStage').classList.toggle('withslide', !!hs && hist); if (hs){ hs.hidden = !hist; if (hist) syncSlider(); } } if ((cmp || xr || hist) && INS.angle){ INS.angle = 0; INS.sideHint = false; }
-  INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); INS.pic.classList.toggle('plain', turn || hist || pat); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
+  INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); INS.pic.classList.toggle('plain', turn || hist); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
   if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l < 5; l++) new Image().src = histSrc(HIST[w.id][0], l);
   if (INS.ask) return;
   if (INS.ready && SNAP_TOOLS.includes(k) && !SNAP.hinted && !w.verdict){ SNAP.hinted = true; insStatus('Zoomed in. Press P (or Snap) to keep what the lens shows for your page.'); return; }
   if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}.` : 'No other version of this one in the Archive.');
   else if (turn) insStatus(TURNS[w.id] ? 'Drag to turn it (or ← →). Leave it on a side, then use any tool there.' : 'The Archive has only one side of this one.');
   else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
-  else if (pat){ if (!w.patLooked){ w.patLooked = true; note(w, 'deconstructed it into its pieces'); } insStatus('Deconstruct: the dress inside the 3D pattern software, and the flat pieces it was cut from. What do they tell you?'); }
+  else if (pat) insStatus('Deconstruct: move the lens over the garment to see it as it was built in the 3D pattern software, seams and all.');
   else if (xr) insStatus(w.xrayLeft === 0 ? 'The X-ray is flat for this picture.' : 'X-ray: what lies underneath. The battery lasts a few seconds. Choose where to look.'); }
 /* which picture is on the table: the work from one of its eight sides, or one of the five versions. Marks only show on the side they are on */
-function setView(){ const I = INS, w = I.w, h = HIST[w.id], patOn = I.tool === 'pattern' && PATTERN[w.id], src = patOn ? PATTERN[w.id].view : I.level != null ? histSrc(h[0], I.level) : angleSrc(w, I.angle);
+function setView(){ const I = INS, w = I.w, h = HIST[w.id], patOn = false, src = patOn ? PATTERN[w.id].view : I.level != null ? histSrc(h[0], I.level) : angleSrc(w, I.angle);
   [I.img, I.sin.children[0], I.sin.children[1]].forEach(im => { if (im.getAttribute('src') !== src) im.src = src; });
   I.pic.querySelectorAll('.pen').forEach(p => { p.hidden = patOn || I.level != null || +p.dataset.a !== I.angle; });
   const lab = I.pic.querySelector('.viewlab'); lab.hidden = !patOn && I.level == null && !(I.tool === 'turn' && TURNS[w.id]) && !I.angle;
@@ -1561,6 +1571,9 @@ function askRead(w, c){ if (!INS || w.verdict) return; insAsk(`“${c.text}” W
 const MARKS_OFF = true;
 function insTick(dt){ const I = INS, w = I.w; const bars = [...$('#iSig').children], sig = v => bars.forEach((b, i) => b.classList.toggle('on', i < Math.round(v * 5)));
   if (I.tool === 'xray' && I.last && !I.ask && !w.verdict) xrayTick(dt);
+  /* Deconstruct: once she has looked under the garment for a few seconds, the scope asks what the pieces tell her */
+  if (I.tool === 'pattern' && I.last && !I.ask && !w.verdict){ if (!w.patUsed){ w.patUsed = 0; note(w, 'deconstructed it under the lens'); } w.patUsed += dt;
+    if (!w.patSaw && w.patUsed > 2.5) insAsk('What do the pieces tell you?', PAT_SAW, v => { w.patSaw = v; note(w, `deconstructed: ${PAT_SAW.find(x => x[0] === v)[1]}`); insStatus('Noted on your page. Keep looking, or pick another tool.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); }
   /* no ready-made marks: the scope never finds anything for her or tells her what it means. She looks, and snaps (P) what she sees in her own words */
   if (MARKS_OFF){ I.dwell = 0; I.scope.style.setProperty('--p', 0); I.scope.classList.remove('hot'); sig(0); return; }
   if (!I.last || w.verdict || I.ask || ['compare', 'turn', 'history', 'xray', 'pattern'].includes(I.tool)){ I.dwell = 0; I.scope.style.setProperty('--p', 0); I.scope.classList.remove('hot'); sig(0); return; }

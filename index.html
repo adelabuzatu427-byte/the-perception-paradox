@@ -777,8 +777,8 @@ const CATS_ALL = [
     /* one green dress only: the original, with the designer's own 3D process files */
     works: [['garment-0', 'Lookbook A · the green dress', 'ai'], ['lilac-0', 'Lookbook B · the lilac set', 'human']] },
   /* Kas's gowns: his three finished looks (level 3: generated, but held to his own hand sketches step by step), the ones with the most process behind them */
-  { key: 'GOWN', name: 'The Atelier', tip: 'A finished look from one designer. Read his files, and see what followed his sketches.',
-    works: [['gown-mermaid', 'Atelier A · the red mermaid', 'both']] },
+  { key: 'GOWN', name: 'The Atelier', tip: 'Three finished looks. Read their files, and see how each one was made.',
+    works: [['garment-0', 'Atelier A · the green dress', 'ai'], ['lilac-0', 'Atelier B · the lilac set', 'human'], ['gown-mermaid', 'Atelier C · the red mermaid', 'both']] },
   { key: 'ENVIRONMENT', name: 'Environment', tip: 'Count the lights. Generated rooms are lit from nowhere.',
     works: [['room-a', 'Environment · Colour & Light', 'human'], ['room-b', 'Environment · Threads & Texture', 'ai'], ['environment-4', 'Environment · the white room', 'both']] },
   { key: 'ILLUSTRATION', name: 'Fashion illustration', tip: 'Look at the hands and the pen lines. A person’s line hesitates and overlaps; a machine’s is smooth everywhere, and the hands go strange.',
@@ -789,7 +789,7 @@ const CATS_ALL = [
     works: [['room-a', 'Colour & Light', 'human'], ['room-b', 'Threads & Texture', 'ai'], ['room-c', 'The Styling Room', 'both']] },
 ];
 /* the night starts with the dress from the slider: Garment Hall, then Environment, then Chrome. Three works in each */
-const ORDER = ['GARMENT', 'GOWN'];
+const ORDER = ['GOWN'];
 const CATS = ORDER.map(k => CATS_ALL.find(c => c.key === k));
 /* works that are not the slider's figure get their own marks, written from what is in the picture: [text, x %, y %, tool].
    Three or four for the true maker, two for each of the others (the Archive's fake is drawn from those) */
@@ -971,7 +971,7 @@ function noteSeen(){ NB_NEW = 0; const b = $('#nbTab .badge'); if (b) b.hidden =
   WORKS.forEach(w => { const bias = w.shown || MK[Math.floor(r() * 3)];
     /* Kas's looks bring their own real files. His drawing of the look is under the X-ray now, so the files are the rest of his process: two pictures and one text */
     /* Kas's three looks carry more of his folder: three of his pictures and one text */
-    const KAS = w.cat === 'GOWN';
+    const KAS = w.id.startsWith('gown-');
     /* three files a look: two real pictures from its making, and one forgery */
     const realSrc = REALF[w.id] ? pickN(REALF[w.id].slice(1).filter(f => f[2]), 2) : pickN(FRAG[w.maker], 2);
     const real = realSrc.map(([name, text, img]) => ({ name, text, img: img || null, to: w.maker, dream: false, found: true, date: date(), size: `${12 + Math.floor(r() * 900)} KB` }));
@@ -980,7 +980,7 @@ function noteSeen(){ NB_NEW = 0; const b = $('#nbTab .badge'); if (b) b.hidden =
     /* three marks in the picture: two real, one from the dream, each placed where the others are not */
     const dm = bias !== w.maker ? bias : MK.filter(m => m !== w.maker)[Math.floor(r() * 2)];
     /* each mark sits where it really is in the picture, and shows under one tool of the scope */
-    const pool = m => SPEC[w.id] ? SPEC[w.id][m].map(([text, x, y, tool]) => ({ text, s: [x, y, tool] })) : CLUES[w.cat][m].map(text => ({ text, s: CLUE_SPOT[text] }));
+    const pool = m => SPEC[w.id] ? SPEC[w.id][m].map(([text, x, y, tool]) => ({ text, s: [x, y, tool] })) : (CLUES[w.cat] || CLUES.GARMENT)[m].map(text => ({ text, s: CLUE_SPOT[text] }));
     /* Kas's looks have four marks: three true, and two of those always show under the Grain, then one from the dream */
     const tPool = pool(w.maker), tPick = KAS ? pickN(tPool.filter(c => c.s[2] === 'grain'), 2).concat(pickN(tPool.filter(c => c.s[2] !== 'grain'), 1)) : pickN(tPool, 2);
     /* the forged mark keeps clear of the true ones, so two marks never sit on the same spot */
@@ -1150,7 +1150,7 @@ const plainHint = (box, text) => { box.classList.remove('keys', 'near'); box.dat
 const PLANET_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Space'], 'jump'], [['Drag'], 'look'], [['M'], 'map']];
 /* a line can bring something with it: the map opens while the Archive talks about it, and closes again on the next line */
 const INTRO_P = [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['If you need me, ping me from your headset (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Good luck. I hope you can find them.']];
-const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. A finished look from one designer. His process files are in its folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };
+const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. Three finished looks for the issue. Their process files are in each picture’s folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };
 function choose(who, text, options){ return new Promise(res => { $('#chWho').textContent = who; $('#chText').textContent = text; const b = $('#chBtns'); b.replaceChildren();
   options.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn' + (i ? ' ghost' : ''); bt.textContent = o.label; bt.addEventListener('click', () => { $('#choice').hidden = true; res(o.value); }); b.appendChild(bt); }); $('#choice').hidden = false; }); }
 function enterPlanet(){
@@ -1744,7 +1744,7 @@ function useLens(){ if (!inFiles()) return; const w = WORKS.find(x => x.id === P
 
 /* ---------- Lumi ---------- */
 const INTRO = [['Lumi. You’re inside.'], ['I’m the Archive. The authors got mixed.'], ['Open a picture. Four scope tools, three marks each.'], ['Some marks and files are forged. Pip sniffs them out (F). Lens keys prove what’s real (L).'], ['Then call it: human, machine, or both.']];
-const CAT_LINES = { CHROME: [['Chrome portraits. Use the lens.']], GARMENT: [['One dress. Check the seams.']], GOWN: [['A finished look. Open its folders.']], ENVIRONMENT: [['The same dress, in a room. Don’t trust everything.']], ILLUSTRATION: [['Drawings. Check the hands.']], DIGITAL_FASHION: [['Looks. Don’t trust everything.']], ROOMS: [['Rooms. Count the lights.']], system: [['My screen. Two lens keys, right here.']] };
+const CAT_LINES = { CHROME: [['Chrome portraits. Use the lens.']], GARMENT: [['One dress. Check the seams.']], GOWN: [['Three finished looks. Open their folders.']], ENVIRONMENT: [['The same dress, in a room. Don’t trust everything.']], ILLUSTRATION: [['Drawings. Check the hands.']], DIGITAL_FASHION: [['Looks. Don’t trust everything.']], ROOMS: [['Rooms. Count the lights.']], system: [['My screen. Two lens keys, right here.']] };
 let LQ = [], LDONE = null;
 function lumiSay(lines, done){ LQ = lines.slice(); LDONE = done || null; $('#lumi').hidden = false; lumiNext(true); if (IN_PLANET && window.PLANET) PLANET.say(3); }
 function lumiNext(first){ if (!first) LQ.shift(); if (!LQ.length){ $('#lumi').hidden = true; const d = LDONE; LDONE = null; if (d) d(); return; } $('#lumiText').textContent = LQ[0][0]; $('#lumiGo').textContent = LQ.length > 1 ? 'next ▶' : 'close'; if (typeof LQ[0][1] === 'function') LQ[0][1]();

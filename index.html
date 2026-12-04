@@ -1219,7 +1219,8 @@ function gameClock(){ return ''; if (!HEADSET_AT) return '23:58'; const mins = 5
 function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = WORKS.indexOf(w), filed = !!w.verdict, hall = GNAME[w.cat], marks = w.clues.filter(c => c.got), found = w.frags.filter(f => f.found), gutLocked = filed || marks.length > 0;
   const close = el('button', 'pclose', 'close'); close.type = 'button'; close.addEventListener('click', () => { if (document.body.classList.contains('nbq')) closeQs(); else { document.body.classList.remove('paperopen'); syncNbBtn(); } }); P.append(close);
   /* opened from the notebook: one tab per look, to move between their question pages */
-  if (document.body.classList.contains('nbq')){ const tabs = el('div', 'qtabs'); WORKS.forEach(x => { const b = el('button', 'qtab' + (x === w ? ' on' : '') + (x.verdict ? ' done' : '')); b.type = 'button'; b.title = x.title; const im = document.createElement('img'); im.src = x.src; im.alt = ''; b.append(im, el('span', null, x.verdict ? '✓' : String(WORKS.indexOf(x) + 1))); b.addEventListener('click', () => openQs(x)); tabs.append(b); }); P.append(tabs); }
+  /* only the looks she has opened have a page in her notebook */
+  if (document.body.classList.contains('nbq')){ const tabs = el('div', 'qtabs'); WORKS.filter(x => x.entered || x === w).forEach(x => { const b = el('button', 'qtab' + (x === w ? ' on' : '') + (x.verdict ? ' done' : '')); b.type = 'button'; b.title = x.title; const im = document.createElement('img'); im.src = x.src; im.alt = ''; b.append(im, el('span', null, x.verdict ? '✓' : String(WORKS.indexOf(x) + 1))); b.addEventListener('click', () => openQs(x)); tabs.append(b); }); P.append(tabs); }
   P.append(el('div', 'ph', `case ${i + 1} of ${WORKS.length}`)); P.append(el('h4', null, w.title)); P.append(photo(w.src));
   /* the page reads as one note. The answers are the blanks in her sentences and the stars in the margin: nothing numbered, nothing to tick */
   const line = (...parts) => { const p = el('p', 'pl'); parts.forEach(x => p.append(x)); P.append(p); return p; };
@@ -1851,7 +1852,10 @@ function closeDraft(){ $('#dawn').hidden = true; if (window.PLANET && IN_PLANET 
    Inside a frame that page is already open beside the picture, so the notebook just brings it forward */
 let NBQ_W = null;
 function openQs(w){ if (FRAME && PAPER_W && !document.body.classList.contains('nbq')){ document.body.classList.add('paperopen'); $('#paper').scrollTop = 0; noteSeen(); return; }
-  const sel = w || (NBQ_W && WORKS.includes(NBQ_W) ? NBQ_W : WORKS.find(x => !x.verdict) || WORKS[0]);
+  const opened = WORKS.filter(x => x.entered), sel = w || (NBQ_W && opened.includes(NBQ_W) ? NBQ_W : opened.find(x => !x.verdict) || opened[0]);
+  if (!sel){ /* nothing opened yet: the notebook has no pages to fill in */ document.body.classList.add('nbq'); PAPER_W = null; const P = $('#paper'); P.replaceChildren();
+    const c = el('button', 'pclose', 'close'); c.type = 'button'; c.addEventListener('click', closeQs); P.append(c, el('div', 'ph', 'notebook'), el('h4', null, 'No pages yet'), el('p', 'pl', 'Step into a look in the Atelier Bank (stand on its circle and press E). Its page opens here, and you fill it in as you go.'));
+    P.hidden = false; P.scrollTop = 0; noteSeen(); if (window.PLANET && IN_PLANET) PLANET.paused = true; return; }
   NBQ_W = sel; PAPER_W = sel; document.body.classList.add('nbq'); renderPaper(sel); $('#paper').hidden = false; $('#paper').scrollTop = 0; noteSeen(); if (window.PLANET && IN_PLANET) PLANET.paused = true; }
 function closeQs(){ if (!document.body.classList.contains('nbq')) return; document.body.classList.remove('nbq'); $('#paper').hidden = true; PAPER_W = null; if (window.PLANET && IN_PLANET && !FRAME) PLANET.paused = false; }
 const qsOpen = () => document.body.classList.contains('nbq');

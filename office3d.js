@@ -75,7 +75,7 @@ function buildOffice(){
     [-1, 1].forEach(k => add(new THREE.CapsuleGeometry(0.06, H2, 6, 12), WHITE, k * (W2 / 2 + 0.05), 0, 0.05, o));
     const cols = [0xb3202c, 0x2f4a7a, 0xe8d9a8, 0x1f6a55, 0xd98a2b, 0x6b2f55, 0xe9e6de, 0x3a3a44];
     for (let s = 0; s < 5; s++){ const sy = -H2 / 2 + 0.16 + s * 0.36; box(W2, 0.03, 0.2, WHITE, 0, sy, 0.1, o); let x = s === 4 ? 0.12 : -W2 / 2 + 0.05;
-      if (s === 2){ ['chrome-a', 'garment-0'].forEach((id, i) => { const p = add(new THREE.PlaneGeometry(0.22, 0.29), mat(0xffffff, { map: artTex(`art/${id}.jpg`), roughness: 0.6 }), -0.18 + i * 0.34, sy + 0.17, 0.12, o, -0.12, 0, 0); p.castShadow = false; }); continue; }
+      if (s === 2){ ['chrome-a', 'garment-0'].forEach((id, i) => { const p = add(new THREE.PlaneGeometry(0.22, 0.29), mat(0xffffff, { map: artTex(`art/${id}.jpg?v=2`), roughness: 0.6 }), -0.18 + i * 0.34, sy + 0.17, 0.12, o, -0.12, 0, 0); p.castShadow = false; }); continue; }
       if (s === 4){ box(0.3, 0.2, 0.03, DARK, -0.12, sy + 0.12, 0.14, o); add(new THREE.PlaneGeometry(0.27, 0.17), glowM(0x9fc4ff, 0.9), -0.12, sy + 0.12, 0.158, o).castShadow = false; }
       while (x < W2 / 2 - 0.06){ const t = 0.03 + R() * 0.035, h = 0.2 + R() * 0.1; if (R() < 0.18){ x += 0.06; continue; } box(t, h, 0.15, mat(cols[Math.floor(R() * cols.length)], { roughness: 0.75 }), x + t / 2, sy + 0.015 + h / 2, 0.1, o).rotation.z = R() < 0.12 ? 0.18 : 0; x += t + 0.004; } }
     const bulb = add(new THREE.SphereGeometry(0.035, 10, 8), glowM(0xffd9a0, 2.2), 0, H2 / 2 + 0.22, 0.12, o); bulb.castShadow = false; const lt = new THREE.PointLight(0xffc98a, 2.2, 3.2, 2); lt.position.set(0, H2 / 2 + 0.2, 0.35); o.add(lt); }

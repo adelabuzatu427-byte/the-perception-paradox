@@ -172,7 +172,7 @@ function buildGallery(def){
   /* a holographic sign turning above the roof, readable from any side */
   const hs = holoSign(def.name.toUpperCase(), '', 9); hs.position.set(0, 12.4, -1.6); P.add(hs);
   ANIM.push(t => { hs.rotation.y = t * 0.25; hs.material.opacity = 0.7 + Math.sin(t * 13) * 0.06; });
-  def.works.forEach((wk, j) => { const x = (j - (def.works.length - 1) / 2) * 4.6, H = Math.min(2.7, 2.6 / wk.ar), W = H * wk.ar, yc = 2.3, src = `art/${wk.id}.jpg`;
+  def.works.forEach((wk, j) => { const x = (j - (def.works.length - 1) / 2) * 4.6, H = Math.min(2.7, 2.6 / wk.ar), W = H * wk.ar, yc = 2.3, src = `art/${wk.id}.jpg?v=2`;
     const tex = ARTLOAD.load(src); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32, roughness: 0.6 })); pic.position.set(x, yc, -6.33); P.add(pic);
     [[0, H / 2 + 0.06, W + 0.24, 0.12], [0, -H / 2 - 0.06, W + 0.24, 0.12], [-W / 2 - 0.06, 0, 0.12, H], [W / 2 + 0.06, 0, 0.12, H]].forEach(([fx, fy, w, h]) => box(w, h, 0.1, FRAME, x + fx, yc + fy, -6.33));
@@ -215,7 +215,7 @@ const LANES = [S.gal1, S.gal2, S.gal3, S.well].map(p => [S.start[0], S.start[1],
 const laneDist = (x, z) => { let b = 1e9; for (const [ax, az, bx, bz] of LANES){ const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
 const TL = new THREE.TextureLoader();
 const SCREENS = (() => { /* what the screens in here show: the nine pictures, colour bars, static, no signal */
-  const art = ['garment-0', 'lilac-0', 'chrome-b', 'gown-mermaid', 'gown-slash', 'gown-cape', 'chrome-a', 'chrome-b', 'chrome-c'].map(id => { const t = TL.load(`art/${id}.jpg`); t.colorSpace = THREE.SRGBColorSpace; const m0 = new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.95, 0.98, 1.05) }); m0.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)));'); }; return m0; });
+  const art = ['garment-0', 'lilac-0', 'chrome-b', 'gown-mermaid', 'gown-slash', 'gown-cape', 'chrome-a', 'chrome-b', 'chrome-c'].map(id => { const t = TL.load(`art/${id}.jpg?v=2`); t.colorSpace = THREE.SRGBColorSpace; const m0 = new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.95, 0.98, 1.05) }); m0.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)));'); }; return m0; });
   const cv = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return { c, t }; };
   const bars = cv(64, 48, g => { ['#e6e6e6', '#c2c2c2', '#9e9e9e', '#7a7a7a', '#565656', '#323232', '#141414'].forEach((col, i) => { g.fillStyle = col; g.fillRect(i * 64 / 7, 0, 64 / 7 + 1, 34); }); g.fillStyle = '#111'; g.fillRect(0, 34, 64, 14); g.fillStyle = '#fff'; g.fillRect(8, 38, 10, 6); g.fillStyle = '#555'; g.fillRect(26, 38, 12, 6); });
   const nosig = cv(64, 48, g => { g.fillStyle = '#1b1d22'; g.fillRect(0, 0, 64, 48); g.fillStyle = '#dfe8ff'; g.font = `700 8px ${FONT}`; g.fillText('NO SIGNAL', 8, 26); });

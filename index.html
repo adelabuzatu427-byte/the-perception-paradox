@@ -24,8 +24,8 @@ window.glitchTrack('open');
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
-<script type="module" src="office3d.js?v=36" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=55"></script>
+<script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
+<script type="module" src="planet3d.js?v=56"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -380,6 +380,9 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .tool.snap.fab{position:absolute;right:14px;bottom:14px;z-index:6;display:flex;flex-direction:row;align-items:center;gap:8px;width:auto;height:auto;padding:8px 10px 8px 12px;border:1px solid rgba(143,240,255,.55);border-style:solid;border-radius:22px;background:rgba(8,12,18,.86);color:#bff6ff;box-shadow:0 8px 22px rgba(0,0,0,.5)}
 #inspect .tool.snap.fab svg{width:20px;height:20px}#inspect .tool.snap.fab span{font-size:11px;letter-spacing:.14em;text-transform:uppercase}#inspect .tool.snap.fab kbd{margin:0}
 #inspect .tool.snap.fab:hover{background:rgba(143,240,255,.16)}#inspect .tool.snap.fab.na{display:none}
+#inspect .scope .lensflash{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0 45%,rgba(255,255,255,.85) 70%,rgba(255,255,255,0) 100%);pointer-events:none;z-index:20;animation:lensflash .55s ease-out forwards}@keyframes lensflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+#inspect .scope.shot{opacity:1!important;animation:shutter .6s ease-out}@keyframes shutter{0%{box-shadow:0 0 0 2px rgba(230,234,240,.85),0 0 0 7px rgba(0,0,0,.55),0 24px 50px rgba(0,0,0,.7)}15%{box-shadow:0 0 0 6px #fff,0 0 0 14px rgba(0,0,0,.7),0 0 60px rgba(255,255,255,.5)}100%{box-shadow:0 0 0 2px rgba(230,234,240,.85),0 0 0 7px rgba(0,0,0,.55),0 24px 50px rgba(0,0,0,.7)}}
+.snapfly{position:fixed;z-index:60;border-radius:50%;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.6);object-fit:cover}
 #inspect .snapflash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:9;animation:snapflash .4s ease-out forwards}@keyframes snapflash{0%{opacity:.8}100%{opacity:0}}
 #paper .ftx{display:block}
 #paper .howto{margin:0 0 6px;font-size:13px;line-height:1.5;color:#2c3446}
@@ -928,7 +931,7 @@ const PAT_SAW = [['cut', 'cut and sewn from pieces'], ['gen', 'no real pieces: g
 const toolsFor = w => TOOLS.filter(t => (!t.hide || (t.k === 'history' && w.verdict && HIST[w.id])) && (t.k !== 'turn' || TURNS[w.id])).concat(PATTERN[w.id] ? [PATTERN_TOOL] : []);
 /* every mark shows under the loupe or the grain; marks written for the old tools move to the nearest of the two */
 const MARK_TOOL = { loupe: 'loupe', mirror: 'loupe', light: 'grain', edges: 'grain', grain: 'grain' };
-const TURNS = { 'garment-0': 8, 'garment-4': 8, 'environment-4': 8 }, angleSrc = (w, a) => a ? `art/t/${w.id}-${a + 1}.jpg` : w.src;
+const TURNS = { 'garment-0': 8, 'garment-4': 8, 'environment-4': 8 }, angleSrc = (w, a) => a ? `art/t/${w.id}-${a + 1}.jpg?v=2` : w.src;
 const HIST = { 'garment-4': ['garment', 4], 'environment-4': ['environment', 4] }, histSrc = (cat, l) => `art/${cat}-${l}.jpg`;
 const BACK = { 'garment-0': ['The straps are sewn into the back panel.', 50, 27, 'loupe'], 'garment-4': ['A hand-tied halter on a generated back.', 50, 19, 'loupe'], 'environment-4': ['She turns. The room does not.', 82, 30, 'edges'] };
 const XR_SAW = [['sketch', 'pencil lines'], ['noise', 'machine noise'], ['mixed', 'both, in patches'], ['unsure', 'couldn’t tell']], XR_TRUE = { human: 'sketch', ai: 'noise', both: 'mixed' };
@@ -975,7 +978,7 @@ const CLUE_SPOT = {
   'Lit from nowhere.': [25, 10, 'light'], 'Curtains hang from nothing.': [14, 22, 'edges'], 'The floor melts into the hem.': [27, 91, 'edges'], 'Left curtain mirrors the right.': [50, 30, 'mirror'],
   'Built figure, generated room.': [64, 40, 'edges'], 'Real shoe shadows, generated glow.': [71, 92, 'light'], 'Built dress, imagined curtains.': [86, 30, 'loupe'], 'A sharp cut-out against an invented room.': [34, 46, 'edges'],
 };
-const WORKS = CATS.flatMap(c => c.works.map(([id, title, maker], j) => ({ id, title, maker, cat: c.key, letter: 'ABC'[j], src: `art/${id}.jpg`, entered: false, opened: 0, verdict: null, bet: 0, before: null, after: null, lensed: false, sniffed: false, notes: [], log: [] })));
+const WORKS = CATS.flatMap(c => c.works.map(([id, title, maker], j) => ({ id, title, maker, cat: c.key, letter: 'ABC'[j], src: `art/${id}.jpg?v=2`, entered: false, opened: 0, verdict: null, bet: 0, before: null, after: null, lensed: false, sniffed: false, notes: [], log: [] })));
 /* every clue she gains is a dated line in her notebook, written the moment it happens */
 let NB_NEW = 0;
 function note(w, text, cls){ w.log.push({ t: typeof gameClock === 'function' ? gameClock() : '', text, cls: cls || '' }); NB_NEW++; const tab = $('#nbTab'); if (tab){ let b = tab.querySelector('.badge'); if (!b){ b = document.createElement('i'); b.className = 'badge'; tab.appendChild(b); } b.textContent = NB_NEW; b.hidden = false; tab.classList.remove('pulse'); void tab.offsetWidth; tab.classList.add('pulse'); } }
@@ -1547,18 +1550,27 @@ function snap(){ const I = INS; if (!I) return; const w = I.w; if (scopeLocked(w
   let src = I.img; if (I.tool === 'grain'){ const g = GRAIN.get(I.img.getAttribute('src')); if (!g || !g.c){ insStatus('The grain is still coming up. Try again in a second.', true); return; } src = g.c; }
   if (I.tool === 'pattern'){ const dc = I.sin.querySelector('.dc'); if (!dc || !dc.naturalWidth){ insStatus('Still loading. Try again in a second.', true); return; } src = dc; }
   const [lx, ly, W, H] = at, D = I.scope.offsetWidth || 220, z = I.tool === 'loupe' ? 3 : I.tool === 'grain' ? 2 : 1, nw = src.naturalWidth || src.width, nh = src.naturalHeight || src.height, sx = D / z * nw / W, sy = D / z * nh / H;
-  const c = document.createElement('canvas'); c.width = c.height = 280; const x = c.getContext('2d'); x.fillStyle = '#0b0c10'; x.fillRect(0, 0, 280, 280);
+  /* the photo is the lens itself: a round shot of exactly what the loupe shows, on white like a print */
+  const c = document.createElement('canvas'); c.width = c.height = 280; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 280, 280);
+  x.save(); x.beginPath(); x.arc(140, 140, 134, 0, Math.PI * 2); x.clip(); x.fillStyle = '#0b0c10'; x.fillRect(0, 0, 280, 280);
   try { x.drawImage(src, lx * nw / W - sx / 2, ly * nh / H - sy / 2, sx, sy, 0, 0, 280, 280); } catch (_) {}
+  x.restore(); x.lineWidth = 5; x.strokeStyle = '#23262e'; x.beginPath(); x.arc(140, 140, 134, 0, Math.PI * 2); x.stroke();
   let img; try { img = c.toDataURL('image/jpeg', 0.85); } catch (_) { insStatus('This picture can’t be snapped.', true); return; }
   const px = +(lx / W * 100).toFixed(1), py = +(ly / H * 100).toFixed(1);
   /* the mark she snapped, if the lens was on one (for the research: did she keep the clue, or something else?) */
   const m = w.clues.filter(c2 => (c2.ang || 0) === I.angle).map(c2 => [c2, Math.hypot(c2.x - px, (c2.y - py) * H / W)]).sort((a, b) => a[1] - b[1])[0];
   const s = { img, x: px, y: py, tool: I.tool, side: I.angle, at: gameClock(), remark: '', mark: m && m[1] < 9 ? m[0].text : '' }; w.snaps.push(s); SNAP.ever = true;
-  note(w, `snapped a detail (${I.tool === 'pattern' ? 'deconstruct' : I.tool})`); const fl = el('div', 'snapflash'); I.pic.appendChild(fl); setTimeout(() => fl.remove(), 420);
+  note(w, `snapped a detail (${I.tool === 'pattern' ? 'deconstruct' : I.tool})`);
+  /* the camera is in the loupe: the shutter flashes inside the lens only, then the round photo flies to her notebook */
+  const fl = el('div', 'lensflash'); I.scope.appendChild(fl); I.scope.classList.remove('shot'); void I.scope.offsetWidth; I.scope.classList.add('shot'); setTimeout(() => { fl.remove(); I.scope.classList.remove('shot'); }, 700);
+  { const r = I.scope.getBoundingClientRect(), nb = ($('#iNb') && !$('#iNb').hidden ? $('#iNb') : $('#nbTab')).getBoundingClientRect(), ph = document.createElement('img'); ph.src = img; ph.className = 'snapfly';
+    Object.assign(ph.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(ph);
+    const dx = nb.left + nb.width / 2 - (r.left + r.width / 2), dy = nb.top + nb.height / 2 - (r.top + r.height / 2);
+    const an = ph.animate([{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 }, { transform: 'translate(0,0) scale(.9) rotate(-4deg)', opacity: 1, offset: 0.35 }, { transform: `translate(${dx}px,${dy}px) scale(.14) rotate(8deg)`, opacity: 0.2 }], { duration: 850, delay: 180, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }); an.onfinish = () => ph.remove(); }
   insStatus(`Snapped (${w.snaps.length}/${SNAP_MAX}). It’s in your notebook: write what it shows.`);
   /* the snapshot goes straight into her notebook, open at its own text box, ready to type in */
   setTimeout(() => { if (PAPER_W !== w) return; if (document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); if (innerWidth <= 700) document.body.classList.add('paperopen'); syncNbBtn();
-    const ta = $(`#paper textarea[data-snap="${w.snaps.length - 1}"]`); if (ta){ ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => ta.focus({ preventScroll: true }), 350); } }, 450);
+    const ta = $(`#paper textarea[data-snap="${w.snaps.length - 1}"]`); if (ta){ ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => ta.focus({ preventScroll: true }), 350); } }, 1100);
   if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
 /* the Human–AI slider, from the Perception Paradox exhibition. Once a work is filed she sees its whole series, from the human
    original (level 0) to AI-assisted variation 4, picks the level she likes best and rates it on creativity, authenticity and visual appeal */

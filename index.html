@@ -1313,28 +1313,27 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   if (w.xraySaw) line(el('span', 'k', 'x-ray: '), `${XR_SAW.find(x => x[0] === w.xraySaw)[1]} underneath.`);
   if (w.histSaw) line(el('span', 'k', 'in its series: '), `${HIST_SAW.find(x => x[0] === w.histSaw)[1]}.`);
   if (w.lumiNote) line(el('span', 'k', 'the Archive says forged: '), `“${w.lumiNote.text}”`);
-  /* her finding in her own words: the one thing she has to write before she can file */
-  ask('So, what did you find?');
-  const fta = ta('q2', 'e.g. the print breaks at every seam, so it was cut from flat fabric', bDone); fta.addEventListener('input', () => check());
-  if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!(w.q2 && w.q2.length >= 6)) return; w.bDone = true; note(w, 'wrote what I found'); renderPaper(w); });
-    P.append(bBtn, el('p', 'pl plock', 'Write what you found. Then C · My call opens.')); check(); return; }
-  /* C · the call, and a second rating now that she has looked closely */
-  sec('C · My call');
-  const wopts = [...marks.filter(c => !c.exposed).map(c => ['mark:' + c.text, `“${c.text.slice(0, 34)}${c.text.length > 34 ? '…' : ''}”`]), ...found.filter(f => !f.exposed).map(f => ['file:' + f.name, f.name]), ...(w.snaps || []).map((s, k) => ['snap:' + (k + 1), `snapshot ${k + 1}${s.remark ? `: ${s.remark.slice(0, 26)}${s.remark.length > 26 ? '…' : ''}` : ''}`]), ['tag', 'the tag'], ['archive', 'what the Archive said'], ['gut', 'just my gut']];
-  ask('Which clue settles it for you?', sel(wopts, () => w.weigh, v => { w.weigh = v; }, filed, 'pick one'));
+  /* her final conclusion: in her own words, then who made it, how sure, and which clue settles it */
   let sus = w.verdict || w.sus || null, bet = w.bet || w.betPick || 1;
-  ask('Who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; if (v === 'human') w.ifAI = null; renderPaper(w); }, filed, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; }, filed, 'how sure?'));
-  /* a re-evaluation, only when her call says a machine was involved: would that change its place in the issue? */
-  const machineCall = sus === 'ai' || sus === 'both';
-  if (machineCall) ask(sus === 'ai' ? 'You think a machine made it. Would it still keep its page in the issue?' : 'You think a machine had a hand in it. Would it still keep its page in the issue?', sel([['same', 'yes, the same page'], ['smaller', 'a smaller page'], ['none', 'no page at all'], ['more', 'a bigger page']], () => w.ifAI, v => { w.ifAI = v; }, filed, 'pick one'));
-  ask('Now that you’ve looked closely, do you like it?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
-  ask('What would change your mind?'); ta('q3', 'optional');
+  ask('Your final conclusion:');
+  const fta = ta('q2', 'e.g. the files say it was made in 12 minutes with no fittings, so…', bDone); fta.addEventListener('input', () => check());
+  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, bDone, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; check(); }, bDone, 'how sure?'));
+  const wopts = [...marks.filter(c => !c.exposed).map(c => ['mark:' + c.text, `“${c.text.slice(0, 34)}${c.text.length > 34 ? '…' : ''}”`]), ...found.filter(f => !f.exposed).map(f => ['file:' + f.name, f.name]), ...(w.snaps || []).map((s, k) => ['snap:' + (k + 1), `snapshot ${k + 1}${s.remark ? `: ${s.remark.slice(0, 26)}${s.remark.length > 26 ? '…' : ''}` : ''}`]), ['tag', 'the tag'], ['gut', 'just my gut']];
+  ask('Which clue settles it for you?', sel(wopts, () => w.weigh, v => { w.weigh = v; check(); }, bDone, 'pick one'));
+  const bReady = () => !!(w.q2 && w.q2.length >= 6 && sus && w.finalSure && w.weigh);
+  if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!bReady()) return; w.bDone = true; note(w, `concluded: ${MAKER_TXT[sus]}, ${SURE_TXT[w.finalSure]}`); renderPaper(w); });
+    P.append(bBtn, el('p', 'pl plock', 'Write your conclusion and say who made it. Then C · My call opens.')); check(); return; }
+  /* C · knowing what she concluded: would it go in the magazine, and does she like it now? */
+  sec('C · My call');
+  const mk = lcMk(sus);
+  ask(`You think it’s ${mk}. Would you place it in the magazine?`, sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one'));
+  ask(`Knowing it’s ${mk}, how much do you like it now?`, stars(() => w.rate2, v => { w.rate2 = v; }, filed));
   /* no ink to stake any more: each call counts the same */
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'what you found', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', (sus === 'ai' || sus === 'both') && !w.ifAI && 'the page question', !w.rate2 && 'your second rating'].filter(Boolean);
-  function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !(w.q2 && w.q2.length >= 6); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
+  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.ifAI && 'the magazine question', !w.rate2 && 'your new rating'].filter(Boolean);
+  function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; const b = Math.min(bet, INK.v); w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();
@@ -1872,7 +1871,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const para = (...parts) => { const p = el('p'); parts.forEach(x => p.append(x)); return p; };
 let DOC_FINAL = false;
 /* the notebook, written the way notes get written: short lines, times, arrows, crossings-out */
-const IFAI_TXT = { same: 'same page', smaller: 'smaller page', none: 'no page', more: 'bigger page' };
+const IFAI_TXT = { cover: 'the cover', same: 'a full page', smaller: 'a smaller page', none: 'leave it out', more: 'a bigger page' };
 const weighTxt = v => !v ? '' : v.startsWith('snap:') ? `my snapshot ${v.slice(5)}` : v.startsWith('mark:') ? `“${v.slice(5)}”` : v.startsWith('file:') ? v.slice(5) : { tag: 'the tag', archive: 'the Archive', gut: 'my gut' }[v] || v;
 function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChildren();
   const hd = el('div', 'hd'); hd.append(el('span', 'k', 'Glitch · issue 08'), el('span', 't', 'Who made what'), el('span', 'k', `Lumi · ${final ? 'after' : 'during'}`));
@@ -1912,7 +1911,7 @@ function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChil
     if (w.q3) ln(el('span', 'k', 'would change my mind: '), w.q3);
     if (w.rate2) ln(el('span', 'k', 'now: '), `${'★'.repeat(w.rate2)}${'☆'.repeat(5 - w.rate2)}${w.rate1 ? (w.rate2 > w.rate1 ? ' ↑' : w.rate2 < w.rate1 ? ' ↓' : ' =') : ''}`);
     if (w.weigh) ln(el('span', 'k', 'decided by: '), weighTxt(w.weigh));
-    if (w.ifAI) ln(el('span', 'k', 'if machine → '), IFAI_TXT[w.ifAI]);
+    if (w.ifAI) ln(el('span', 'k', 'in the magazine → '), IFAI_TXT[w.ifAI]);
     w.notes.forEach(n => ln(el('span', 'k', `${n.about}: `), n.text));
     if (w.verdict || final){ const cp = ln(el('span', 'k', '→ ')); if (w.verdict){ cp.append(`${MAKER_TXT[w.verdict]}`); if (final){ const right = w.verdict === w.maker; cp.append(' ', el('span', right ? 'ok' : 'no', `real: ${MAKER_TXT[w.maker]}`), el('span', 'stamp ' + (right ? 'ok' : 'no'), right ? 'right' : 'wrong')); } } else cp.append('not filed.'); }
     if (final){ d.append(para(el('span', 'k', 'run it as: '), blank(Object.entries(SLIP_TXT), () => w.after, v => { w.after = v; })));
@@ -1973,7 +1972,7 @@ function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
 function sendResults(sum){ if (!PLAYER.consent){ $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   window.glitchTrack('finish');
   const payload = { type: 'result', at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
-    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
+    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
       /* new: how she read each mark, what she doubted, her cross-checks and what the comparison showed her */
       marksRead: w.clues.filter(c => c.got).map(c => ({ text: c.text, tool: c.tool, side: c.ang ? 'back' : 'front', pointsTo: c.to, fake: !!c.dream, read: c.read || '', doubted: !!c.doubt })),
       filesDoubted: w.frags.filter(f => f.doubt).map(f => ({ name: f.name, fake: !!f.dream })), crossChecks: (w.xchecks || []).length, crossChecksDisagree: (w.xchecks || []).filter(x => x.differ).length,

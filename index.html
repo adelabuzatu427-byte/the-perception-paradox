@@ -1284,15 +1284,17 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const wopts = [...marks.filter(c => !c.exposed).map(c => ['mark:' + c.text, `“${c.text.slice(0, 34)}${c.text.length > 34 ? '…' : ''}”`]), ...found.filter(f => !f.exposed).map(f => ['file:' + f.name, f.name]), ...(w.snaps || []).map((s, k) => ['snap:' + (k + 1), `snapshot ${k + 1}${s.remark ? `: ${s.remark.slice(0, 26)}${s.remark.length > 26 ? '…' : ''}` : ''}`]), ['tag', 'the tag'], ['archive', 'what the Archive said'], ['gut', 'just my gut']];
   ask('Which clue settles it for you?', sel(wopts, () => w.weigh, v => { w.weigh = v; }, filed, 'pick one'));
   let sus = w.verdict || w.sus || null, bet = w.bet || w.betPick || 1;
-  ask('Who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; }, filed, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; }, filed, 'how sure?'));
-  ask('If it turned out a machine made it, would it keep its page?', sel([['same', 'yes, the same page'], ['smaller', 'a smaller page'], ['none', 'no page at all'], ['more', 'a bigger page']], () => w.ifAI, v => { w.ifAI = v; }, filed, 'pick one'));
+  ask('Who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; if (v === 'human') w.ifAI = null; renderPaper(w); }, filed, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; }, filed, 'how sure?'));
+  /* a re-evaluation, only when her call says a machine was involved: would that change its place in the issue? */
+  const machineCall = sus === 'ai' || sus === 'both';
+  if (machineCall) ask(sus === 'ai' ? 'You think a machine made it. Would it still keep its page in the issue?' : 'You think a machine had a hand in it. Would it still keep its page in the issue?', sel([['same', 'yes, the same page'], ['smaller', 'a smaller page'], ['none', 'no page at all'], ['more', 'a bigger page']], () => w.ifAI, v => { w.ifAI = v; }, filed, 'pick one'));
   ask('Now that you’ve looked closely, do you like it?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
   ask('What would change your mind?'); ta('q3', 'optional');
   /* no ink to stake any more: each call counts the same */
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'what you found', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.ifAI && 'the page question', !w.rate2 && 'your second rating'].filter(Boolean);
+  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'what you found', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', (sus === 'ai' || sus === 'both') && !w.ifAI && 'the page question', !w.rate2 && 'your second rating'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1); if (bBtn) bBtn.disabled = !(w.q2 && w.q2.length >= 6); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; const b = Math.min(bet, INK.v); w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }

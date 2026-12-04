@@ -25,7 +25,7 @@ window.glitchTrack('open');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=36" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=54"></script>
+<script type="module" src="planet3d.js?v=55"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -338,7 +338,7 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 #paper .file{position:static;clip-path:none;background:none}
 #paper .fileBtn{margin-top:14px;width:100%;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:11px;border-radius:4px;border:2px solid #232a3b;background:#232a3b;color:#f6f1e6;cursor:pointer}#paper .fileBtn:disabled{opacity:.4;cursor:default}
 #paper .stamp{display:inline-block;font:700 15px/1.1 var(--mono);letter-spacing:.18em;text-transform:uppercase;padding:3px 8px;border:2px solid #b4343a;color:#b4343a;border-radius:3px;transform:rotate(-5deg);margin:8px 0 0;mix-blend-mode:multiply}
-#paper .pclose{position:absolute;right:12px;top:10px;background:none;border:1px solid rgba(35,42,59,.4);border-radius:3px;color:#232a3b;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;display:none}
+#paper .pclose{position:absolute;z-index:3;right:12px;top:10px;background:none;border:1px solid rgba(35,42,59,.4);border-radius:3px;color:#232a3b;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;display:none}
 body.paper #viewer{padding-right:calc(min(420px,42vw) + 20px)}
 /* the notebook: the question page on its own, in the middle, with a tab per look */
 body.nbq #paper{display:block;left:50%;right:auto;top:3vh;bottom:3vh;width:min(560px,94vw);transform:translateX(-50%);border-radius:4px;z-index:40;box-shadow:0 0 0 100vmax rgba(5,6,9,.6),0 30px 70px rgba(0,0,0,.6)}body.nbq #paper .pclose{display:block}
@@ -1810,7 +1810,7 @@ const SAID = {};
 const _go = go; go = function(p, dir){ _go(p, dir); const key = typeof p === 'string' ? p : p[0]; const cat = Array.isArray(p) && p.length === 1 ? p[0] : null; if (cat && CAT_LINES[cat] && !SAID[cat]){ SAID[cat] = true; setTimeout(() => lumiSay(CAT_LINES[cat]), 400); } };
 
 /* ---------- keys ---------- */
-addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input, textarea, select')) return;
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input:not([type=checkbox]), textarea, select')) return;
   if (IN_PLANET && e.code === 'KeyR' && !DOC_FINAL){ e.preventDefault(); if (!$('#inspect').hidden && PAPER_W && !qsOpen()) scopeNotebook(); else if (qsOpen()) closeQs(); else openQs(); return; }
   /* Esc in the scope closes the notebook first, if it is open over the picture */
   if (!$('#inspect').hidden && e.code === 'Escape' && document.body.classList.contains('paperopen') && innerWidth <= 700){ e.preventDefault(); document.body.classList.remove('paperopen'); syncNbBtn(); return; }

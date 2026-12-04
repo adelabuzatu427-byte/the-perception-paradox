@@ -150,7 +150,7 @@ export const GALLERIES = [];
 const CENTER = new V3(0, 0, 0);
 function buildGallery(def){
   const [cx, cz] = def.at, base = terrainH(cx, cz), f = new V3(-cx, 0, -cz).normalize(), G = { ...def, base, f, works: [], said: false };
-  const P = new THREE.Group(); P.position.set(cx, base, cz); P.rotation.y = Math.atan2(f.x, f.z); scene.add(P); P.updateMatrixWorld(true);
+  const P = new THREE.Group(); P.position.set(cx, base, cz); P.rotation.y = Math.atan2(f.x, f.z); scene.add(P); P.updateMatrixWorld(true); G.P = P;
   const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; P.add(m); return m; };
   const wp = (x, z) => P.localToWorld(new V3(x, 0, z));
   box(15.2, 0.3, 10.4, STONE, 0, 0, -1.6); box(6, 0.16, 0.9, STONE, 0, -0.07, 3.95);
@@ -653,7 +653,14 @@ function updateCamera(dt){
     /* about 6 m behind her and 3 m up, tilted a little down: her head and shoulders above the dialogue box, the tower's big face at the top of the frame */
     tgt.x = lerp(tgt.x, PL.pos.x + dx / dl * 2.0, FK); tgt.z = lerp(tgt.z, PL.pos.z + dz / dl * 2.0, FK); tgt.y = lerp(tgt.y, PL.pos.y + 2.1, FK); dist = lerp(dist, 8.0, FK); pitch = lerp(pitch, 0.11, FK); }
   CAMS.look.lerp(tgt, 1 - Math.exp(-dt * 7));
+  /* inside a hall: on a work's circle the camera swings round to face the wall of pictures (unless she is turning it herself) */
+  const HALL = GALLERIES.find(G => { const lp = G.P.worldToLocal(PL.pos.clone()); return Math.abs(lp.x) < 7.2 && lp.z > -6.4 && lp.z < 3.4; });
+  if (HALL && FK < 0.01 && simT - CAMS.lastDrag > 1.0 && NEAR && NEAR.kind === 'work') CAMS.yaw = angLerp(CAMS.yaw, Math.atan2(HALL.f.x, HALL.f.z), 1 - Math.exp(-dt * 2.5));
   const cp = Math.cos(pitch), want = new V3(Math.sin(CAMS.yaw) * cp, Math.sin(pitch), Math.cos(CAMS.yaw) * cp).multiplyScalar(dist * (1 + runK * 0.06)).add(CAMS.look);
+  /* and it never goes through the hall's side walls, back wall or roof: it pulls in along the line to her until it is clear */
+  if (HALL){ const off = want.clone().sub(CAMS.look); let k = 1;
+    for (; k > 0.12; k -= 0.04){ const c = HALL.P.worldToLocal(off.clone().multiplyScalar(k).add(CAMS.look)); if (Math.abs(c.x) < 6.95 && c.z > -6.15 && (c.y < 4.3 || c.z > 3.6)) break; }
+    if (k < 1) want.copy(off.multiplyScalar(Math.max(k, 0.12)).add(CAMS.look)); }
   const floor = terrainH(want.x, want.z) + 0.45; if (want.y < floor) want.y = floor;
   CAMS.pos.lerp(want, 1 - Math.exp(-dt * (INTRO_K < 1 ? 1.6 : 4.5))); camera.position.copy(CAMS.pos); camera.lookAt(CAMS.look);
   ROSE_LIGHT.position.set(CAMS.pos.x, CAMS.pos.y + 0.7, CAMS.pos.z); sky.position.copy(camera.position); moon.position.copy(CAMS.look).addScaledVector(MOON_DIR, 60); moon.target.position.copy(CAMS.look);

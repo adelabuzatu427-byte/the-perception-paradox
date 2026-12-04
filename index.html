@@ -898,7 +898,8 @@ TOOLS.push({ k: 'xray', name: 'X-ray', sub: 'underneath', svg: '<svg viewBox="0 
 /* the slider only opens once a work is filed: before that it would give the answer away */
 /* Pattern: a method of its own for a garment built in 3D pattern software. The picture turns into the dress inside the software,
    and beside it lie the flat pieces it was cut from. She says what the pattern tells her. It comes first on the rail where it exists */
-const PATTERN = { 'garment-0': { view: 'art/p/green-3d.jpg', pieces: 'art/p/green-pieces.jpg' }, 'lilac-0': { view: 'art/p/lilac-3d.jpg', pieces: 'art/p/lilac-pieces.jpg' } };
+/* under the Deconstruct lens: the garment's flat pattern, laid out on the pattern software's grid where the pieces sit on the body */
+const PATTERN = { 'garment-0': { view: 'art/p/green-flat.jpg', pieces: 'art/p/green-pieces.jpg' }, 'lilac-0': { view: 'art/p/lilac-flat.jpg', pieces: 'art/p/lilac-pieces.jpg' } };
 const PATTERN_TOOL = { k: 'pattern', name: 'Deconstruct', sub: 'into its pieces', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6l4-2 2 3h4l2-3 4 2-2 5-2-1v10H8V10l-2 1z"/><path d="M12 7v13" stroke-dasharray="1.6 1.6"/></svg>' };
 const PAT_SAW = [['cut', 'cut and sewn from pieces'], ['gen', 'no real pieces: generated'], ['mixed', 'pieces, with a machine’s surface'], ['unsure', 'can’t tell']];
 /* Deconstruct comes last on the rail, and works as a lens like the others: under it, the garment as it was built in the 3D pattern software */
@@ -1548,7 +1549,7 @@ function setTool(k){ if (!INS) return; INS.tool = k; INS.dwell = 0; INS.hintFor 
   if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}.` : 'No other version of this one in the Archive.');
   else if (turn) insStatus(TURNS[w.id] ? 'Drag to turn it (or ← →). Leave it on a side, then use any tool there.' : 'The Archive has only one side of this one.');
   else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
-  else if (pat) insStatus('Deconstruct: move the lens over the garment to see it as it was built in the 3D pattern software, seams and all.');
+  else if (pat) insStatus('Deconstruct: move the lens over the garment to see the flat pattern pieces it was cut from.');
   else if (xr) insStatus(w.xrayLeft === 0 ? 'The X-ray is flat for this picture.' : 'X-ray: what lies underneath. The battery lasts a few seconds. Choose where to look.'); }
 /* which picture is on the table: the work from one of its eight sides, or one of the five versions. Marks only show on the side they are on */
 function setView(){ const I = INS, w = I.w, h = HIST[w.id], patOn = false, src = patOn ? PATTERN[w.id].view : I.level != null ? histSrc(h[0], I.level) : angleSrc(w, I.angle);

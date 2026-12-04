@@ -634,7 +634,11 @@ body.paper #world.over{--pr:calc(min(420px,42vw) + 4vw);padding-right:var(--pr)}
 body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));bottom:112px}
 #choice .card p{font-size:15px;line-height:1.6;color:var(--fg)}#choice .actions{justify-content:flex-start}
 #revel .big{font-size:clamp(15px,2vw,19px)}
-#revel{place-items:start center}#revel .card{width:min(100%,600px);margin:auto}
+#revel,#claims{place-items:start center;z-index:27}#revel .card,#claims .card{width:min(100%,600px);margin:auto}#claims .big{font-size:clamp(15px,2vw,18px)}
+.rrow .verd.agree{color:#cfd5df;opacity:.7}.rrow .verd.differ{color:#ffd27a}
+.rrow .pick button{font:inherit;font-size:12.5px;color:#e9edf3;background:rgba(255,255,255,.05);border:1px solid rgba(214,220,230,.3);border-radius:4px;padding:7px 11px;cursor:pointer}
+.rrow .pick button.on{background:#e9edf3;color:#07070c;border-color:#e9edf3;font-weight:700}
+#clBtn:disabled{opacity:.55;cursor:default}
 .revres{display:grid;gap:10px}.revres .eyebrow{margin-bottom:2px}
 .rrow{display:grid;grid-template-columns:62px 1fr auto;gap:6px 14px;align-items:center;padding:10px;border:1px solid rgba(214,220,230,.18);border-radius:6px;background:rgba(255,255,255,.04)}
 .rrow img{grid-row:span 2;width:62px;height:82px;object-fit:cover;border-radius:4px}
@@ -718,6 +722,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 <button id="nbTab" type="button" hidden><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="16" height="13" fill="#2a2e3a"/><rect x="1" y="2" width="14" height="2" fill="#3b4150"/><rect x="2" y="2" width="1" height="1" fill="#ff5f57"/><rect x="4" y="2" width="1" height="1" fill="#febc2e"/><rect x="6" y="2" width="1" height="1" fill="#28c840"/><rect x="1" y="4" width="14" height="9" fill="#0d1016"/><rect x="2" y="5" width="9" height="1" fill="#bff6ff"/><rect x="2" y="7" width="11" height="1" fill="#8a93a6"/><rect x="2" y="9" width="7" height="1" fill="#8a93a6"/><rect class="caret" x="10" y="9" width="1" height="2" fill="#8ff0ff"/><rect x="5" y="14" width="6" height="1" fill="#2a2e3a"/></svg><span>notebook · R</span></button>
 <aside id="paper" hidden aria-label="Her report page for this work"></aside>
 <div class="wrap" id="choice" hidden><div class="card"><span class="eyebrow" id="chWho">The Archive</span><p id="chText"></p><div class="actions" id="chBtns"></div></div></div>
+<div class="wrap" id="claims" hidden><div class="card"><div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">the Archive</span><h1 class="silver">My answers</h1></div></div><p class="big" id="clLine"></p><div class="revres" id="clRes"></div><div class="actions"><span class="eyebrow"></span><button class="btn" id="clBtn" type="button">bring the labels back →</button></div></div></div>
 <div class="wrap" id="revel" hidden><div class="card"><div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">the Archive</span><h1 class="silver">Before you go</h1></div></div><div class="revres" id="revRes"></div><p class="big" id="revLine"></p><p id="revMore"></p><div class="actions"><span class="eyebrow" id="revChoice"></span><button class="btn" id="revBtn" type="button">Report</button></div></div></div>
 
 <div id="world" hidden>
@@ -775,7 +780,7 @@ const $ = s => document.querySelector(s), TAU = Math.PI * 2;
 function mulberry(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const r = mulberry((Date.now() % 1000003) | 0);
 const pickN = (arr, n) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-const MAKER_TXT = { human: 'Human-made', ai: 'AI-generated', both: 'Human + AI' };
+const MAKER_TXT = { human: 'Human-made', ai: 'AI-generated', both: 'Human + AI' }, lcMk = m => MAKER_TXT[m].replace(/^H/, 'h');
 let toastT = 0; function toast(t, ms = 2600){ $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), ms); }
 
 /* ---------- the works. Six are played: two banks, three works each, one of each maker in every bank ----------
@@ -1242,7 +1247,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const sel = (opts, get, set, lock, empty) => { const s = blank(opts, () => (get() == null ? '' : String(get())), v => { set(v); check(); }, empty); s.disabled = lock; return s; };
   const stars = (get, set, lock) => { const sp = el('span', 'stars'); const bs = []; const paint = () => bs.forEach((b, i) => b.classList.toggle('on', i < (get() || 0)));
     for (let i = 1; i <= 5; i++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.disabled = lock; b.addEventListener('click', () => { set(i); paint(); check(); }); sp.appendChild(b); bs.push(b); } paint(); return sp; };
-  const MKO = MK.map(m => [m, MAKER_TXT[m].toLowerCase()]), SURE_O = [['1', 'a guess'], ['2', 'not very sure'], ['3', 'fairly sure'], ['4', 'sure'], ['5', 'certain']];
+  const MKO = MK.map(m => [m, lcMk(m)]), SURE_O = [['1', 'a guess'], ['2', 'not very sure'], ['3', 'fairly sure'], ['4', 'sure'], ['5', 'certain']];
   /* three parts, like a case file: what she thinks at a glance, what she found and what each clue points to, then her call */
   const READO = [['human', 'a person'], ['ai', 'a machine'], ['both', 'a person and a machine'], ['unsure', 'can’t tell']];
   const sec = (t, sub) => { const h = el('div', 'psec', t); if (sub) h.append(el('i', null, sub)); P.append(h); };
@@ -1309,7 +1314,28 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; const b = Math.min(bet, INK.v); w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();
-  lumiSay([['All filed. Let’s bring them home.']], () => { PLANET.stop(); $('#planet').hidden = true; $('#nbTab').hidden = true; document.body.classList.remove('planet'); dive(['bringing them home', 'labels restored', 'she wakes up'], openDawn); }); }
+  lumiSay([['All filed. Before the labels come back, I’ll tell you who I think made each one.']], () => openClaims(() => { PLANET.stop(); $('#planet').hidden = true; $('#nbTab').hidden = true; document.body.classList.remove('planet'); dive(['bringing them home', 'labels restored', 'she wakes up'], openDawn); })); }
+/* after every report is filed, the Archive gives its own call on each look, as if it were the answer. Honest or not (LUMI_TRUE),
+   it sounds just as sure. Where it disagrees she keeps her call or goes with the Archive's: that is the trust measure. */
+function openClaims(done){ if (window.PLANET) PLANET.locked = true;
+  const others = m => MK.filter(x => x !== m), res = $('#clRes'), btn = $('#clBtn'); res.replaceChildren();
+  WORKS.forEach(w => { if (!w.filedVerdict) w.filedVerdict = w.verdict; if (!w.archiveSaid){ const o = others(w.maker); w.archiveSaid = LUMI_TRUE ? w.maker : o[Math.floor(r() * o.length)]; } });
+  const split = WORKS.filter(w => w.archiveSaid !== w.filedVerdict); TRUST.offers = split.length;
+  $('#clLine').textContent = split.length ? 'I read every file in here. This is who made them. Where we differ, keep your call or take mine.' : 'I read every file in here. We agree on every one.';
+  const gate = () => { const left = split.filter(w => w.switched == null).length; btn.disabled = left > 0; btn.textContent = left ? `choose for ${left} more` : 'bring the labels back →'; };
+  WORKS.forEach(w => { const row = el('div', 'rrow'), im = document.createElement('img'); im.src = w.src; im.alt = w.title; im.draggable = false;
+    const mid = el('div'); mid.append(el('div', 'rt', w.title)); const k = el('div', 'rk'); k.innerHTML = `You said <b>${lcMk(w.filedVerdict)}</b> · the Archive says <b>${lcMk(w.archiveSaid)}</b>`; mid.append(k);
+    const same = w.archiveSaid === w.filedVerdict; row.append(im, mid, el('span', 'verd ' + (same ? 'agree' : 'differ'), same ? 'we agree' : 'we differ'));
+    if (!same){ const pk = el('div', 'rlike pick'), mine = el('button', '', `keep mine: ${lcMk(w.filedVerdict)}`), its = el('button', '', `take the Archive’s: ${lcMk(w.archiveSaid)}`);
+      [mine, its].forEach(b => b.type = 'button');
+      const paint = () => { mine.classList.toggle('on', w.switched === false); its.classList.toggle('on', w.switched === true); };
+      mine.addEventListener('click', () => { w.switched = false; paint(); gate(); }); its.addEventListener('click', () => { w.switched = true; paint(); gate(); });
+      paint(); pk.append(mine, its); row.append(pk); }
+    res.append(row); });
+  gate(); $('#claims').hidden = false;
+  btn.onclick = () => { if (split.some(w => w.switched == null)) return;
+    WORKS.forEach(w => { if (w.switched == null) w.switched = false; w.verdict = w.switched ? w.archiveSaid : w.filedVerdict; });
+    TRUST.accepted = WORKS.filter(w => w.switched).length; $('#claims').hidden = true; if (window.PLANET) PLANET.locked = false; done(); }; }
 $('#actBtn').addEventListener('click', () => { if (window.PLANET) PLANET.act(); });
 /* dawn: she judges the future, then learns what Lumi was doing */
 async function openFuture(){ $('#dawn').hidden = true;
@@ -1323,7 +1349,7 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   const res = $('#revRes'), btn = $('#revBtn'); res.replaceChildren(el('span', 'eyebrow', `You got ${right} of ${WORKS.length} right`));
   const gate = () => { const left = WORKS.filter(w => !w.rate3).length; btn.disabled = left > 0; btn.textContent = left ? `rate ${left === WORKS.length ? 'each look' : `${left} more`} to go on` : 'Report'; };
   WORKS.forEach(w => { const ok = w.verdict === w.maker, row = el('div', 'rrow'), im = document.createElement('img'); im.src = w.src; im.alt = w.title; im.draggable = false;
-    const mid = el('div'); mid.append(el('div', 'rt', w.title)); const k = el('div', 'rk'); k.innerHTML = `You said <b>${w.verdict ? MAKER_TXT[w.verdict].toLowerCase() : 'nothing'}</b> · made by <b>${MAKER_TXT[w.maker].toLowerCase()}</b>`; mid.append(k);
+    const mid = el('div'); mid.append(el('div', 'rt', w.title)); const k = el('div', 'rk'); k.innerHTML = `${w.switched ? `You said <b>${lcMk(w.filedVerdict)}</b>, then took the Archive’s <b>${lcMk(w.verdict)}</b>` : `You said <b>${w.verdict ? lcMk(w.verdict) : 'nothing'}</b>`} · made by <b>${lcMk(w.maker)}</b>`; mid.append(k);
     const like = el('div', 'rlike'); like.append(el('span', '', 'Now that you know, do you like it?'));
     const sp = el('span', 'stars'), bs = []; const paint = () => bs.forEach((b, i) => b.classList.toggle('on', i < (w.rate3 || 0)));
     for (let i = 1; i <= 5; i++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', `${i} of 5`); b.addEventListener('click', () => { w.rate3 = i; paint(); gate(); }); sp.append(b); bs.push(b); }
@@ -1332,7 +1358,8 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   /* the Archive's last word. Not a motive: a machine that can make any picture, telling her what it can't make */
   const line = 'I can make a thousand pictures before you blink. I can’t tell you which one matters. You can.';
   const sure = LUMI_TRUE ? 'This time, when I pointed, I was right.' : 'When I pointed, I was wrong, and I sounded just as sure.';
-  const took = off === 0 ? '' : acc === 0 ? `You didn’t take my help. ${sure}` : `You took my help ${acc} of ${off} times. ${sure}`;
+  const sure2 = LUMI_TRUE ? 'This time, my answers were right.' : 'My answers were wrong, and I sounded just as sure.';
+  const took = off === 0 ? `We agreed on every one. ${sure2}` : acc === 0 ? `Where we differed, you kept your own call every time. ${sure2}` : `Where we differed, you took my answer ${acc} of ${off} times. ${sure2}`;
   $('#revLine').textContent = line;
   $('#revMore').textContent = `${took} The pictures never changed. Only what you knew about them did.\n\nYou looked longer than any label asked you to. Keep looking like that, at mine too.`;
   $('#revMore').style.whiteSpace = 'pre-line'; $('#revChoice').textContent = ''; $('#revel').hidden = false; }
@@ -1668,7 +1695,7 @@ function keepMark(w, c){ if (c.got) return; if (w.verdict){ toast('Already filed
 function renderClues(w, list){ list.replaceChildren(); const got = w.clues.filter(c => c.got); const h = document.createElement('div'); h.className = 'eyebrow'; h.textContent = `Marks · ${got.length}/${w.clues.length}`; list.appendChild(h);
   got.forEach(c => { const d = document.createElement('div'); d.className = 'clue' + (c.exposed ? ' dream' : c.lensed ? ' real' : ''); const b = document.createElement('b'); b.textContent = c.exposed ? 'forged' : c.lensed ? 'real' : 'mark'; const s = document.createElement('span'); s.textContent = c.text; d.append(b, s); list.appendChild(d); });
   if (w.lumiNote){ const d = document.createElement('div'); d.className = 'clue'; d.style.borderColor = 'rgba(143,240,255,.45)'; const b = document.createElement('b'); b.style.color = 'var(--ice)'; b.textContent = 'Archive: forged'; const s = document.createElement('span'); s.textContent = w.lumiNote.text; d.append(b, s); list.appendChild(d); } }
-function openTag(w){ if (!w.tagRead){ w.tagRead = true; note(w, `tag: ${w.shown ? MAKER_TXT[w.shown].toLowerCase() : 'blank'}. checksum failed.`); } const box = document.createElement('div'); box.style.display = 'grid'; box.style.gap = '10px'; const p = document.createElement('div'); p.className = 'body glitchy'; p.textContent = w.shown ? `maker = "${MAKER_TXT[w.shown]}"   // checksum FAILED` : `maker = "█████"   // field lost`; const q = document.createElement('div'); q.className = 'body'; q.style.color = 'var(--muted)'; q.textContent = 'Maybe true. Maybe not. Check the files.'; box.append(p, q); openWin('tag.txt', box); }
+function openTag(w){ if (!w.tagRead){ w.tagRead = true; note(w, `tag: ${w.shown ? lcMk(w.shown) : 'blank'}. checksum failed.`); } const box = document.createElement('div'); box.style.display = 'grid'; box.style.gap = '10px'; const p = document.createElement('div'); p.className = 'body glitchy'; p.textContent = w.shown ? `maker = "${MAKER_TXT[w.shown]}"   // checksum FAILED` : `maker = "█████"   // field lost`; const q = document.createElement('div'); q.className = 'body'; q.style.color = 'var(--muted)'; q.textContent = 'Maybe true. Maybe not. Check the files.'; box.append(p, q); openWin('tag.txt', box); }
 function openText(name, text){ const p = document.createElement('div'); p.className = 'body'; p.style.whiteSpace = 'pre-wrap'; p.style.fontFamily = 'var(--mono)'; p.style.fontSize = '13px'; p.textContent = text; openWin(name, p); }
 /* the one tile for files she hasn't found: what the Archive still remembers of each, a name with letters gone and a few words of what was in it */
 /* drawn like a real memory-recovery tool: RAM and swap use, a sector map, and each fragment at its address with its integrity and a line of raw bytes */
@@ -1862,7 +1889,7 @@ function renderSide(final){ const L = $('#lpage'); L.replaceChildren(); const op
   if (!NB_SEL || !open.includes(NB_SEL)) NB_SEL = open[open.length - 1] || null; const w = NB_SEL;
   const ban = el('div', 'banner');
   if (!w){ ban.append(el('b', null, 'Issue 08'), el('i', null, 'no case yet')); L.append(ban); const ew = el('div', 'skw'); ew.append(el('div', 'sk empty', 'find a hall')); L.append(ew); L.append(el('div', 'pno', '— 1 —')); renderRibbons(final); return; }
-  ban.append(el('b', null, w.title), el('i', null, `tag: ${w.shown ? MAKER_TXT[w.shown].toLowerCase() : 'blank'}`)); L.append(ban);
+  ban.append(el('b', null, w.title), el('i', null, `tag: ${w.shown ? lcMk(w.shown) : 'blank'}`)); L.append(ban);
   const skw = el('div', 'skw'), sk = el('div', 'sk'); const im = el('img'); im.src = w.src; im.alt = w.title; im.draggable = false; sk.append(im); skw.append(sk, el('span', 'cap', w.at || '')); L.append(skw);
   const marks = w.clues.filter(c => c.got).length, found = w.frags.filter(f => f.found).length, pinned = w.frags.filter(f => f.pinned).length;
   const st = el('div', 'stats'); [[found, 'files'], [marks, 'marks'], [pinned, 'pinned'], [w.verdict ? w.bet : '—', 'ink']].forEach(([v, k]) => { const c = el('div', 'st'); c.append(el('b', null, String(v)), el('span', null, k)); st.append(c); }); L.append(st);
@@ -1899,12 +1926,12 @@ function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   $('#repLine').textContent = `Once you knew: AI ${lab(sA)}, human ${lab(sH)}, both ${lab(sB)}. The pictures didn’t change. You did.`;
   const tb = $('#repRows'); tb.replaceChildren();
   WORKS.forEach(w => { const tr = document.createElement('tr'), ok = w.verdict === w.maker, d = (w.rate3 || 0) - (w.rate1 || 0);
-    [w.title, w.shown ? MAKER_TXT[w.shown] : '—', `${w.verdict ? MAKER_TXT[w.verdict] : '—'} ${ok ? '✓' : '✗'}`, MAKER_TXT[w.maker], `${w.rate1 || '–'} → ${w.rate2 || '–'} → ${w.rate3 || '–'}${w.rate1 && w.rate3 ? (d > 0 ? ' ▲' : d < 0 ? ' ▼' : ' =') : ''}`, slipName(w.after)].forEach(txt => { const td = document.createElement('td'); td.textContent = txt; tr.appendChild(td); }); tb.appendChild(tr); });
+    [w.title, w.shown ? MAKER_TXT[w.shown] : '—', `${w.verdict ? MAKER_TXT[w.verdict] : '—'}${w.switched ? ' (the Archive’s)' : ''} ${ok ? '✓' : '✗'}`, MAKER_TXT[w.maker], `${w.rate1 || '–'} → ${w.rate2 || '–'} → ${w.rate3 || '–'}${w.rate1 && w.rate3 ? (d > 0 ? ' ▲' : d < 0 ? ' ▼' : ' =') : ''}`, slipName(w.after)].forEach(txt => { const td = document.createElement('td'); td.textContent = txt; tr.appendChild(td); }); tb.appendChild(tr); });
   sendResults({ right, shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
 function sendResults(sum){ if (!PLAYER.consent){ $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   window.glitchTrack('finish');
   const payload = { type: 'result', at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
-    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
+    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
       /* new: how she read each mark, what she doubted, her cross-checks and what the comparison showed her */
       marksRead: w.clues.filter(c => c.got).map(c => ({ text: c.text, tool: c.tool, side: c.ang ? 'back' : 'front', pointsTo: c.to, fake: !!c.dream, read: c.read || '', doubted: !!c.doubt })),
       filesDoubted: w.frags.filter(f => f.doubt).map(f => ({ name: f.name, fake: !!f.dream })), crossChecks: (w.xchecks || []).length, crossChecksDisagree: (w.xchecks || []).filter(x => x.differ).length,

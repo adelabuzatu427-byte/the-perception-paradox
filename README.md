@@ -21,7 +21,7 @@
 5. **State what you found.** On your report page (R), say what each clue points to and sum up your finding in your own words.
 6. **Make your call.** Decide who made it and how sure you are.
 
-When every work is filed, the real labels come back. You see what you got right, how your opinion of each picture changed once you knew who made it, and whether the Archive's hints could be trusted. Then the Archive has one last thing to say about what a machine can't make.
+When every work is filed, the Archive gives its own answer for each look. Where it disagrees with you, you keep your call or take its answer. Then the real labels come back: you see, look by look, whether you were right, rate each picture again now that you know who made it, and find out whether the Archive could be trusted. Then the Archive has one last thing to say about what a machine can't make.
 
 ## Controls
 

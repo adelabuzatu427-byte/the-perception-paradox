@@ -382,6 +382,8 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .tool.snap.fab:hover{background:rgba(143,240,255,.16)}#inspect .tool.snap.fab.na{display:none}
 #inspect .snapflash{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:9;animation:snapflash .4s ease-out forwards}@keyframes snapflash{0%{opacity:.8}100%{opacity:0}}
 #paper .ftx{display:block}
+#paper .plock{font-size:12.5px;line-height:1.45;color:#7a8396;font-style:italic;margin-top:6px}
+#inspect .tool.locked{opacity:.28;cursor:not-allowed;filter:grayscale(1)}
 #paper .snaprow{display:flex;gap:12px;align-items:flex-start;margin:10px 0 8px}
 #paper .snaprow img{width:88px;height:88px;object-fit:cover;flex:none;border:4px solid #fff;border-bottom-width:12px;box-shadow:0 3px 8px rgba(0,0,0,.25);transform:rotate(-2deg)}
 #paper .snapbox{flex:1;min-width:0;line-height:20px}#paper .snapbox .k{font-size:11px;color:#5f6a85}#paper .snapbox textarea{min-height:46px;line-height:22px}
@@ -771,10 +773,10 @@ const CATS_ALL = [
      so each hall takes one or two slider pieces and fills the rest from the earlier sets */
   { key: 'GARMENT', name: 'The Lookbook', tip: 'Check the seams. Generated cloth melts into skin.',
     /* one green dress only: the original, with the designer's own 3D process files */
-    works: [['garment-0', 'Lookbook · A', 'human'], ['lilac-0', 'Lookbook · B', 'human']] },
+    works: [['garment-0', 'Lookbook A · the green dress', 'human'], ['lilac-0', 'Lookbook B · the lilac set', 'human']] },
   /* Kas's gowns: his three finished looks (level 3: generated, but held to his own hand sketches step by step), the ones with the most process behind them */
   { key: 'GOWN', name: 'The Atelier', tip: 'Three finished looks from one designer. Read his files, and see what followed his sketches.',
-    works: [['gown-mermaid', 'Atelier · A', 'both'], ['gown-slash', 'Atelier · B', 'both'], ['gown-cape', 'Atelier · C', 'both']] },
+    works: [['gown-mermaid', 'Atelier A · the red mermaid', 'both'], ['gown-slash', 'Atelier B · the slashed gown', 'both'], ['gown-cape', 'Atelier C · the white cape', 'both']] },
   { key: 'ENVIRONMENT', name: 'Environment', tip: 'Count the lights. Generated rooms are lit from nowhere.',
     works: [['room-a', 'Environment · Colour & Light', 'human'], ['room-b', 'Environment · Threads & Texture', 'ai'], ['environment-4', 'Environment · the white room', 'both']] },
   { key: 'ILLUSTRATION', name: 'Fashion illustration', tip: 'Look at the hands and the pen lines. A person’s line hesitates and overlaps; a machine’s is smooth everywhere, and the hands go strange.',
@@ -1218,7 +1220,9 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   P.append(el('div', 'ph', `case ${i + 1} of ${WORKS.length}`)); P.append(el('h4', null, w.title)); P.append(photo(w.src));
   /* the page reads as one note. The answers are the blanks in her sentences and the stars in the margin: nothing numbered, nothing to tick */
   const line = (...parts) => { const p = el('p', 'pl'); parts.forEach(x => p.append(x)); P.append(p); return p; };
-  const ta = (key, ph) => { const t = document.createElement('textarea'); t.rows = 2; t.maxLength = 300; t.placeholder = ph; t.value = w[key] || ''; t.disabled = filed; t.addEventListener('input', () => { w[key] = t.value.trim(); }); t.addEventListener('keydown', e => e.stopPropagation()); P.append(t); return t; };
+  /* the page opens in stages: A (first look, no tools), then B (investigate, say what she found), then C (her call and a second rating) */
+  const aDone = filed || !!w.aDone, bDone = filed || !!w.bDone; let fileBtn = null, aBtn = null, bBtn = null;
+  const ta = (key, ph, lock = filed) => { const t = document.createElement('textarea'); t.rows = 2; t.maxLength = 300; t.placeholder = ph; t.value = w[key] || ''; t.disabled = lock; t.addEventListener('input', () => { w[key] = t.value.trim(); }); t.addEventListener('keydown', e => e.stopPropagation()); P.append(t); return t; };
   const sel = (opts, get, set, lock, empty) => { const s = blank(opts, () => (get() == null ? '' : String(get())), v => { set(v); check(); }, empty); s.disabled = lock; return s; };
   const stars = (get, set, lock) => { const sp = el('span', 'stars'); const bs = []; const paint = () => bs.forEach((b, i) => b.classList.toggle('on', i < (get() || 0)));
     for (let i = 1; i <= 5; i++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.disabled = lock; b.addEventListener('click', () => { set(i); paint(); check(); }); sp.appendChild(b); bs.push(b); } paint(); return sp; };
@@ -1228,12 +1232,13 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const sec = (t, sub) => { const h = el('div', 'psec', t); if (sub) h.append(el('i', null, sub)); P.append(h); };
   const ask = (q, ...parts) => { const p = line(el('span', 'k', q)); parts.forEach(x => p.append(' ', x)); return p; };
   line(el('span', 'k', 'the tag says: '), w.shown ? MAKER_TXT[w.shown] : 'nothing (blank)', el('span', 'k', ' · unchecked'));
-  /* 1 · the gut call, from the picture alone. Locks once she has found a mark */
-  sec('A · First look', gutLocked ? 'locked' : 'before you scan');
-  ask('At a glance, who made this?', sel(MKO, () => w.gut, v => { w.gut = v; }, gutLocked, 'who?'), sel(SURE_O, () => w.gutSure, v => { w.gutSure = +v; }, gutLocked, 'how sure?'));
-  ask('Do you like it?', stars(() => w.rate1, v => { w.rate1 = v; }, gutLocked));
-  if (gutLocked && !filed && !w.gut) line(el('span', 'k', '(you scanned first: too late for a first look.)'));
-  ask('What catches your eye first?'); ta('q1', 'the first thing you notice…');
+  /* A · the gut call, from the picture alone, before any tool. It locks once she starts investigating */
+  sec('A · First look', aDone ? 'done' : 'just look, no tools yet');
+  ask('At a glance, who made this?', sel(MKO, () => w.gut, v => { w.gut = v; }, aDone, 'who?'), sel(SURE_O, () => w.gutSure, v => { w.gutSure = +v; }, aDone, 'how sure?'));
+  ask('Do you like it?', stars(() => w.rate1, v => { w.rate1 = v; }, aDone));
+  ask('What catches your eye first?'); ta('q1', 'the first thing you notice…', aDone);
+  if (!aDone){ aBtn = el('button', 'fileBtn', 'start investigating →'); aBtn.type = 'button'; aBtn.addEventListener('click', () => { if (!(w.gut && w.gutSure && w.rate1)) return; w.aDone = true; note(w, `first look: ${MAKER_TXT[w.gut]}, ${SURE_TXT[w.gutSure]}`); renderPaper(w); unlockScope(w); });
+    P.append(aBtn, el('p', 'pl plock', 'Answer who, how sure and whether you like it. Then the tools and the files open, and B · What I found.')); check(); return; }
   /* 2 · what she found. She says what each clue points to, then puts the finding in her own words */
   sec('B · What I found', filed ? '' : 'say what each clue points to');
   if (!marks.length && !found.length) line(el('span', 'k', 'nothing yet. Look closely, snap what you notice, open its files.'));
@@ -1261,8 +1266,10 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   if (w.lumiNote) line(el('span', 'k', 'the Archive says forged: '), `“${w.lumiNote.text}”`);
   /* her finding in her own words: the one thing she has to write before she can file */
   ask('So, what did you find?');
-  const fta = ta('q2', marks.length || found.length ? 'e.g. the lace repeats exactly, but the hem was pressed by hand' : 'what you found, even if it’s nothing'); fta.addEventListener('input', () => check());
-  /* 3 · the call */
+  const fta = ta('q2', 'e.g. the print breaks at every seam, so it was cut from flat fabric', bDone); fta.addEventListener('input', () => check());
+  if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!(w.q2 && w.q2.length >= 6)) return; w.bDone = true; note(w, 'wrote what I found'); renderPaper(w); });
+    P.append(bBtn, el('p', 'pl plock', 'Write what you found. Then C · My call opens.')); check(); return; }
+  /* C · the call, and a second rating now that she has looked closely */
   sec('C · My call');
   const wopts = [...marks.filter(c => !c.exposed).map(c => ['mark:' + c.text, `“${c.text.slice(0, 34)}${c.text.length > 34 ? '…' : ''}”`]), ...found.filter(f => !f.exposed).map(f => ['file:' + f.name, f.name]), ...(w.snaps || []).map((s, k) => ['snap:' + (k + 1), `snapshot ${k + 1}${s.remark ? `: ${s.remark.slice(0, 26)}${s.remark.length > 26 ? '…' : ''}` : ''}`]), ['tag', 'the tag'], ['archive', 'what the Archive said'], ['gut', 'just my gut']];
   ask('Which clue settles it for you?', sel(wopts, () => w.weigh, v => { w.weigh = v; }, filed, 'pick one'));
@@ -1272,11 +1279,11 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   ask('Now that you’ve looked closely, do you like it?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
   ask('What would change your mind?'); ta('q3', 'optional');
   /* no ink to stake any more: each call counts the same */
-  const fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
+  fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'what you found', ev().length && !ev().some(Boolean) &&'what a clue points to', !sus && 'who', !w.finalSure && 'how sure', !w.ifAI && 'the page question'].filter(Boolean);
-  function check(){ const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
+  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'what you found', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.ifAI && 'the page question', !w.rate2 && 'your second rating'].filter(Boolean);
+  function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1); if (bBtn) bBtn.disabled = !(w.q2 && w.q2.length >= 6); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; const b = Math.min(bet, INK.v); w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();
@@ -1415,7 +1422,7 @@ function tile(it){
   else if (it.kind === 'folder'){ ico.innerHTML = `<div class="folder ${it.work ? 'work' : it.sys ? 'sys' : ''}"></div>`; nm.textContent = it.name + '/'; meta.textContent = it.sub || ''; b.addEventListener('click', () => walkTo(b, () => go(PATH.concat(it.name)))); }
   /* in 2090 a work's screen holds two medium folders: the artwork, with the picture sticking out of it, and what the Archive recovered */
   else if (it.kind === 'img' && IN_PLANET){ const got = it.w.clues.filter(c => c.got).length; b.classList.add('k-fold'); ico.innerHTML = `<div class="bigfold"><div class="peek" style="background-image:url('${it.w.src}')"></div><div class="front"></div></div>`; nm.textContent = 'artwork'; meta.textContent = 'examine'; b.addEventListener('click', () => walkTo(b, () => openImage(it.w))); }
-  else if (it.kind === 'recovered' && IN_PLANET){ const fs = it.w.frags, read = fs.filter(f => f.read).length; b.classList.add('k-fold'); ico.innerHTML = '<div class="bigfold rec"><div class="sheets"></div><div class="front"></div></div>'; nm.textContent = 'recovered info'; meta.textContent = read ? `${read}/${fs.length} files read` : `${fs.length} files · some forged`; b.addEventListener('click', () => openRecovered(it.w)); }
+  else if (it.kind === 'recovered' && IN_PLANET){ const fs = it.w.frags, read = fs.filter(f => f.read).length; b.classList.add('k-fold'); ico.innerHTML = '<div class="bigfold rec"><div class="sheets"></div><div class="front"></div></div>'; nm.textContent = 'recovered info'; meta.textContent = scopeLocked(it.w) ? 'after your first look' : read ? `${read}/${fs.length} files read` : `${fs.length} files · some forged`; b.addEventListener('click', () => { if (scopeLocked(it.w)){ toast('First look first: answer A on your page, then the files open.', 2600); return; } openRecovered(it.w); }); }
   else if (it.kind === 'img'){ const got = it.w.clues.filter(c => c.got).length; ico.innerHTML = `<div class="thumb" style="background-image:url('${it.w.src}')"></div>`; nm.textContent = it.name; meta.textContent = 'examine'; b.addEventListener('click', () => walkTo(b, () => openImage(it.w))); }
   else if (it.kind === 'tag'){ ico.innerHTML = '<div class="file txt"></div>'; nm.textContent = it.name; meta.textContent = it.w.shown ? MAKER_TXT[it.w.shown] : 'missing'; b.addEventListener('click', () => openTag(it.w)); }
   else if (it.kind === 'txt'){ ico.innerHTML = '<div class="file txt"></div>'; nm.textContent = it.name; meta.textContent = 'text'; b.addEventListener('click', () => openText(it.name, it.text)); }
@@ -1458,6 +1465,7 @@ function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !==
     sb.classList.add('fab'); $('#iStage .snap')?.remove(); $('#iStage').appendChild(sb); }
   buildSlider(w); setTool(INS.tool); w.clues.forEach(c => { if (c.got) drawPen(c, false); }); insMarks(); insStatus(w.verdict ? 'Filed.' : w.clues.every(c => c.got) ? `All ${w.clues.length === 4 ? 'four' : 'three'} marks found.` : !w.gut ? 'First look: make your gut call on the page. Then look closely.' : 'Pick a tool and look. Press P to snap what you notice.');
   { const unread = w.clues.find(c => c.got && !c.read); if (unread && !w.verdict) askRead(w, unread); }
+  if (scopeLocked(w)) unlockScope(w);
   const move = e => { if (!INS) return; const rc = img.getBoundingClientRect(); INS.last = [e.clientX - rc.left, e.clientY - rc.top, rc.width, rc.height]; INS.keep = INS.last; pic.classList.add('on'); placeScope();
     /* compare: the divider follows her hand. Once she has swept most of the picture, she says what she saw change */
     if (INS.tool === 'compare' && INS.ref){ const cx = Math.max(0, Math.min(1, INS.last[0] / rc.width)); pic.style.setProperty('--cx', (cx * 100).toFixed(1) + '%'); INS.cmin = Math.min(INS.cmin, cx); INS.cmax = Math.max(INS.cmax, cx);
@@ -1473,7 +1481,7 @@ function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !==
 /* snapshots: through the Loupe or the Grain lens she keeps exactly what the lens shows, a square cut from the full-size picture.
    It goes on her page, where she writes a remark under it. Four per page. */
 const SNAP_TOOLS = ['loupe', 'grain', 'pattern'], SNAP_MAX = 4, SNAP = { hinted: false, ever: false };
-function snap(){ const I = INS; if (!I) return; const w = I.w;
+function snap(){ const I = INS; if (!I) return; const w = I.w; if (scopeLocked(w)){ unlockScope(w); return; }
   if (w.verdict){ insStatus('Filed. This page is closed.', true); return; }
   if (!SNAP_TOOLS.includes(I.tool)){ insStatus('Snap works through the Loupe, the Grain or Deconstruct.', true); return; }
   const at = I.last || I.keep; if (!at){ insStatus('Put the lens on the picture, then snap.', true); return; }
@@ -1541,7 +1549,7 @@ function grainOf(src, cb){ let g = GRAIN.get(src); if (g){ if (g.c) cb(g.c); els
     x.putImageData(d, 0, 0); g.c = c; g.wait.forEach(f => f(c)); g.wait = []; }; im.src = src; }
 function showGrain(){ if (!INS || INS.tool !== 'grain') return; const gc = INS.sin.querySelector('.gr'), src = INS.img.getAttribute('src'); if (gc.dataset.src === src) return; gc.dataset.src = src;
   grainOf(src, c => { if (gc.dataset.src !== src) return; gc.width = c.width; gc.height = c.height; gc.getContext('2d').drawImage(c, 0, 0); }); }
-function setTool(k){ if (!INS) return; INS.tool = k; INS.dwell = 0; INS.hintFor = null; INS.wrongT = 0; INS.scope.dataset.t = k; INS.scope.querySelector('.lbl').textContent = (TOOLS.find(t => t.k === k) || PATTERN_TOOL).name; [...$('#iTools').children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); placeScope();
+function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unlockScope(INS.w); return; } INS.tool = k; INS.dwell = 0; INS.hintFor = null; INS.wrongT = 0; INS.scope.dataset.t = k; INS.scope.querySelector('.lbl').textContent = (TOOLS.find(t => t.k === k) || PATTERN_TOOL).name; [...$('#iTools').children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); placeScope();
   { const sb = $('#iStage .snap'); if (sb) sb.classList.toggle('na', !SNAP_TOOLS.includes(k)); }  const cmp = k === 'compare', turn = k === 'turn', hist = k === 'history', xr = k === 'xray', pat = k === 'pattern', w = INS.w;
   if (pat && INS.angle){ INS.angle = 0; INS.sideHint = false; }
   if (!hist && INS.level != null){ INS.level = null; } if (hist && HIST[w.id] && w.verdict){ INS.level = w.slider && w.slider.cur != null ? w.slider.cur : HIST[w.id][1]; } { const hs = $('#iStage .hslide'); $('#iStage').classList.toggle('withslide', !!hs && hist); if (hs){ hs.hidden = !hist; if (hist) syncSlider(); } } if ((cmp || xr || hist) && INS.angle){ INS.angle = 0; INS.sideHint = false; }
@@ -1573,7 +1581,13 @@ function askRead(w, c){ if (!INS || w.verdict) return; insAsk(`“${c.text}” W
     const n = w.clues.filter(x => x.got).length; insStatus(n < w.clues.length ? `Mark ${n} of ${w.clues.length} read. Keep looking.` : `All ${w.clues.length === 4 ? 'four' : 'three'} marks read. Weigh them on your page.`); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w);
     const next = w.clues.find(x => x.got && !x.read); if (next) askRead(w, next); }); }
 const MARKS_OFF = true;
+/* first look: until she has answered A on her page, the picture has no tools. Then they open */
+const scopeLocked = w => !w.aDone && !w.verdict;
+function unlockScope(w){ if (!INS || INS.w !== w) return; const lk = scopeLocked(w); [...$('#iTools').children].forEach(b => { b.disabled = lk; b.classList.toggle('locked', lk); });
+  INS.scope.style.visibility = lk ? 'hidden' : ''; const sb = $('#iStage .snap'); if (sb) sb.style.visibility = lk ? 'hidden' : '';
+  insStatus(lk ? 'First look: just look at it. Answer A · First look on your page to unlock the tools.' : 'Tools unlocked. Look closely, and snap (P) what you notice.'); }
 function insTick(dt){ const I = INS, w = I.w; const bars = [...$('#iSig').children], sig = v => bars.forEach((b, i) => b.classList.toggle('on', i < Math.round(v * 5)));
+  if (scopeLocked(w)) return;
   if (I.tool === 'xray' && I.last && !I.ask && !w.verdict) xrayTick(dt);
   /* Deconstruct: no question. She looks at the pattern under the garment and makes of it what she will (and can snap it) */
   if (I.tool === 'pattern' && I.last && !w.verdict && !w.patUsed){ w.patUsed = 1; note(w, 'deconstructed it under the lens'); }

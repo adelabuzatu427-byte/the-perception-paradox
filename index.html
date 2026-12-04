@@ -1322,8 +1322,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const fta = ta('q2', '', bDone); fta.addEventListener('input', () => check());
   ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, bDone, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; check(); }, bDone, 'how sure?'));
   const wopts = [...marks.filter(c => !c.exposed).map(c => ['mark:' + c.text, `“${c.text.slice(0, 34)}${c.text.length > 34 ? '…' : ''}”`]), ...found.filter(f => !f.exposed).map(f => ['file:' + f.name, f.name]), ...(w.snaps || []).map((s, k) => ['snap:' + (k + 1), `snapshot ${k + 1}${s.remark ? `: ${s.remark.slice(0, 26)}${s.remark.length > 26 ? '…' : ''}` : ''}`]), ['tag', 'the tag'], ['gut', 'just my gut']];
-  ask('Which clue settles it for you?', sel(wopts, () => w.weigh, v => { w.weigh = v; check(); }, bDone, 'pick one'));
-  const bReady = () => !!(w.q2 && w.q2.length >= 6 && sus && w.finalSure && w.weigh);
+  const bReady = () => !!(w.q2 && w.q2.length >= 6 && sus && w.finalSure);
   if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!bReady()) return; w.bDone = true; note(w, `concluded: ${MAKER_TXT[sus]}, ${SURE_TXT[w.finalSure]}`); renderPaper(w); });
     P.append(bBtn, el('p', 'pl plock', 'Write your conclusion and say who made it. Then the Archive gives its answer, you find out who really made it, and C · My call opens.')); check(); return; }
   /* the Archive's answer for this look, before she learns the truth: she keeps her call or takes its answer (the trust measure).
@@ -1353,7 +1352,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.rate3 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
+  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !sus && 'who', !w.finalSure && 'how sure', !w.rate3 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = call; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }

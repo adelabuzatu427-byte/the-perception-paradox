@@ -1278,22 +1278,16 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const ask = (q, ...parts) => { const p = line(el('span', 'k', q)); parts.forEach(x => p.append(' ', x)); return p; };
   /* A · the gut call, from the picture alone, before any tool. It locks once she starts investigating */
   sec('A · First look', aDone ? 'done' : '');
-  ask('At a glance, who made this?', sel(MKO, () => w.gut, v => { w.gut = v; }, aDone, 'who?'), sel(SURE_O, () => w.gutSure, v => { w.gutSure = +v; }, aDone, 'how sure?'));
+  /* kept simple: three quick answers before any tool */
+  ask('Who made it?', sel(MKO, () => w.gut, v => { w.gut = v; }, aDone, 'who?'));
   ask('Do you like it?', stars(() => w.rate1, v => { w.rate1 = v; }, aDone));
-  /* what drove the gut call: one fixed choice (easy to count across players) and a few words on what exactly */
   const CUE_O = [['face', 'the face or skin'], ['fabric', 'the fabric or lace'], ['shape', 'the shape and drape'], ['details', 'seams and small details'], ['light', 'the light or background'], ['feel', 'the overall feel']];
   ask('What made you decide?', sel(CUE_O, () => w.cue, v => { w.cue = v; }, aDone, 'pick one'));
-  ask('What exactly did you notice there?'); ta('q1', 'e.g. the skin is too smooth to be real', aDone);
-  if (!aDone){ aBtn = el('button', 'fileBtn', 'start investigating →'); aBtn.type = 'button'; aBtn.addEventListener('click', () => { if (!(w.gut && w.gutSure && w.rate1 && w.cue)) return; w.aDone = true; note(w, `first look: ${MAKER_TXT[w.gut]}, ${SURE_TXT[w.gutSure]}`); renderPaper(w); unlockScope(w); });
-    P.append(aBtn, el('p', 'pl plock', 'Answer who, how sure, whether you like it and what made you decide. Then the tools and the files open, and B · What I found.')); check(); return; }
-  /* 2 · what she found. She says what each clue points to, then puts the finding in her own words */
-  sec('B · What I found', filed ? '' : 'say what each clue points to');
-  /* how to find clues, and a list of things to check she can tick as she goes (the ticks go into the results: what people looked at) */
-  if (!filed){ P.append(el('p', 'pl howto', 'Look over the outfit with the tools, press P to snap anything telling and say what it shows, and check the recovered info folder.'));
-    const CHECKS = [['seams', 'seams and stitching', 'Loupe'], ['surface', 'the fabric surface', 'Grain'], ['pattern', 'the flat pattern', 'Deconstruct'], ['under', 'what’s underneath', 'X-ray'], ['side', 'side by side with another look', 'Compare'], ['files', 'the recovered files', 'folder']].filter(([k]) => k !== 'pattern' || PATTERN[w.id]);
-    w.checks = w.checks || {}; const box = el('div', 'checks'); box.append(el('span', 'k', 'Things to check:'));
-    CHECKS.forEach(([k, label, tool]) => { const lb = el('label', w.checks[k] ? 'on' : null), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!w.checks[k]; cb.addEventListener('change', () => { w.checks[k] = cb.checked; lb.classList.toggle('on', cb.checked); if (cb.checked) note(w, `checked ${label}`); }); lb.append(cb, el('span', null, label), el('i', null, tool)); box.append(lb); });
-    P.append(box); }
+  if (!aDone){ aBtn = el('button', 'fileBtn', 'start investigating →'); aBtn.type = 'button'; aBtn.addEventListener('click', () => { if (!(w.gut && w.rate1 && w.cue)) return; w.aDone = true; note(w, `first look: ${MAKER_TXT[w.gut]}`); renderPaper(w); unlockScope(w); });
+    P.append(aBtn, el('p', 'pl plock', 'Answer the three questions. Then the tools open.')); check(); return; }
+  /* B · what she found: her snapshots and the files, then her conclusion */
+  sec('B · What I found');
+  if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice. Check the recovered info folder too.'));
   if (!marks.length && !found.length && !(w.snaps || []).length) line(el('span', 'k', 'Nothing found yet. Your pictures and the files you open show up here.'));
   marks.forEach(c => { const db = c.doubt && !c.exposed, p = el('p', 'pl ev'), t = el('span', (c.exposed ? 'dim' : c.lensed ? 'ok' : '') + (db ? ' doubt' : ''), `“${c.text}”${db ? ' ?' : ''}`);
     if (db && !filed){ t.title = 'trust it again'; t.style.cursor = 'pointer'; t.addEventListener('click', () => { c.doubt = false; note(w, `trust again: “${c.text}”`); renderPaper(w); }); }
@@ -1303,14 +1297,11 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   /* each file: "file name:" with its name, and what it shows on the line below */
   found.forEach(f => { const p = el('p', 'pl ev'); p.append(el('span', 'k', 'file name: '), el('span', (f.exposed ? 'dim' : f.lensed ? 'ok' : f.pinned ? 'star' : '') + (f.doubt && !f.exposed ? ' doubt' : ''), `${f.pinned ? '★ ' : ''}${f.name}`)); P.append(p);
     if (f.exposed){ p.append(el('span', 'k ftx', 'forged, Pip caught it')); return; }
-    p.append(el('span', 'ftx', f.text));
-    ask('→ this points to', sel(READO, () => f.says, v => { f.says = v; note(w, `${f.name} points to: ${READ_TXT[v]}`); }, filed, 'who?')).classList.add('ev2'); });
+    p.append(el('span', 'ftx', f.text)); });
   /* her snapshots from the lens, each with a remark in her own words */
   (w.snaps || []).forEach((s, k) => { const row = el('div', 'snaprow'), im = document.createElement('img'), box = el('div', 'snapbox'); im.src = s.img; im.alt = `snapshot ${k + 1}`; im.draggable = false;
     box.append(el('span', 'k', `snapshot ${k + 1} · ${s.tool}${s.side ? ` · side ${s.side + 1}` : ''}`));
-    const t = document.createElement('textarea'); t.rows = 2; t.maxLength = 160; t.placeholder = 'What do you see here? e.g. the lace runs over the seam without a break'; t.value = s.remark || ''; t.dataset.snap = k; t.disabled = filed; t.addEventListener('input', () => { s.remark = t.value.trim(); }); t.addEventListener('keydown', e => e.stopPropagation()); box.append(t);
-    /* and what the detail points to, the same choice as for the files, so snapshots can be counted too */
-    const pt = el('p', 'pl ev2'); pt.append(el('span', 'k', '→ this points to '), sel(READO, () => s.to, v => { s.to = v; note(w, `snapshot ${k + 1} points to: ${READ_TXT[v]}`); }, filed, 'who?')); box.append(pt);
+    const t = document.createElement('textarea'); t.rows = 2; t.maxLength = 160; t.placeholder = 'What do you see here?'; t.value = s.remark || ''; t.dataset.snap = k; t.disabled = filed; t.addEventListener('input', () => { s.remark = t.value.trim(); }); t.addEventListener('keydown', e => e.stopPropagation()); box.append(t);
     if (!filed){ const x = el('button', 'snapx', 'remove'); x.type = 'button'; x.addEventListener('click', () => { w.snaps.splice(k, 1); note(w, 'took a snapshot off the page'); renderPaper(w); }); box.append(x); }
     row.append(im, box); P.append(row); });
   if (w.xraySaw) line(el('span', 'k', 'x-ray: '), `${XR_SAW.find(x => x[0] === w.xraySaw)[1]} underneath.`);
@@ -1318,7 +1309,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   if (w.lumiNote) line(el('span', 'k', 'the Archive says forged: '), `“${w.lumiNote.text}”`);
   /* her final conclusion: in her own words, then who made it, how sure, and which clue settles it */
   let sus = w.sus || w.verdict || null, bet = w.bet || w.betPick || 1;
-  ask('Your final conclusion:');
+  ask('Your conclusion:');
   const fta = ta('q2', '', bDone); fta.addEventListener('input', () => check());
   ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, bDone, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; check(); }, bDone, 'how sure?'));
   const wopts = [...marks.filter(c => !c.exposed).map(c => ['mark:' + c.text, `“${c.text.slice(0, 34)}${c.text.length > 34 ? '…' : ''}”`]), ...found.filter(f => !f.exposed).map(f => ['file:' + f.name, f.name]), ...(w.snaps || []).map((s, k) => ['snap:' + (k + 1), `snapshot ${k + 1}${s.remark ? `: ${s.remark.slice(0, 26)}${s.remark.length > 26 ? '…' : ''}` : ''}`]), ['tag', 'the tag'], ['gut', 'just my gut']];
@@ -1352,8 +1343,8 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !sus && 'who', !w.finalSure && 'how sure', !w.rate3 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
-  function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
+  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', !sus && 'who', !w.finalSure && 'how sure', !w.rate3 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
+  function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = call; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();

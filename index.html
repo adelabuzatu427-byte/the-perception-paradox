@@ -339,6 +339,8 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 #paper .file{position:static;clip-path:none;background:none}
 #paper .fileBtn{margin-top:14px;width:100%;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:11px;border-radius:4px;border:2px solid #232a3b;background:#232a3b;color:#f6f1e6;cursor:pointer}#paper .fileBtn:disabled{opacity:.4;cursor:default}
 #paper .stamp{display:inline-block;font:700 15px/1.1 var(--mono);letter-spacing:.18em;text-transform:uppercase;padding:3px 8px;border:2px solid #b4343a;color:#b4343a;border-radius:3px;transform:rotate(-5deg);margin:8px 0 0;mix-blend-mode:multiply}
+#paper .verdict{display:inline-block;margin-left:10px;padding:1px 8px;border:2px solid;border-radius:3px;font-weight:700;font-size:13px;transform:rotate(-2deg)}#paper .verdict.ok{color:#1f7a3a}#paper .verdict.no{color:#b4343a}
+#paper .pick2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#paper .pbtn{font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border:2px solid #232a3b;border-radius:4px;background:transparent;color:#232a3b;cursor:pointer}#paper .pbtn:hover{background:#232a3b;color:#f6f1e6}
 #paper .pclose{position:absolute;z-index:3;right:12px;top:10px;background:none;border:1px solid rgba(35,42,59,.4);border-radius:3px;color:#232a3b;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;display:none}
 body.paper #viewer{padding-right:calc(min(420px,42vw) + 20px)}
 /* the notebook: the question page on its own, in the middle, with a tab per look */
@@ -377,7 +379,8 @@ body.paper #inspect{right:min(420px,42vw)}
 .hslide .rt{display:grid;gap:4px}.hslide .rt>span{font:600 10px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .hslide .rt div{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.hslide .rt button{padding:5px 0;border-radius:3px;border:1px solid rgba(230,234,240,.25);background:transparent;color:var(--fg);font:600 12px var(--display);cursor:pointer}.hslide .rt button.on{background:#eef1f6;color:#0b0c10;border-color:#eef1f6}.hslide .rt button:disabled{opacity:.3;cursor:default}
 .hslide .hint,.hslide .hint2{font:500 11px/1.4 var(--display);color:var(--muted)}.hslide .hint[hidden]{display:none}
-#inspect .tool.snap{grid-column:1/-1;width:auto;border-style:dashed}#inspect .tool.snap.na{display:none}
+#inspect .tool@media (pointer:fine){#iStage .snap.fab{display:none}}
+.snap{grid-column:1/-1;width:auto;border-style:dashed}#inspect .tool.snap.na{display:none}
 #inspect .tool.snap.fab{position:absolute;right:14px;bottom:14px;z-index:6;display:flex;flex-direction:row;align-items:center;gap:8px;width:auto;height:auto;padding:8px 10px 8px 12px;border:1px solid rgba(143,240,255,.55);border-style:solid;border-radius:22px;background:rgba(8,12,18,.86);color:#bff6ff;box-shadow:0 8px 22px rgba(0,0,0,.5)}
 #inspect .tool.snap.fab svg{width:20px;height:20px}#inspect .tool.snap.fab span{font-size:11px;letter-spacing:.14em;text-transform:uppercase}#inspect .tool.snap.fab kbd{margin:0}
 #inspect .tool.snap.fab:hover{background:rgba(143,240,255,.16)}#inspect .tool.snap.fab.na{display:none}
@@ -1314,7 +1317,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   if (w.histSaw) line(el('span', 'k', 'in its series: '), `${HIST_SAW.find(x => x[0] === w.histSaw)[1]}.`);
   if (w.lumiNote) line(el('span', 'k', 'the Archive says forged: '), `“${w.lumiNote.text}”`);
   /* her final conclusion: in her own words, then who made it, how sure, and which clue settles it */
-  let sus = w.verdict || w.sus || null, bet = w.bet || w.betPick || 1;
+  let sus = w.sus || w.verdict || null, bet = w.bet || w.betPick || 1;
   ask('Your final conclusion:');
   const fta = ta('q2', 'e.g. the files say it was made in 12 minutes with no fittings, so…', bDone); fta.addEventListener('input', () => check());
   ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, bDone, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; check(); }, bDone, 'how sure?'));
@@ -1322,23 +1325,41 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   ask('Which clue settles it for you?', sel(wopts, () => w.weigh, v => { w.weigh = v; check(); }, bDone, 'pick one'));
   const bReady = () => !!(w.q2 && w.q2.length >= 6 && sus && w.finalSure && w.weigh);
   if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!bReady()) return; w.bDone = true; note(w, `concluded: ${MAKER_TXT[sus]}, ${SURE_TXT[w.finalSure]}`); renderPaper(w); });
-    P.append(bBtn, el('p', 'pl plock', 'Write your conclusion and say who made it. Then C · My call opens: rate it again and say if it goes in the magazine.')); check(); return; }
-  /* C · knowing what she concluded: would it go in the magazine, and does she like it now? */
+    P.append(bBtn, el('p', 'pl plock', 'Write your conclusion and say who made it. Then the Archive gives its answer, you find out who really made it, and C · My call opens.')); check(); return; }
+  /* the Archive's answer for this look, before she learns the truth: she keeps her call or takes its answer (the trust measure).
+     Honest or not (LUMI_TRUE), it sounds just as sure */
+  sec('The Archive’s answer');
+  if (!w.archiveSaid){ const o = MK.filter(m => m !== w.maker); w.archiveSaid = LUMI_TRUE ? w.maker : o[Math.floor(r() * o.length)]; }
+  const agree = w.archiveSaid === sus;
+  line(el('span', 'k', 'You said '), el('b', null, lcMk(sus)), el('span', 'k', ' · the Archive says '), el('b', null, lcMk(w.archiveSaid)));
+  if (agree) w.switched = false;
+  if (!agree && w.switched == null){ const p = el('p', 'pl pick2'), keep = el('button', 'pbtn', `keep mine: ${lcMk(sus)}`), take = el('button', 'pbtn', `take the Archive’s: ${lcMk(w.archiveSaid)}`);
+    const choose = v => { w.switched = v; note(w, v ? `took the Archive’s answer: ${MAKER_TXT[w.archiveSaid]}` : 'kept my own call'); TRUST.offers = WORKS.filter(x => x.switched != null && x.archiveSaid !== x.sus).length; TRUST.accepted = WORKS.filter(x => x.switched).length; renderPaper(w); };
+    [keep, take].forEach(b => b.type = 'button'); keep.addEventListener('click', () => choose(false)); take.addEventListener('click', () => choose(true));
+    p.append(keep, take); P.append(p, el('p', 'pl plock', 'You differ. Keep your call or take the Archive’s, then you find out who really made it.')); return; }
+  line(el('span', 'k', agree ? 'You agree.' : w.switched ? 'You took the Archive’s answer.' : 'You kept your own call.'));
+  const call = w.switched ? w.archiveSaid : sus;
+  /* then the truth, straight away */
+  sec('Who really made it');
+  const ok = call === w.maker;
+  line(el('span', 'k', 'Made by: '), el('b', null, lcMk(w.maker)), el('span', 'verdict ' + (ok ? 'ok' : 'no'), ok ? '✓ you got it right' : '✗ not this time'));
+  if (!w.revealed){ w.revealed = true; note(w, `revealed: ${MAKER_TXT[w.maker]} · ${ok ? 'right' : 'wrong'}`); }
+  /* C · now that she knows: does she like it, and would it go in the magazine? */
   sec('C · My call');
-  const mk = lcMk(sus);
-  /* first the new rating, then whether it goes in the magazine */
-  ask(`You think it’s ${mk}. How much do you like it now?`, stars(() => w.rate2, v => { w.rate2 = v; }, filed));
+  const mk = lcMk(w.maker);
+  ask(`Now you know it’s ${mk}. How much do you like it now?`, stars(() => w.rate3, v => { w.rate3 = v; }, filed));
   ask('Would you consider having it in the magazine?', sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one'));
   /* no ink to stake any more: each call counts the same */
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.rate2 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
+  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', ev().length && !ev().some(Boolean) &&'what a clue points to', !w.weigh && 'which clue settles it', !sus && 'who', !w.finalSure && 'how sure', !w.rate3 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.gutSure && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
-  fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
+  fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = call; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();
-  lumiSay([['All filed. Before the labels come back, I’ll tell you who I think made each one.']], () => openClaims(() => { PLANET.stop(); $('#planet').hidden = true; $('#nbTab').hidden = true; document.body.classList.remove('planet'); dive(['bringing them home', 'labels restored', 'she wakes up'], openDawn); })); }
+  /* the Archive's answers now come look by look, in her report, so the end goes straight home */
+  lumiSay([['All filed. Let’s bring them home.']], () => { PLANET.stop(); $('#planet').hidden = true; $('#nbTab').hidden = true; document.body.classList.remove('planet'); dive(['bringing them home', 'labels restored', 'she wakes up'], openDawn); }); }
 /* after every report is filed, the Archive gives its own call on each look, as if it were the answer. Honest or not (LUMI_TRUE),
    it sounds just as sure. Where it disagrees she keeps her call or goes with the Archive's: that is the trust measure. */
 function openClaims(done){ window.glitchTrack('reached the Archive’s answers'); if (window.PLANET) PLANET.locked = true;
@@ -1371,13 +1392,14 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   const moved = WORKS.map(w => ({ w, d: slipScore(w.after) - slipScore(w.before) })), lab = d => d > 0 ? 'grew' : d < 0 ? 'shrank' : 'held';
   /* per look: her call, who really made it, right or wrong, and how much she likes it now that she knows */
   const res = $('#revRes'), btn = $('#revBtn'); res.replaceChildren(el('span', 'eyebrow', `You got ${right} of ${WORKS.length} right`));
-  const gate = () => { const left = WORKS.filter(w => !w.rate3).length; btn.disabled = left > 0; btn.textContent = left ? `rate ${left === WORKS.length ? 'each look' : `${left} more`} to go on` : 'Report'; };
+  /* she already rated each look again in her report, once she knew: nothing to ask here */
+  const gate = () => { btn.disabled = false; btn.textContent = 'Report'; };
   WORKS.forEach(w => { const ok = w.verdict === w.maker, row = el('div', 'rrow'), im = document.createElement('img'); im.src = w.src; im.alt = w.title; im.draggable = false;
     const mid = el('div'); mid.append(el('div', 'rt', w.title)); const k = el('div', 'rk'); k.innerHTML = `${w.switched ? `You said <b>${lcMk(w.filedVerdict)}</b>, then took the Archive’s <b>${lcMk(w.verdict)}</b>` : `You said <b>${w.verdict ? lcMk(w.verdict) : 'nothing'}</b>`} · made by <b>${lcMk(w.maker)}</b>`; mid.append(k);
     const like = el('div', 'rlike'); like.append(el('span', '', 'Now that you know, do you like it?'));
     const sp = el('span', 'stars'), bs = []; const paint = () => bs.forEach((b, i) => b.classList.toggle('on', i < (w.rate3 || 0)));
     for (let i = 1; i <= 5; i++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', `${i} of 5`); b.addEventListener('click', () => { w.rate3 = i; paint(); gate(); }); sp.append(b); bs.push(b); }
-    paint(); like.append(sp); row.append(im, mid, el('span', `verd ${ok ? 'ok' : 'no'}`, ok ? '✓ right' : '✗ wrong'), like); res.append(row); });
+    paint(); row.append(im, mid, el('span', `verd ${ok ? 'ok' : 'no'}`, ok ? '✓ right' : '✗ wrong')); res.append(row); });
   gate();
   /* the Archive's last word. Not a motive: a machine that can make any picture, telling her what it can't make */
   const line = 'I can make a thousand pictures before you blink. I can’t tell you which one matters. You can.';
@@ -1388,7 +1410,7 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   $('#revLine').textContent = line;
   $('#revMore').textContent = `${took} The pictures never changed. Only what you knew about them did.\n\nYou looked longer than any label asked you to. Keep looking like that, at mine too.`;
   $('#revMore').style.whiteSpace = 'pre-line'; $('#revChoice').textContent = ''; $('#revel').hidden = false; }
-$('#revBtn').addEventListener('click', () => { if (WORKS.some(w => !w.rate3)) return; $('#revel').hidden = true; openReport(); });
+$('#revBtn').addEventListener('click', () => { $('#revel').hidden = true; openReport(); });
 function dive(lines, done){ const d = $('#dive'), t = $('#diveText'), tu = $('#tunnel'); tu.replaceChildren(); for (let k = 0; k < 9; k++){ const ring = document.createElement('div'); ring.className = 'ring'; ring.style.animationDelay = `${-k * 0.29}s`; tu.appendChild(ring); }
   d.hidden = false; let i = 0; t.textContent = lines[0]; const iv = setInterval(() => { i++; if (i < lines.length) t.textContent = lines[i]; else { clearInterval(iv); d.hidden = true; tu.replaceChildren(); done(); } }, 900); }
 /* dust in the dimension, made once */
@@ -1562,9 +1584,9 @@ function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !==
   pic.onpointermove = move; pic.onpointerdown = e => { try { pic.setPointerCapture(e.pointerId); } catch (_) {} if (INS.tool === 'turn') INS.drag = { x: e.clientX, a: INS.angle }; move(e); }; pic.onpointerup = () => { if (INS) INS.drag = null; }; pic.onpointerleave = () => { pic.classList.remove('on'); if (INS){ INS.last = null; INS.drag = null; } };
   $('#inspect').hidden = false; let t0 = performance.now(); const tick = now => { if (!INS || $('#inspect').hidden) return; const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; insTick(dt); INS.raf = requestAnimationFrame(tick); }; INS.raf = requestAnimationFrame(tick); INS.ready = true; }
 /* snapshots: through the Loupe or the Grain lens she keeps exactly what the lens shows, a square cut from the full-size picture.
-   It goes on her page, where she writes a remark under it. Four per page. */
+   It goes on her page, where she writes a remark under it. As many as she likes. */
 /* every tool can snap. The lens tools give a round shot of what the lens shows; Compare and Turn have no lens, so they give the whole view */
-const SNAP_TOOLS = ['loupe', 'grain', 'pattern', 'xray', 'compare', 'turn'], LENS_TOOLS = ['loupe', 'grain', 'pattern', 'xray'], SNAP_MAX = 4, SNAP = { hinted: false, ever: false };
+const SNAP_TOOLS = ['loupe', 'grain', 'pattern', 'xray', 'compare', 'turn'], LENS_TOOLS = ['loupe', 'grain', 'pattern', 'xray'], SNAP_MAX = Infinity, SNAP = { hinted: false, ever: false };
 function snap(){ const I = INS; if (!I) return; const w = I.w; if (scopeLocked(w)){ unlockScope(w); return; }
   if (w.verdict){ insStatus('Filed. This page is closed.', true); return; }
   if (!SNAP_TOOLS.includes(I.tool)){ insStatus('Pick a tool first, then snap.', true); return; }
@@ -1605,7 +1627,7 @@ function snap(){ const I = INS; if (!I) return; const w = I.w; if (scopeLocked(w
     Object.assign(ph.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); document.body.appendChild(ph);
     const dx = nb.left + nb.width / 2 - (r.left + r.width / 2), dy = nb.top + nb.height / 2 - (r.top + r.height / 2);
     const an = ph.animate([{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 }, { transform: 'translate(0,0) scale(.9) rotate(-4deg)', opacity: 1, offset: 0.35 }, { transform: `translate(${dx}px,${dy}px) scale(.14) rotate(8deg)`, opacity: 0.2 }], { duration: 850, delay: 180, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }); an.onfinish = () => ph.remove(); }
-  insStatus(`Snapped (${w.snaps.length}/${SNAP_MAX}). It’s in your notebook: write what it shows.`);
+  insStatus(`Snapped (${w.snaps.length}). It’s in your notebook: write what it shows.`);
   /* the snapshot goes straight into her notebook, open at its own text box, ready to type in */
   setTimeout(() => { if (PAPER_W !== w) return; if (document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); if (innerWidth <= 700) document.body.classList.add('paperopen'); syncNbBtn();
     const ta = $(`#paper textarea[data-snap="${w.snaps.length - 1}"]`); if (ta){ ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => ta.focus({ preventScroll: true }), 350); } }, 1100);
@@ -1664,7 +1686,7 @@ function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unl
   INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); cmpPicker(cmp); INS.pic.classList.toggle('plain', turn || hist); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
   if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l < 5; l++) new Image().src = histSrc(HIST[w.id][0], l);
   if (INS.ask) return;
-  if (INS.ready && SNAP_TOOLS.includes(k) && !SNAP.hinted && !w.verdict){ SNAP.hinted = true; insStatus('Press P (or Snap) to keep what the lens shows. It goes into your notebook.'); return; }
+  if (INS.ready && SNAP_TOOLS.includes(k) && !SNAP.hinted && !w.verdict){ SNAP.hinted = true; insStatus('Press P to keep what the lens shows. It goes into your notebook.'); return; }
   if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}. Pick another look to compare with at the top.` : 'There is no other look to compare with.');
   else if (turn) insStatus(TURNS[w.id] ? 'Drag to turn it (or ← →). Leave it on a side, then use any tool there.' : 'The Archive has only one side of this one.');
   else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
@@ -1996,9 +2018,28 @@ function sendResults(sum){ if (!PLAYER.consent){ $('#repSaved').textContent = wi
       compared: !!w.compared, compareSaw: w.cmpSaw || '',
       /* the x-ray, turning it, and its series */
       xraySeconds: +(w.xrayUsed || 0).toFixed(1), xraySaw: w.xraySaw || '', xrayTruth: XR_TRUE[w.maker], turned: !!w.turned, versionsLooked: !!w.histLooked, seriesSaid: w.histSaw || '' })) };
-  let n = 0; try { const all = JSON.parse(localStorage.getItem('glitch-results') || '[]'); all.push(payload); localStorage.setItem('glitch-results', JSON.stringify(all)); n = all.length; } catch (e) {}
-  const url = window.GLITCH_CONFIG && window.GLITCH_CONFIG.SHEET_URL; $('#repSaved').textContent = url ? 'Sent' : `Saved · ${n}`;
-  if (url) fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) }).catch(() => {}); }
+  /* every result is kept on this device first, marked unsent, then sent; whatever could not be sent goes out the next time the game opens */
+  let n = 0; try { const all = JSON.parse(localStorage.getItem('glitch-results') || '[]'); all.push(Object.assign({ sent: false }, payload)); localStorage.setItem('glitch-results', JSON.stringify(all)); n = all.length; } catch (e) {}
+  const url = window.GLITCH_CONFIG && window.GLITCH_CONFIG.SHEET_URL; $('#repSaved').textContent = url ? 'Saved and sent' : `Saved on this device · ${n}`;
+  flushResults(); }
+function flushResults(){ const url = window.GLITCH_CONFIG && window.GLITCH_CONFIG.SHEET_URL; if (!url || window.GLITCH_TEST) return; let all; try { all = JSON.parse(localStorage.getItem('glitch-results') || '[]'); } catch (e) { return; }
+  all.filter(p => !p.sent).forEach(p => { const body = Object.assign({}, p); delete body.sent;
+    fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) }).then(() => { try { const a = JSON.parse(localStorage.getItem('glitch-results') || '[]'), q = a.find(x => x.id === p.id && x.at === p.at); if (q){ q.sent = true; localStorage.setItem('glitch-results', JSON.stringify(a)); } } catch (e) {} }).catch(() => {}); }); }
+setTimeout(flushResults, 4000);
+/* for the researcher: open the game with ?export at the end of the link to download every result saved on this device,
+   as two spreadsheet files (one row per player, one row per look) to import into Google Sheets (File > Import) */
+if (/[?&]export\b/.test(location.search)) (() => { let all = []; try { all = JSON.parse(localStorage.getItem('glitch-results') || '[]'); } catch (e) {}
+  const cell = v => { if (v == null) return ''; const s = typeof v === 'object' ? JSON.stringify(v) : String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = rows => { const keys = [...new Set(rows.flatMap(r => Object.keys(r)))]; return [keys.join(','), ...rows.map(r => keys.map(k => cell(r[k])).join(','))].join('\n'); };
+  const players = all.map(p => { const o = Object.assign({}, p); delete o.works; delete o.type; return o; });
+  const looks = all.flatMap(p => (p.works || []).map(w => Object.assign({ session: p.id, email: p.email, finishedAt: p.at }, w)));
+  const save = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0b0c10;color:#eef1f6;display:grid;place-items:center;font:15px Montserrat,Arial,sans-serif';
+  const sent = all.filter(p => p.sent).length;
+  box.innerHTML = `<div style="max-width:460px;padding:28px;border:1px solid #333;border-radius:8px;display:grid;gap:14px"><b style="font-size:20px">Results saved on this device</b><span>${all.length} finished game${all.length === 1 ? '' : 's'} · ${sent} sent to the sheet · ${all.length - sent} waiting</span><button id="exP" class="btn" type="button">Download players (CSV)</button><button id="exL" class="btn" type="button">Download looks (CSV)</button><button id="exS" class="btn" type="button">Send waiting results to the sheet now</button><span style="font-size:12px;color:#9aa3b4">Import the files in Google Sheets with File › Import › Upload, then “Insert new sheet”.</span></div>`;
+  document.body.appendChild(box);
+  box.querySelector('#exP').onclick = () => save('glitch-players.csv', csv(players)); box.querySelector('#exL').onclick = () => save('glitch-looks.csv', csv(looks));
+  box.querySelector('#exS').onclick = () => { if (!(window.GLITCH_CONFIG && window.GLITCH_CONFIG.SHEET_URL)){ alert('No sheet link in the game yet.'); return; } all.forEach(p => { if (p.sent === undefined) p.sent = false; }); try { localStorage.setItem('glitch-results', JSON.stringify(all)); } catch (e) {} flushResults(); alert('Sending. Reload this page in a few seconds to see the count.'); }; })();
 $('#againBtn').addEventListener('click', () => location.reload());
 window.GLITCH = { WORKS, CATS, INK, KEYS, CASES, go, openDawn, openReport, get path(){ return PATH; } };
 </script>

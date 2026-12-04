@@ -767,9 +767,8 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div class="card wide">
     <div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">06:10</span><h1 class="silver">Report</h1></div></div>
     <p class="big" id="repLine"></p>
-    <div class="stats" id="repStats"></div>
-    <table class="rep"><thead><tr><th>Work</th><th>Tag</th><th>You said</th><th>Truth</th><th>Liked: first → found → knew</th><th>Page</th></tr></thead><tbody id="repRows"></tbody></table>
-    <p>Rating: before → after knowing how it was made.</p>
+    <table class="rep"><thead><tr><th>Look</th><th>You said</th><th>Made by</th><th>Liked it</th></tr></thead><tbody id="repRows"></tbody></table>
+    <p id="repNote"></p>
     <div class="actions"><span class="eyebrow" id="repSaved"></span><button class="btn" id="againBtn" type="button">Play again</button></div>
   </div>
 </div>
@@ -1922,12 +1921,14 @@ function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   const right = WORKS.filter(w => w.verdict === w.maker).length;
   /* liking before she looked closely vs after she knew who made it */
   const shift = m => { const ws = WORKS.filter(w => w.maker === m && w.rate1 && w.rate3); return ws.length ? ws.reduce((a, w) => a + w.rate3 - w.rate1, 0) / ws.length : 0; };
-  const sA = shift('ai'), sH = shift('human'), sB = shift('both'), fmt = v => (v > 0 ? '+' : '') + v.toFixed(1), lab = v => v < -0.3 ? 'fell' : v > 0.3 ? 'rose' : 'held';
-  $('#repStats').innerHTML = `<div class="stat"><small>Right</small><b>${right}/${WORKS.length}</b></div><div class="stat"><small>AI rating</small><b>${fmt(sA)}</b></div><div class="stat"><small>Human rating</small><b>${fmt(sH)}</b></div><div class="stat"><small>Both rating</small><b>${fmt(sB)}</b></div>`;
-  $('#repLine').textContent = `Once you knew: AI ${lab(sA)}, human ${lab(sH)}, both ${lab(sB)}. The pictures didn’t change. You did.`;
+  const sA = shift('ai'), sH = shift('human'), sB = shift('both');
+  /* simple: how many she got right, and per look what she said, who made it, and her liking before she looked vs after she knew */
+  $('#repLine').textContent = `You got ${right} of ${WORKS.length} right.`;
   const tb = $('#repRows'); tb.replaceChildren();
   WORKS.forEach(w => { const tr = document.createElement('tr'), ok = w.verdict === w.maker, d = (w.rate3 || 0) - (w.rate1 || 0);
-    [w.title, w.shown ? MAKER_TXT[w.shown] : '—', `${w.verdict ? MAKER_TXT[w.verdict] : '—'}${w.switched ? ' (the Archive’s)' : ''} ${ok ? '✓' : '✗'}`, MAKER_TXT[w.maker], `${w.rate1 || '–'} → ${w.rate2 || '–'} → ${w.rate3 || '–'}${w.rate1 && w.rate3 ? (d > 0 ? ' ▲' : d < 0 ? ' ▼' : ' =') : ''}`, slipName(w.after)].forEach(txt => { const td = document.createElement('td'); td.textContent = txt; tr.appendChild(td); }); tb.appendChild(tr); });
+    [w.title, `${w.verdict ? lcMk(w.verdict) : '—'} ${ok ? '✓' : '✗'}`, lcMk(w.maker), w.rate1 && w.rate3 ? `${'★'.repeat(w.rate1)} → ${'★'.repeat(w.rate3)}` : '—'].forEach(txt => { const td = document.createElement('td'); td.textContent = txt; tr.appendChild(td); }); tb.appendChild(tr); });
+  const fell = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 < w.rate1).length, rose = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 > w.rate1).length;
+  $('#repNote').textContent = `Liked it: at first glance → once you knew who made it. ${fell || rose ? `Knowing changed how much you liked ${fell + rose} of ${WORKS.length}.` : 'Knowing didn’t change how much you liked them.'} The pictures stayed the same.`;
   sendResults({ right, shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
 function sendResults(sum){ if (!PLAYER.consent){ $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   window.glitchTrack('finish');

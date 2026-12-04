@@ -1310,7 +1310,6 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
     const pt = el('p', 'pl ev2'); pt.append(el('span', 'k', '→ this points to '), sel(READO, () => s.to, v => { s.to = v; note(w, `snapshot ${k + 1} points to: ${READ_TXT[v]}`); }, filed, 'who?')); box.append(pt);
     if (!filed){ const x = el('button', 'snapx', 'remove'); x.type = 'button'; x.addEventListener('click', () => { w.snaps.splice(k, 1); note(w, 'took a snapshot off the page'); renderPaper(w); }); box.append(x); }
     row.append(im, box); P.append(row); });
-  if (w.cmpSaw) line(el('span', 'k', 'compared: '), w.cmpSaw === 'nothing' ? 'nothing changed that I can see.' : `${CMP_SAW.find(x => x[0] === w.cmpSaw)[1]} changed.`);
   if (w.xraySaw) line(el('span', 'k', 'x-ray: '), `${XR_SAW.find(x => x[0] === w.xraySaw)[1]} underneath.`);
   if (w.histSaw) line(el('span', 'k', 'in its series: '), `${HIST_SAW.find(x => x[0] === w.histSaw)[1]}.`);
   if (w.lumiNote) line(el('span', 'k', 'the Archive says forged: '), `“${w.lumiNote.text}”`);
@@ -1554,7 +1553,7 @@ function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !==
     /* compare: the divider follows her hand. Once she has swept most of the picture, she says what she saw change */
     if (INS.tool === 'compare' && INS.ref){ const cx = Math.max(0, Math.min(1, INS.last[0] / rc.width)); pic.style.setProperty('--cx', (cx * 100).toFixed(1) + '%'); INS.cmin = Math.min(INS.cmin, cx); INS.cmax = Math.max(INS.cmax, cx);
       if (!w.compared){ w.compared = true; note(w, `compared with ${INS.ref[1]}`); }
-      if (INS.cmax - INS.cmin > 0.55 && !w.cmpSaw && !w.verdict && !INS.ask) insAsk('What changed between them?', CMP_SAW, v => { w.cmpSaw = v; note(w, `compare: ${CMP_SAW.find(x => x[0] === v)[1]} changed`.replace('nothing I can see changed', 'nothing I can see')); insStatus('Noted. Keep comparing, or pick another tool.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); }
+      if (false && INS.cmax - INS.cmin > 0.55 && !w.cmpSaw && !w.verdict && !INS.ask) insAsk('What changed between them?', CMP_SAW, v => { w.cmpSaw = v; note(w, `compare: ${CMP_SAW.find(x => x[0] === v)[1]} changed`.replace('nothing I can see changed', 'nothing I can see')); insStatus('Noted. Keep comparing, or pick another tool.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); }
     /* turn: she drags it round, an eighth of a turn at a time. Whatever side she leaves it on, the other tools then look at that side */
     if (INS.tool === 'turn' && INS.drag && TURNS[w.id]){ const a = ((INS.drag.a + Math.round((e.clientX - INS.drag.x) / (rc.width / 5))) % 8 + 8) % 8; if (a !== INS.angle) turnTo(a); }
     /* versions: the five the Archive holds, laid left to right. She says where this one sits once she has seen most of them */

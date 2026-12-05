@@ -584,7 +584,7 @@ const rose = makeRose(); scene.add(rose.g);
 const ROSE_LIGHT = new THREE.PointLight(0xe6f2ff, 9, 12, 1.4); scene.add(ROSE_LIGHT);
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ color: 0x05060a, transparent: true, opacity: 0.4, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
 /* she arrives in front of the core, facing the Archive's tower of monitors */
-const START = new V3(S.start[0], 0, S.start[1]), CHASE_OFF = 0.36; /* she starts on the big circle at the crossing, where every walkway begins */
+const START = new V3(0, 0, S.well[1] + 10), CHASE_OFF = 0.36; /* she starts in front of the core, on the walkway that leads away from it */
 const PL = { pos: START.clone(), vel: new V3(), spd: 0, yaw: 0.6, onGround: true, coyote: 0, buffer: 0, phase: 0, landK: 0, prevYaw: 0 };
 const CAMS = { yaw: -0.42, pitch: 0.17, dist: 4.2, lastDrag: -10, pos: new V3(), look: new V3() };
 const keys = new Set(); let jumpWas = false, tJump = false, running = false, paused = false, simT = 0;

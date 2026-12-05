@@ -33,7 +33,7 @@ When every work is filed, the Archive gives its own answer for each look. Where 
 | **E / Enter** | step into a work |
 | **R** | open your report page (also inside the scope) |
 | **M** | show or hide the map |
-| **Q** | ping the Archive from your headset for help |
+| **Q** | Help: ask the Archive for help |
 | **1–6** | pick a scope tool |
 | **P** | take a snapshot (Loupe or Grain) |
 | **← →** | turn a 3D work |

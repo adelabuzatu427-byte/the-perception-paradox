@@ -1286,7 +1286,6 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   /* B · what she found: her snapshots and the files, then her conclusion */
   sec('B · What I found');
   if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice. Check the recovered info folder too.'));
-  if (!marks.length && !found.length && !(w.snaps || []).length) line(el('span', 'k', 'Nothing found yet. Your pictures and the files you open show up here.'));
   marks.forEach(c => { const db = c.doubt && !c.exposed, p = el('p', 'pl ev'), t = el('span', (c.exposed ? 'dim' : c.lensed ? 'ok' : '') + (db ? ' doubt' : ''), `“${c.text}”${db ? ' ?' : ''}`);
     if (db && !filed){ t.title = 'trust it again'; t.style.cursor = 'pointer'; t.addEventListener('click', () => { c.doubt = false; note(w, `trust again: “${c.text}”`); renderPaper(w); }); }
     p.append(el('span', 'k', 'mark: '), t); P.append(p);

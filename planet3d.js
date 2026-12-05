@@ -745,16 +745,16 @@ function guideRoute(){ const P0 = [PL.pos.x, PL.pos.z], G = [GOAL.x, GOAL.z], C 
   return onLane || Math.hypot(P0[0] - C[0], P0[1] - C[1]) < 2 ? [P0, G] : [P0, C, G]; }
 ANIM.push((t) => { const on = !!GOAL && !LOCK && !FOCUS;
   const dx = on ? GOAL.x - PL.pos.x : 0, dz = on ? GOAL.z - PL.pos.z : 0, d = Math.hypot(dx, dz), near = d < 7;
-  GUIDE.beam.visible = GUIDE.ring.visible = on;
+  GUIDE.beam.visible = GUIDE.ring.visible = false; /* no beam: the arrows alone show the way */
   if (on){ const gy = terrainH(GOAL.x, GOAL.z); GUIDE.beam.position.set(GOAL.x, gy + 30, GOAL.z); GUIDE.beam.material.opacity = 0.2 + 0.1 * Math.sin(t * 2.4);
     GUIDE.ring.position.set(GOAL.x, gy + 0.05, GOAL.z); const s = 1 + (t * 0.6 % 1) * 0.8; GUIDE.ring.scale.setScalar(s); GUIDE.ring.material.opacity = 0.7 * (1 - (t * 0.6 % 1)); }
   /* the circle round her feet, breathing */
-  GUIDE.me.visible = on && !near; if (GUIDE.me.visible){ GUIDE.me.position.set(PL.pos.x, PL.pos.y + 0.05, PL.pos.z); GUIDE.me.scale.setScalar(1 + 0.08 * Math.sin(t * 4)); }
+  GUIDE.me.visible = false; if (GUIDE.me.visible){ GUIDE.me.position.set(PL.pos.x, PL.pos.y + 0.05, PL.pos.z); GUIDE.me.scale.setScalar(1 + 0.08 * Math.sin(t * 4)); }
   /* arrows every 1.5 m along the whole route, from just past the circle all the way to the door, with a pulse running towards the goal */
   let n = 0;
   if (on && !near){ const R = guideRoute(); let walked = 0;
     for (let k = 0; k < R.length - 1 && n < GUIDE.arrows.length; k++){ const [ax, az] = R[k], [bx, bz] = R[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, yaw = Math.atan2(-ux, -uz), last = k === R.length - 2;
-      let s = k === 0 ? 1.5 : (1.5 - (walked % 1.5)) % 1.5;
+      let s = k === 0 ? 0.45 : (1.5 - ((walked - 0.45) % 1.5)) % 1.5; /* the first arrow sits right at her feet */
       for (; s < L - (last ? 3 : 0) && n < GUIDE.arrows.length; s += 1.5){ const m = GUIDE.arrows[n++], x = ax + ux * s, z = az + uz * s, total = walked + s;
         m.visible = true; m.position.set(x, Math.max(terrainH(x, z), PL.pos.y) + 0.12, z); m.rotation.y = yaw;
         const ph = ((t * 1.1 - total / 9) % 1 + 1) % 1; m.material.opacity = 0.35 + 0.65 * Math.pow(1 - ph, 4); }

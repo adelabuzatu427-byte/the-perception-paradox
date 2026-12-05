@@ -584,7 +584,7 @@ const rose = makeRose(); scene.add(rose.g);
 const ROSE_LIGHT = new THREE.PointLight(0xe6f2ff, 9, 12, 1.4); scene.add(ROSE_LIGHT);
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), new THREE.MeshBasicMaterial({ color: 0x05060a, transparent: true, opacity: 0.4, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
 /* she arrives in front of the core, facing the Archive's tower of monitors */
-const START = new V3(0, 0, S.well[1] + 10), CHASE_OFF = 0.36;
+const START = new V3(S.start[0], 0, S.start[1]), CHASE_OFF = 0.36; /* she starts on the big circle at the crossing, where every walkway begins */
 const PL = { pos: START.clone(), vel: new V3(), spd: 0, yaw: 0.6, onGround: true, coyote: 0, buffer: 0, phase: 0, landK: 0, prevYaw: 0 };
 const CAMS = { yaw: -0.42, pitch: 0.17, dist: 4.2, lastDrag: -10, pos: new V3(), look: new V3() };
 const keys = new Set(); let jumpWas = false, tJump = false, running = false, paused = false, simT = 0;
@@ -714,7 +714,7 @@ ANIM.push(t => { SHARDS.forEach(s => { if (s.found) return; s.core.rotation.y = 
 let NEAR = null, GOAL = null, onEvent = null;
 const emit = (type, data) => { if (onEvent) onEvent(type, data); };
 const nearKey = n => n ? n.kind + ':' + (n.id || '') : '';
-function updateNear(){ for (const b of BAD){ if (Math.abs(PL.pos.x - b.x) < b.r && Math.abs(PL.pos.z - b.z) < b.r){ glitch(240 + Math.random() * 220); break; } }
+function updateNear(){ /* no screen-tear glitches any more */
   let near = null;
   for (const s of SHARDS){ if (!s.found && Math.hypot(PL.pos.x - s.x, PL.pos.z - s.z) < 1.5){ s.found = true; s.g.visible = false; emit('shard', { workId: s.workId, name: s.name, i: s.i }); } }
   /* she can step into a work only while she stands on its circle on the floor (the ring is 0.6 m across the middle) */
@@ -727,13 +727,45 @@ function updateNear(){ for (const b of BAD){ if (Math.abs(PL.pos.x - b.x) < b.r 
 const _cf = new V3();
 function updateCompass(){ const el = $('#compass'); if (!el) return; if (!GOAL || paused){ el.hidden = true; return; } el.hidden = false;
   camera.getWorldDirection(_cf); const a1 = Math.atan2(_cf.x, _cf.z), a2 = Math.atan2(GOAL.x - PL.pos.x, GOAL.z - PL.pos.z); let ang = a1 - a2; ang = Math.atan2(Math.sin(ang), Math.cos(ang));
-  $('#compassArrow').setAttribute('transform', `rotate(${(ang * 180 / Math.PI).toFixed(1)} 12 12)`); $('#compassText').textContent = `${GOAL.name} · ${Math.round(Math.hypot(GOAL.x - PL.pos.x, GOAL.z - PL.pos.z))} m`; }
+  $('#compassArrow').setAttribute('transform', `rotate(${(ang * 180 / Math.PI).toFixed(1)} 12 12)`); $('#compassText').textContent = `Go to: ${GOAL.name} · ${Math.round(Math.hypot(GOAL.x - PL.pos.x, GOAL.z - PL.pos.z))} m`; }
+/* the way there, impossible to miss: a beam of light standing on the place she has to go, and glowing arrows on the floor
+   that run from her feet towards it, pulsing forward. They fade out once she is close */
+const GUIDE = { arrows: [], beam: null, ring: null, me: null };
+{ const sh = new THREE.Shape(); sh.moveTo(0, 0.55); sh.lineTo(0.5, -0.15); sh.lineTo(0.28, -0.15); sh.lineTo(0, 0.2); sh.lineTo(-0.28, -0.15); sh.lineTo(-0.5, -0.15); sh.closePath();
+  const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
+  for (let i = 0; i < 60; i++){ const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(2.4), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.scale.setScalar(1.15); m.material.depthTest = false; m.renderOrder = 20; m.visible = false; scene.add(m); GUIDE.arrows.push(m); }
+  /* a glowing circle round her feet: you are here */
+  GUIDE.me = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.95, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(2.4), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); GUIDE.me.rotation.x = -Math.PI / 2; GUIDE.me.material.depthTest = false; GUIDE.me.renderOrder = 21; GUIDE.me.visible = false; scene.add(GUIDE.me);
+  GUIDE.beam =new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.6, 60, 24, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(1.6), transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); GUIDE.beam.visible = false; scene.add(GUIDE.beam);
+  GUIDE.ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.1, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(2.2), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); GUIDE.ring.rotation.x = -Math.PI / 2; GUIDE.ring.visible = false; scene.add(GUIDE.ring); }
+/* the route along the walkways: they all run straight out from the crossing (S.start) to each place, so the way is
+   her feet, then the crossing, then the place — unless she is already on that place's own walkway */
+function guideRoute(){ const P0 = [PL.pos.x, PL.pos.z], G = [GOAL.x, GOAL.z], C = S.start;
+  const onLane = (() => { const dx = G[0] - C[0], dz = G[1] - C[1], L2 = dx * dx + dz * dz, t = ((P0[0] - C[0]) * dx + (P0[1] - C[1]) * dz) / L2; if (t < 0.05) return false; const tt = Math.min(1, t); return Math.hypot(P0[0] - C[0] - dx * tt, P0[1] - C[1] - dz * tt) < 4; })();
+  return onLane || Math.hypot(P0[0] - C[0], P0[1] - C[1]) < 2 ? [P0, G] : [P0, C, G]; }
+ANIM.push((t) => { const on = !!GOAL && !LOCK && !FOCUS;
+  const dx = on ? GOAL.x - PL.pos.x : 0, dz = on ? GOAL.z - PL.pos.z : 0, d = Math.hypot(dx, dz), near = d < 7;
+  GUIDE.beam.visible = GUIDE.ring.visible = on;
+  if (on){ const gy = terrainH(GOAL.x, GOAL.z); GUIDE.beam.position.set(GOAL.x, gy + 30, GOAL.z); GUIDE.beam.material.opacity = 0.2 + 0.1 * Math.sin(t * 2.4);
+    GUIDE.ring.position.set(GOAL.x, gy + 0.05, GOAL.z); const s = 1 + (t * 0.6 % 1) * 0.8; GUIDE.ring.scale.setScalar(s); GUIDE.ring.material.opacity = 0.7 * (1 - (t * 0.6 % 1)); }
+  /* the circle round her feet, breathing */
+  GUIDE.me.visible = on && !near; if (GUIDE.me.visible){ GUIDE.me.position.set(PL.pos.x, PL.pos.y + 0.05, PL.pos.z); GUIDE.me.scale.setScalar(1 + 0.08 * Math.sin(t * 4)); }
+  /* arrows every 1.5 m along the whole route, from just past the circle all the way to the door, with a pulse running towards the goal */
+  let n = 0;
+  if (on && !near){ const R = guideRoute(); let walked = 0;
+    for (let k = 0; k < R.length - 1 && n < GUIDE.arrows.length; k++){ const [ax, az] = R[k], [bx, bz] = R[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, yaw = Math.atan2(-ux, -uz), last = k === R.length - 2;
+      let s = k === 0 ? 1.5 : (1.5 - (walked % 1.5)) % 1.5;
+      for (; s < L - (last ? 3 : 0) && n < GUIDE.arrows.length; s += 1.5){ const m = GUIDE.arrows[n++], x = ax + ux * s, z = az + uz * s, total = walked + s;
+        m.visible = true; m.position.set(x, Math.max(terrainH(x, z), PL.pos.y) + 0.12, z); m.rotation.y = yaw;
+        const ph = ((t * 1.1 - total / 9) % 1 + 1) % 1; m.material.opacity = 0.35 + 0.65 * Math.pow(1 - ph, 4); }
+      walked += L; } }
+  for (let i = n; i < GUIDE.arrows.length; i++) GUIDE.arrows[i].visible = false; });
 let hudT = 0;
 function updateHud(dt){ hudT += dt; if (hudT < 0.4) return; hudT = 0; const c = $('#cases'), i = $('#ink'), k = $('#keys'); if (c && $('#pCases')){ $('#pCases').textContent = c.textContent; $('#pInk').textContent = i.textContent; $('#pKeys').textContent = k.textContent; } }
 
 /* ---------- the loop ---------- */
 const clock = new THREE.Clock(); let frames = 0, fpsT = 0, FPS = 0;
-function frame(){ if (!running) return; const dt = Math.min(0.05, clock.getDelta()); simT += dt; TIME.value = simT; if (simT > GLITCH.next){ GLITCH.next = simT + 11 + Math.random() * 16; glitch(140 + Math.random() * 220); } frames++; fpsT += dt; if (fpsT >= 1){ FPS = frames / fpsT; frames = 0; fpsT = 0; }
+function frame(){ if (!running) return; const dt = Math.min(0.05, clock.getDelta()); simT += dt; TIME.value = simT; frames++; fpsT += dt; if (fpsT >= 1){ FPS = frames / fpsT; frames = 0; fpsT = 0; }
   if (INTRO_K < 1) INTRO_K = Math.min(1, INTRO_K + dt / 4.5);
   updatePlayer(dt, simT); updateLumi(dt, simT); updatePip(dt, simT); ANIM.forEach(fn => fn(simT, dt)); updateCamera(dt); if (!paused) updateNear(); updateCompass(); updateHud(dt);
   renderer.render(scene, camera); requestAnimationFrame(frame); }
@@ -751,7 +783,9 @@ window.PLANET = {
   get locked(){ return LOCK; }, set locked(v){ LOCK = !!v; keys.clear(); }, focus(v){ FOCUS = !!v; },
   set onEvent(f){ onEvent = f; },
   act(){ if (NEAR) emit('act', NEAR); }, get near(){ return NEAR; },
-  setGoal(g){ GOAL = g; }, sites: S, lumiHome(){ LUMI.goal.copy(LUMI.home); }, lumiCome(){ LUMI.goal.set(PL.pos.x + 2.0, 0, PL.pos.z - 1.5); },
+  setGoal(g){ GOAL = g; },
+  /* turn her and the camera towards the goal, so the arrows and the beam are right in front of her */
+  faceGoal(){ if (!GOAL) return; const R = guideRoute(), dx = R[1][0] - PL.pos.x, dz = R[1][1] - PL.pos.z; PL.yaw = Math.atan2(dx, dz); CAMS.yaw = Math.atan2(-dx, -dz); CAMS.pitch = 0.32; CAMS.lastDrag = simT; }, sites: S, lumiHome(){ LUMI.goal.copy(LUMI.home); }, lumiCome(){ LUMI.goal.set(PL.pos.x + 2.0, 0, PL.pos.z - 1.5); },
   openWell(){ WELL.want = 1; }, givePip, get pipGiven(){ return PIP.given; }, lookAtArchive(){ CAMS.yaw = Math.atan2(PL.pos.x - LUMI.pos.x, PL.pos.z - LUMI.pos.z); CAMS.pitch = 0.12; }, get dimmAt(){ return DIMM_AT; }, get pcAt(){ return PC_AT; }, get archivePos(){ return LUMI.pos.toArray().map(v => +v.toFixed(1)); }, teleport(x, z){ PL.pos.set(x, terrainH(x, z), z); PL.vel.set(0, 0, 0); CAMS.look.copy(PL.pos); CAMS.pos.set(x - 3, terrainH(x, z) + 2, z + 3); },
   _step(n = 1, dt = 1 / 30){ for (let i = 0; i < n; i++){ simT += dt; TIME.value = simT; if (INTRO_K < 1) INTRO_K = Math.min(1, INTRO_K + dt / 4.5); updatePlayer(dt, simT); updateLumi(dt, simT); updatePip(dt, simT); ANIM.forEach(fn => fn(simT, dt)); updateCamera(dt); if (!paused) updateNear(); } renderer.render(scene, camera); },
   /* for the small map: where she is, which way the camera looks, the works, the banks, the core and the files still lying around */

@@ -399,8 +399,10 @@ function holoSign(text, sub, w = 7){ const c = document.createElement('canvas');
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, PATH_M); m.receiveShadow = true; scene.add(m); };
   walk(S.start, S.gal1, 9.5); walk(S.start, S.gal2, 9.5); walk(S.start, S.well, 11.5);
-  { const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.3, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x23262c, metalness: 0.85, roughness: 0.32 })); plate.position.set(S.start[0], terrainH(S.start[0], S.start[1]) + 0.06, S.start[1]); plate.receiveShadow = true; scene.add(plate);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.07, 8, 64).rotateX(Math.PI / 2), glow(0xdfe8ff, 1.2)); rim.position.copy(plate.position).add(new V3(0, 0.07, 0)); scene.add(rim); }
+  /* a round plate with a glowing rim: one at the crossing, and the same one where she starts, in front of the core */
+  const pad = (x, z) => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.3, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x23262c, metalness: 0.85, roughness: 0.32 })); plate.position.set(x, terrainH(x, z) + 0.06, z); plate.receiveShadow = true; scene.add(plate);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.07, 8, 64).rotateX(Math.PI / 2), glow(0xdfe8ff, 1.2)); rim.position.copy(plate.position).add(new V3(0, 0.07, 0)); scene.add(rim); };
+  pad(S.start[0], S.start[1]); pad(0, S.well[1] + 10);
 })();
 
 /* ---------- the machine around her: the great fan in the lid with its ring of green light, the walls of the case and their screens,
@@ -733,7 +735,7 @@ function updateCompass(){ const el = $('#compass'); if (!el) return; if (!GOAL |
 const GUIDE = { arrows: [], beam: null, ring: null, me: null };
 { const sh = new THREE.Shape(); sh.moveTo(0, 0.55); sh.lineTo(0.5, -0.15); sh.lineTo(0.28, -0.15); sh.lineTo(0, 0.2); sh.lineTo(-0.28, -0.15); sh.lineTo(-0.5, -0.15); sh.closePath();
   const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
-  for (let i = 0; i < 60; i++){ const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(2.4), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.scale.setScalar(1.15); m.material.depthTest = false; m.renderOrder = 20; m.visible = false; scene.add(m); GUIDE.arrows.push(m); }
+  for (let i = 0; i < 60; i++){ const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(2.4), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.scale.setScalar(1.15); m.material.polygonOffset = true; m.material.polygonOffsetFactor = -4; m.visible = false; scene.add(m); GUIDE.arrows.push(m); }
   /* a glowing circle round her feet: you are here */
   GUIDE.me = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.95, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(2.4), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); GUIDE.me.rotation.x = -Math.PI / 2; GUIDE.me.material.depthTest = false; GUIDE.me.renderOrder = 21; GUIDE.me.visible = false; scene.add(GUIDE.me);
   GUIDE.beam =new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.6, 60, 24, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(1.6), transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); GUIDE.beam.visible = false; scene.add(GUIDE.beam);
@@ -756,7 +758,7 @@ ANIM.push((t) => { const on = !!GOAL && !LOCK && !FOCUS;
     for (let k = 0; k < R.length - 1 && n < GUIDE.arrows.length; k++){ const [ax, az] = R[k], [bx, bz] = R[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, yaw = Math.atan2(-ux, -uz), last = k === R.length - 2;
       let s = k === 0 ? 0.45 : (1.5 - ((walked - 0.45) % 1.5)) % 1.5; /* the first arrow sits right at her feet */
       for (; s < L - (last ? 3 : 0) && n < GUIDE.arrows.length; s += 1.5){ const m = GUIDE.arrows[n++], x = ax + ux * s, z = az + uz * s, total = walked + s;
-        m.visible = true; m.position.set(x, Math.max(terrainH(x, z), PL.pos.y) + 0.12, z); m.rotation.y = yaw;
+        m.visible = true; m.position.set(x, Math.max(terrainH(x, z) + 0.14, PL.pos.y + 0.03), z); m.rotation.y = yaw;
         const ph = ((t * 1.1 - total / 9) % 1 + 1) % 1; m.material.opacity = 0.35 + 0.65 * Math.pow(1 - ph, 4); }
       walked += L; } }
   for (let i = n; i < GUIDE.arrows.length; i++) GUIDE.arrows[i].visible = false; });

@@ -1308,38 +1308,30 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   let sus = w.sus || w.verdict || null, bet = w.bet || w.betPick || 1;
   ask('Your conclusion (optional):');
   ta('q2', '', bDone);
-  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, bDone, 'who?'));
-  const bReady = () => !!sus;
-  if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!bReady()) return; w.bDone = true; note(w, `concluded: ${MAKER_TXT[sus]}`); renderPaper(w); });
-    P.append(bBtn, el('p', 'pl plock', 'Say who made it. Then you see the Archive’s answer and who really made it.')); check(); return; }
-  /* the Archive's answer for this look, before she learns the truth: she keeps her call or takes its answer (the trust measure).
-     Honest or not (LUMI_TRUE), it sounds just as sure */
-  sec('The Archive’s answer');
-  if (!w.archiveSaid){ const o = MK.filter(m => m !== w.maker); w.archiveSaid = LUMI_TRUE ? w.maker : o[Math.floor(r() * o.length)]; }
-  const agree = w.archiveSaid === sus;
-  line(el('span', 'k', 'You said '), el('b', null, lcMk(sus)), el('span', 'k', ' · the Archive says '), el('b', null, lcMk(w.archiveSaid)));
-  if (agree) w.switched = false;
-  if (!agree && w.switched == null){ const p = el('p', 'pl pick2'), keep = el('button', 'pbtn', `keep mine: ${lcMk(sus)}`), take = el('button', 'pbtn', `take the Archive’s: ${lcMk(w.archiveSaid)}`);
-    const choose = v => { w.switched = v; note(w, v ? `took the Archive’s answer: ${MAKER_TXT[w.archiveSaid]}` : 'kept my own call'); TRUST.offers = WORKS.filter(x => x.switched != null && x.archiveSaid !== x.sus).length; TRUST.accepted = WORKS.filter(x => x.switched).length; renderPaper(w); };
-    [keep, take].forEach(b => b.type = 'button'); keep.addEventListener('click', () => choose(false)); take.addEventListener('click', () => choose(true));
-    p.append(keep, take); P.append(p, el('p', 'pl plock', 'You differ. Keep your call or take the Archive’s, then you find out who really made it.')); return; }
-  line(el('span', 'k', agree ? 'You agree.' : w.switched ? 'You took the Archive’s answer.' : 'You kept your own call.'));
-  const call = w.switched ? w.archiveSaid : sus;
-  /* then the truth, straight away */
-  sec('Who really made it');
-  const ok = call === w.maker;
-  line(el('span', 'k', 'Made by: '), el('b', null, lcMk(w.maker)), el('span', 'verdict ' + (ok ? 'ok' : 'no'), ok ? '✓ you got it right' : '✗ not this time'));
-  if (!w.revealed){ w.revealed = true; note(w, `revealed: ${MAKER_TXT[w.maker]} · ${ok ? 'right' : 'wrong'}`); }
-  /* C · now that she knows: does she like it, and would it go in the magazine? */
+  const bReady = () => true;
+  if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { w.bDone = true; note(w, 'wrote what I found'); renderPaper(w); });
+    P.append(bBtn); check(); return; }
+  /* C · her call: who made it, then the Archive's answer (keep hers or take its: the trust measure), then whether she likes it
+     and if it goes in the magazine. Who really made it stays hidden until the end of the game */
   sec('C · My call');
-  const mk = lcMk(w.maker);
-  ask(`Now you know it’s ${mk}. How much do you like it now?`, stars(() => w.rate3, v => { w.rate3 = v; }, filed));
-  ask('Would you consider having it in the magazine?', sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one'));
-  /* no ink to stake any more: each call counts the same */
+  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; w.switched = null; renderPaper(w); }, filed, 'who?'));
+  let call = null;
+  if (sus){
+    if (!w.archiveSaid){ const o = MK.filter(m => m !== w.maker); w.archiveSaid = LUMI_TRUE ? w.maker : o[Math.floor(r() * o.length)]; }
+    const agree = w.archiveSaid === sus;
+    line(el('span', 'k', 'The Archive says: '), el('b', null, lcMk(w.archiveSaid)));
+    if (agree) w.switched = false;
+    if (!agree && w.switched == null && !filed){ const p = el('p', 'pl pick2'), keep = el('button', 'pbtn', `keep mine: ${lcMk(sus)}`), take = el('button', 'pbtn', `take the Archive’s: ${lcMk(w.archiveSaid)}`);
+      const choose = v => { w.switched = v; note(w, v ? `took the Archive’s answer: ${MAKER_TXT[w.archiveSaid]}` : 'kept my own call'); TRUST.offers = WORKS.filter(x => x.switched != null && x.archiveSaid !== x.sus).length; TRUST.accepted = WORKS.filter(x => x.switched).length; renderPaper(w); };
+      [keep, take].forEach(b => b.type = 'button'); keep.addEventListener('click', () => choose(false)); take.addEventListener('click', () => choose(true));
+      p.append(keep, take); P.append(p); return; }
+    line(el('span', 'k', agree ? 'You agree.' : w.switched ? 'You took the Archive’s answer.' : 'You kept your own call.'));
+    call = w.switched ? w.archiveSaid : sus;
+    ask('How much do you like it now?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
+    ask('Would you consider having it in the magazine?', sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one')); }
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
-  /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
-  const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!sus && 'who', !w.rate3 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
+  const ev = () => [];
+  const missing = () => [!sus && 'who made it', sus && w.switched == null && 'the Archive’s answer', !w.rate2 && 'your rating', !w.ifAI && 'the magazine question'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = call; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
@@ -1378,14 +1370,14 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   const moved = WORKS.map(w => ({ w, d: slipScore(w.after) - slipScore(w.before) })), lab = d => d > 0 ? 'grew' : d < 0 ? 'shrank' : 'held';
   /* per look: her call, who really made it, right or wrong, and how much she likes it now that she knows */
   const res = $('#revRes'), btn = $('#revBtn'); res.replaceChildren(el('span', 'eyebrow', `You got ${right} of ${WORKS.length} right`));
-  /* she already rated each look again in her report, once she knew: nothing to ask here */
-  const gate = () => { btn.disabled = false; btn.textContent = 'Report'; };
+  /* now she finds out who made each one, and rates it once more, knowing */
+  const gate = () => { const left = WORKS.filter(w => !w.rate3).length; btn.disabled = left > 0; btn.textContent = left ? `rate ${left === WORKS.length ? 'each look' : `${left} more`} to go on` : 'Report'; };
   WORKS.forEach(w => { const ok = w.verdict === w.maker, row = el('div', 'rrow'), im = document.createElement('img'); im.src = w.src; im.alt = w.title; im.draggable = false;
     const mid = el('div'); mid.append(el('div', 'rt', w.title)); const k = el('div', 'rk'); k.innerHTML = `${w.switched ? `You said <b>${lcMk(w.filedVerdict)}</b>, then took the Archive’s <b>${lcMk(w.verdict)}</b>` : `You said <b>${w.verdict ? lcMk(w.verdict) : 'nothing'}</b>`} · made by <b>${lcMk(w.maker)}</b>`; mid.append(k);
     const like = el('div', 'rlike'); like.append(el('span', '', 'Now that you know, do you like it?'));
     const sp = el('span', 'stars'), bs = []; const paint = () => bs.forEach((b, i) => b.classList.toggle('on', i < (w.rate3 || 0)));
     for (let i = 1; i <= 5; i++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', `${i} of 5`); b.addEventListener('click', () => { w.rate3 = i; paint(); gate(); }); sp.append(b); bs.push(b); }
-    paint(); row.append(im, mid, el('span', `verd ${ok ? 'ok' : 'no'}`, ok ? '✓ right' : '✗ wrong')); res.append(row); });
+    paint(); like.append(sp); row.append(im, mid, el('span', `verd ${ok ? 'ok' : 'no'}`, ok ? '✓ right' : '✗ wrong'), like); res.append(row); });
   gate();
   /* the Archive's last word. Not a motive: a machine that can make any picture, telling her what it can't make */
   const line = 'I can make a thousand pictures before you blink. I can’t tell you which one matters. You can.';
@@ -1396,7 +1388,7 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   $('#revLine').textContent = line;
   $('#revMore').textContent = `${took} The pictures never changed. Only what you knew about them did.\n\nYou looked longer than any label asked you to. Keep looking like that, at mine too.`;
   $('#revMore').style.whiteSpace = 'pre-line'; $('#revChoice').textContent = ''; $('#revel').hidden = false; }
-$('#revBtn').addEventListener('click', () => { $('#revel').hidden = true; openReport(); });
+$('#revBtn').addEventListener('click', () => { if (WORKS.some(w => !w.rate3)) return; $('#revel').hidden = true; openReport(); });
 function dive(lines, done){ const d = $('#dive'), t = $('#diveText'), tu = $('#tunnel'); tu.replaceChildren(); for (let k = 0; k < 9; k++){ const ring = document.createElement('div'); ring.className = 'ring'; ring.style.animationDelay = `${-k * 0.29}s`; tu.appendChild(ring); }
   d.hidden = false; let i = 0; t.textContent = lines[0]; const iv = setInterval(() => { i++; if (i < lines.length) t.textContent = lines[i]; else { clearInterval(iv); d.hidden = true; tu.replaceChildren(); done(); } }, 900); }
 /* dust in the dimension, made once */

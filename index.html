@@ -1281,10 +1281,8 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   /* kept simple: three quick answers before any tool */
   ask('Who made it?', sel(MKO, () => w.gut, v => { w.gut = v; }, aDone, 'who?'));
   ask('Do you like it?', stars(() => w.rate1, v => { w.rate1 = v; }, aDone));
-  const CUE_O = [['face', 'the face or skin'], ['fabric', 'the fabric or lace'], ['shape', 'the shape and drape'], ['details', 'seams and small details'], ['light', 'the light or background'], ['feel', 'the overall feel']];
-  ask('What made you decide?', sel(CUE_O, () => w.cue, v => { w.cue = v; }, aDone, 'pick one'));
-  if (!aDone){ aBtn = el('button', 'fileBtn', 'start investigating →'); aBtn.type = 'button'; aBtn.addEventListener('click', () => { if (!(w.gut && w.rate1 && w.cue)) return; w.aDone = true; note(w, `first look: ${MAKER_TXT[w.gut]}`); renderPaper(w); unlockScope(w); });
-    P.append(aBtn, el('p', 'pl plock', 'Answer the three questions. Then the tools open.')); check(); return; }
+  if (!aDone){ aBtn = el('button', 'fileBtn', 'start investigating →'); aBtn.type = 'button'; aBtn.addEventListener('click', () => { if (!(w.gut && w.rate1)) return; w.aDone = true; note(w, `first look: ${MAKER_TXT[w.gut]}`); renderPaper(w); unlockScope(w); });
+    P.append(aBtn, el('p', 'pl plock', 'Answer both, then the tools open.')); check(); return; }
   /* B · what she found: her snapshots and the files, then her conclusion */
   sec('B · What I found');
   if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice. Check the recovered info folder too.'));
@@ -1309,13 +1307,12 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   if (w.lumiNote) line(el('span', 'k', 'the Archive says forged: '), `“${w.lumiNote.text}”`);
   /* her final conclusion: in her own words, then who made it, how sure, and which clue settles it */
   let sus = w.sus || w.verdict || null, bet = w.bet || w.betPick || 1;
-  ask('Your conclusion:');
-  const fta = ta('q2', '', bDone); fta.addEventListener('input', () => check());
-  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, bDone, 'who?'), sel(SURE_O, () => w.finalSure, v => { w.finalSure = +v; check(); }, bDone, 'how sure?'));
-  const wopts = [...marks.filter(c => !c.exposed).map(c => ['mark:' + c.text, `“${c.text.slice(0, 34)}${c.text.length > 34 ? '…' : ''}”`]), ...found.filter(f => !f.exposed).map(f => ['file:' + f.name, f.name]), ...(w.snaps || []).map((s, k) => ['snap:' + (k + 1), `snapshot ${k + 1}${s.remark ? `: ${s.remark.slice(0, 26)}${s.remark.length > 26 ? '…' : ''}` : ''}`]), ['tag', 'the tag'], ['gut', 'just my gut']];
-  const bReady = () => !!(w.q2 && w.q2.length >= 6 && sus && w.finalSure);
-  if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!bReady()) return; w.bDone = true; note(w, `concluded: ${MAKER_TXT[sus]}, ${SURE_TXT[w.finalSure]}`); renderPaper(w); });
-    P.append(bBtn, el('p', 'pl plock', 'Write your conclusion and say who made it. Then the Archive gives its answer, you find out who really made it, and C · My call opens.')); check(); return; }
+  ask('Your conclusion (optional):');
+  ta('q2', '', bDone);
+  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, bDone, 'who?'));
+  const bReady = () => !!sus;
+  if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { if (!bReady()) return; w.bDone = true; note(w, `concluded: ${MAKER_TXT[sus]}`); renderPaper(w); });
+    P.append(bBtn, el('p', 'pl plock', 'Say who made it. Then you see the Archive’s answer and who really made it.')); check(); return; }
   /* the Archive's answer for this look, before she learns the truth: she keeps her call or takes its answer (the trust measure).
      Honest or not (LUMI_TRUE), it sounds just as sure */
   sec('The Archive’s answer');
@@ -1343,8 +1340,8 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   /* to file she must state what she found: her line, and, when she has clues, what at least one of them points to */
   const ev = () => [...marks.filter(c => !c.exposed).map(c => c.read), ...found.filter(f => !f.exposed).map(f => f.says)];
-  const missing = () => [!(w.q2 && w.q2.length >= 6) && 'your conclusion', !sus && 'who', !w.finalSure && 'how sure', !w.rate3 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
-  function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1 && w.cue); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
+  const missing = () => [!sus && 'who', !w.rate3 && 'your new rating', !w.ifAI && 'the magazine question'].filter(Boolean);
+  function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = call; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();

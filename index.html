@@ -222,6 +222,14 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 /* recovered info, simple: one clue per file */
 .reclist{display:grid;gap:8px}.rechead{margin:0 0 4px;font:500 13px/1.5 var(--display);color:var(--muted)}
 .recrow{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-align:left;padding:8px 10px;border-radius:5px;border:1px solid rgba(230,234,240,.14);background:rgba(230,234,240,.04);color:var(--fg);cursor:pointer;font:inherit}.recrow:hover{border-color:rgba(230,234,240,.4);background:rgba(230,234,240,.08)}
+.rechdr,.recrow.frow{display:grid;grid-template-columns:44px 1fr 132px 52px;gap:12px;align-items:center}.rechdr{padding:0 10px 4px;font:400 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(230,234,240,.14)}
+.recrow.frow .recicon,.recrow.frow img{width:44px;height:44px}.recrow.frow .rectx span{font-size:11px;color:var(--muted)}.recrow.frow.seen .rectx b{color:#9fb2d8}.recmeta{font:400 11px var(--mono);color:var(--muted);white-space:nowrap}.recfoot{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.docwrap{display:grid;gap:10px}.docbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.docback{font:inherit;font-size:12px;color:var(--fg);background:rgba(230,234,240,.06);border:1px solid rgba(230,234,240,.25);border-radius:4px;padding:6px 10px;cursor:pointer}.docmeta{font:400 10.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.docv{background:#f3f0e8;color:#1c1d22;border-radius:3px;padding:18px 20px;max-height:56vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.45)}.docv pre{margin:0;font:12.5px/1.65 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap}
+.docv.eml{font:14px/1.6 Georgia,serif}.docv.eml p{margin:0 0 12px;white-space:pre-line}.emlh{border-bottom:1px solid #c9c4b6;margin-bottom:14px;padding-bottom:10px;font:12px/1.7 var(--display)}.emlr{display:grid;grid-template-columns:62px 1fr;gap:8px}.emlr span{color:#77736a}.emlr b{font-weight:600}
+.docv table{border-collapse:collapse;width:100%;font:12px/1.4 ui-monospace,Consolas,Menlo,monospace}.docv th,.docv td{border:1px solid #c9c4b6;padding:5px 8px;text-align:left}.docv th{background:#e4dfd2;font-weight:700}
+.docforged{margin-top:14px;padding:8px 10px;border:2px solid #b4343a;color:#b4343a;font:700 12px var(--display);letter-spacing:.06em;border-radius:3px}
+@media(max-width:440px){.rechdr,.recrow.frow{grid-template-columns:40px 1fr}.rechdr span:nth-child(n+3),.recrow.frow .recmeta{display:none}}
 .recrow.tagrow{cursor:default}.recrow.tagrow .recicon{background:#2a2410;color:#ffd27a}.recrow.fake .rectx span{color:#ff9e9e;font-weight:700}.recrow.fake .rectx b{text-decoration:line-through;opacity:.6}
 .recrow img{width:56px;height:56px;object-fit:contain;border-radius:3px;background:#d9dade}.recrow .recicon{width:56px;height:56px;display:grid;place-items:center;border-radius:3px;background:#1d2027;color:var(--muted);font:700 10px var(--mono);letter-spacing:.1em;font-style:normal}
 .recrow .rectx{display:grid;gap:3px}.recrow b{font:700 12px var(--mono);color:#e6eaf0;letter-spacing:.02em}.recrow span{font:500 13.5px/1.45 var(--display);color:#c7d0dc}.recrow em{font:700 10px var(--mono);font-style:normal;color:#7dffc2;letter-spacing:.1em;text-transform:uppercase}
@@ -877,26 +885,170 @@ const REALF = {
 };
 /* what recovered info holds for the three looks: written documents, not pictures she can already see with the tools.
    Each says something new about how the look was made: when, by whom, with what */
+/* Each file is a real document she opens and reads: n = file name, kind/date/size for the file list, sum = the one line her notebook
+   keeps once she has opened it, body = what is in the file. Emails carry their own header (eml). The game is set in 2090 */
 const REALT = {
-  'garment-0': [['timelog.txt', 'Prompted, generated and simulated in one session: 12 minutes, no fittings'],
-    ['prompt_history.txt', '“green lace evening gown, halter, long gloves, draped side panels” · 64 versions, this is no. 41'],
-    ['export_info.txt', 'Exported by an image generator. No pattern file, no fabric order, no sample attached'],
-    ['email_to_editor.eml', '“All three looks were made with the new tool overnight. There is no physical sample.”']],
-  'lilac-0': [['timelog.txt', 'Pattern drafted over four days, sewn in 3D, the lilac print added last'],
-    ['measurements.csv', 'Bust 84, waist 66, hip 92: every piece graded by hand to the fit model'],
-    ['pattern_notes.txt', '“Skirt darts moved 1 cm forward after the fitting. Ruffle bands cut on the bias.”'],
-    ['email_to_editor.eml', '“The sample is sewn. Fitting on Tuesday, then the final render.”']],
-  'gown-mermaid': [['process_notes.txt', 'His hand sketch first, then an image model steered step by step with LoRA, pose and ControlNet'],
-    ['controlnet.txt', 'Outline and pose locked to his sketch while the surface was generated'],
-    ['timelog.txt', 'Sketched by hand on Monday, generated and steered over two days'],
-    ['email_to_editor.eml', '“The line is mine, the fabric and light were generated. Please credit both.”']],
+  'garment-0': [
+    { n: 'session_log.txt', kind: 'Text document', date: '14.03.2090 02:31', size: '1 KB', sum: 'Session log: opened 01:58, exported 02:31. Fittings 0, manual edits 0.',
+      body: `SESSION LOG · look_A_green
+14.03.2090
+
+01:58  session opened
+02:04  prompt v1 submitted
+02:06  64 variations returned
+02:11  variation 41 selected
+02:13  cloth simulation: auto
+02:19  lace texture: generated
+02:27  render 4K
+02:31  exported · session closed
+
+total 00:33 · fittings 0 · manual edits 0` },
+    { n: 'prompt_history.txt', kind: 'Text document', date: '14.03.2090 02:11', size: '1 KB', sum: 'Prompt history: four prompt versions, 64 variations returned, no. 41 kept.',
+      body: `PROMPT HISTORY · look_A_green
+
+v1  green lace evening gown, studio light
+v2  + halter neck, long gloves
+v3  + draped side panels, floor length
+v4  + couture, hand-finished look
+
+variations returned   64
+kept                  no. 41
+seed                  418227` },
+    { n: 'file_info.txt', kind: 'Text document', date: '14.03.2090 02:27', size: '1 KB', sum: 'File info: source “text-to-image”. Pattern file, fabric order and sample ref are empty.',
+      body: `FILE INFO · look_A_final.jpg
+
+Created         14.03.2090 02:27
+Software        GENERA Studio 6.2
+Source          text-to-image
+Pattern file    —
+Fabric order    —
+Sample ref      —
+Colour profile  sRGB
+Dimensions      3840 × 6827 px` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '14.03.2090 02:44', size: '3 KB', sum: 'Email, 02:44 at night: “We ran them with the new tool overnight, so there is no physical sample to send.”',
+      eml: { from: 'M. (Atelier A) <studio@atelier-a.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Green look for issue 08', date: '14.03.2090 02:44' },
+      body: `Hi Lumi,
+
+Attached is the green look for the future issue. We ran it with the new tool overnight, so there is no physical sample to send for the shoot. Renders only.
+
+Let me know if the green needs to be warmer. I can regenerate in a minute.
+
+M.` }],
+  'lilac-0': [
+    { n: 'work_log.txt', kind: 'Text document', date: '13.03.2090 19:30', size: '1 KB', sum: 'Work log: four days, 33 hours, 2 fittings, 5 pattern revisions.',
+      body: `WORK LOG · lilac set
+
+Mon 10.03   09:10–17:40   drafting the top, 6 panels
+Tue 11.03   09:30–18:05   skirt and darts, toile in 3D
+Wed 12.03   10:00–16:20   fitting on the avatar, darts moved
+Thu 13.03   09:15–19:30   ruffle bands, print placed, final render
+
+total 33 h 20 · fittings 2 · pattern revisions 5` },
+    { n: 'measurements.csv', kind: 'Spreadsheet', date: '11.03.2090 17:52', size: '2 KB', sum: 'Measurement sheet: each piece graded to bust 84, waist 66, hip 92, with notes by hand.',
+      body: `piece,size,bust,waist,hip,note
+top front,36,84,66,—,graded by hand
+top back,36,84,66,—,strap +0.5 cm
+skirt front,36,—,66,92,dart 1 cm forward
+skirt back,36,—,66,92,
+ruffle band ×2,—,—,—,—,cut on the bias` },
+    { n: 'fitting_notes.txt', kind: 'Text document', date: '12.03.2090 16:20', size: '1 KB', sum: 'Notes after fitting 2: darts moved 1 cm, ruffles recut on the bias, hem redone by hand.',
+      body: `NOTES after fitting 2 · Wed 12.03
+
+- skirt darts moved 1 cm forward, sits better on the hip
+- ruffle bands recut on the bias, the straight ones were stiff
+- strap length +0.5 cm
+- print: put the big flower off-centre, not on the dart
+- redo the hem by hand, the machine stitch shows` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 19:52', size: '4 KB', sum: 'Email, 19:52: “The sample is sewn and the fitting is done. I moved the darts once more on Wednesday.”',
+      eml: { from: 'R. (Atelier B) <r@atelier-b.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Lilac set, final', date: '13.03.2090 19:52' },
+      body: `Hi Lumi,
+
+The sample is sewn and the fitting is done. I moved the darts once more on Wednesday, so please use tonight’s render, not Tuesday’s.
+
+Pattern file attached, in case print wants the seam lines.
+
+R.` }],
+  'gown-mermaid': [
+    { n: 'process_notes.txt', kind: 'Text document', date: '13.03.2090 21:05', size: '1 KB', sum: 'Process notes: his pencil sketch first, then an image model held to that outline, bodice cleaned by hand.',
+      body: `PROCESS · red mermaid
+
+1  pencil sketch on paper (mine)
+2  moodboard, 14 references
+3  image model from the brief only: nothing like the sketch, dropped
+4  image model with my sketch as the outline, pose locked
+5  LoRA trained on my earlier gowns
+6  picked render 05, cleaned the bodice by hand` },
+    { n: 'control_settings.txt', kind: 'Text document', date: '12.03.2090 14:18', size: '1 KB', sum: 'Model settings: input image “sketch_mermaid.jpg (scan)”, control weight 0.85.',
+      body: `CONTROL SETTINGS
+
+input image      sketch_mermaid.jpg (scan)
+mode             lineart + pose
+control weight   0.85
+prompt           red silk mermaid gown, strapless, studio, teal backdrop
+steps            30
+LoRA             kas_gowns_v2 (0.7)` },
+    { n: 'time_log.txt', kind: 'Text document', date: '13.03.2090 20:40', size: '1 KB', sum: 'Time log: 3 h sketching on paper, then two days of generating and steering, 38 renders.',
+      body: `TIME LOG · red mermaid
+
+Mon 10.03   sketching on paper            3 h
+Tue 11.03   moodboard, first generations  2 h
+Wed 12.03   steering with sketch outline  5 h · 38 renders
+Thu 13.03   retouch bodice, colour        2 h` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 21:17', size: '5 KB', sum: 'Email, 21:17: “The line is mine, from the sketch. The fabric and the light were generated. Please credit it as both.”',
+      eml: { from: 'Kas <kas@atelier-c.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Red mermaid, final + credit', date: '13.03.2090 21:17' },
+      body: `Hi Lumi,
+
+Final is attached. The line is mine, from the sketch. The fabric and the light were generated, I only cleaned the bodice.
+
+Please credit it as both. I don’t want it passing as a photo.
+
+Kas` }],
 };
 /* reconstructions: where an artist's folder had gaps, the Archive generated files to fill them. They look right. They are not evidence */
 const DREAM = {
   /* fashion files that look like they belong, each pointing to a maker the work doesn't have */
-  human: [['fitting_notes.txt', 'Fitting notes: hem taken up 2 cm, side seams let out by hand'], ['first_sketch.jpg', 'A pencil sketch of the look, dated the week before the shoot']],
-  ai: [['prompt.txt', '“Full-length gown, sheer layers, soft studio light, editorial, 8k”'], ['generation.log', 'Made in 40 seconds: seed 418227, 30 steps, version 3 of 64']],
-  both: [['controlnet.txt', 'A hand sketch fed to an image model, its outline held in place'], ['retouch.psd', 'A generated image with layers painted over it by hand']],
+  /* the forgeries read like the real thing, but they are thin: no dates, no names, nothing that ties them to this look */
+  human: [
+    { n: 'sewing_notes.txt', kind: 'Text document', sum: 'Sewing notes: hem taken up 2 cm, side seams let out by hand.',
+      body: `SEWING NOTES
+
+- hem taken up 2 cm
+- side seams let out by hand
+- model size 36, heels 9 cm` },
+    { n: 'invoice_0412.pdf', kind: 'PDF document', sum: 'Invoice: 14 hours of hand finishing, 3.5 m of silk lining.',
+      body: `INVOICE 0412
+
+Hand finishing      14 h
+Silk lining         3.5 m
+Thread, fastenings  1 set
+
+Total               € 1 240` }],
+  ai: [
+    { n: 'prompt.txt', kind: 'Text document', sum: 'A prompt: “full-length gown, sheer layers, soft studio light, editorial, 8k”.',
+      body: `PROMPT
+
+full-length gown, sheer layers, soft studio light, editorial, 8k
+
+negative: blurry, extra fingers` },
+    { n: 'generation.log', kind: 'Log file', sum: 'Generation log: 64 images in 40 seconds, seed 418227.',
+      body: `[gen] seed 418227 · steps 30 · cfg 7.0
+[gen] 64 images in 40.2 s
+[gen] selected #3
+[gen] done` }],
+  both: [
+    { n: 'controlnet.txt', kind: 'Text document', sum: 'Model settings: a hand sketch used as the input, outline held in place.',
+      body: `CONTROL SETTINGS
+
+input image      hand_sketch.png
+mode             lineart
+control weight   0.80` },
+    { n: 'retouch.psd', kind: 'Layered image', sum: 'Layer list: a generated base with hand-painted layers on top.',
+      body: `LAYERS
+
+▸ paint_over_sleeves    brush, by hand
+▸ paint_over_hem        brush, by hand
+▸ colour_grade
+▪ base_generation_v12   locked` }],
 };
 /* marks: what a lens finds in the picture itself. Three per work: two true, one the dream put there */
 const CLUES = {
@@ -1013,10 +1165,13 @@ function noteSeen(){ NB_NEW = 0; const b = $('#nbTab .badge'); if (b) b.hidden =
     const KAS = w.id.startsWith('gown-');
     /* three files a look: two real pictures from its making, and one forgery */
     const realSrc = REALT[w.id] ? pickN(REALT[w.id], 2) : REALF[w.id] ? pickN(REALF[w.id].slice(1).filter(f => f[2]), 2) : pickN(FRAG[w.maker], 2);
-    const real = realSrc.map(([name, text, img]) => ({ name, text, img: img || null, to: w.maker, dream: false, found: true, date: date(), size: `${12 + Math.floor(r() * 900)} KB` }));
-    /* the forged file always points away from the truth, so catching it matters */
+    /* a file is either one of the written documents (an object with its own date, size and body) or an older [name, text, img] entry */
+    const asFile = (s, extra) => Array.isArray(s) ? Object.assign({ name: s[0], text: s[1], img: s[2] || null, date: date(), size: `${12 + Math.floor(r() * 900)} KB` }, extra)
+      : Object.assign({ name: s.n, text: s.sum, body: s.body, kind: s.kind, eml: s.eml || null, img: null, date: s.date || date(), size: s.size || '1 KB' }, extra);
+    const real = realSrc.map(s => asFile(s, { to: w.maker, dream: false, found: true }));
+    /* the forged file always points away from the truth, so catching it matters. It has no date and no size: the Archive made it up */
     const fb = bias !== w.maker ? bias : MK.filter(m => m !== w.maker)[Math.floor(r() * 2)];
-    const dream = pickN(DREAM[fb].filter(([n]) => !real.some(f => f.name === n)), 1).map(([name, text]) => ({ name, text, to: fb, dream: true, found: true, date: '??.??.????', size: '?? KB' }));
+    const dream = pickN(DREAM[fb].filter(s => !real.some(f => f.name === (s.n || s[0]))), 1).map(s => Object.assign(asFile(s, { to: fb, dream: true, found: true }), { date: '—', size: '—' }));
     w.frags = pickN(real.concat(dream), real.length + dream.length);
     /* three marks in the picture: two real, one from the dream, each placed where the others are not */
     const dm = bias !== w.maker ? bias : MK.filter(m => m !== w.maker)[Math.floor(r() * 2)];
@@ -1764,17 +1919,31 @@ function openMemory(w, lost){ const box = document.createElement('div'); box.cla
    Real files and the Archive's forgeries come back looking the same: telling them apart is her job */
 /* kept simple: one line per file, saying what it shows about who made the work. A picture shows small beside it; click to see it large */
 function openRecovered(w){ const box = el('div', 'reclist');
-  box.append(el('p', 'rechead', 'What the Archive got back from its making. Each one is a clue to who made it. Some were forged.'));
+  box.append(el('p', 'rechead', 'Files the Archive recovered from this look’s folder. Open them and read. Not every file is real.'));
   /* the tag lives here too, with the Archive's memories: the label the picture was filed under, unchecked */
   { if (!w.tagSeen){ w.tagSeen = true; note(w, `read the tag: ${w.shown ? MAKER_TXT[w.shown] : 'blank'}`); }
-    const row = el('div', 'recrow tagrow'); row.append(el('i', 'recicon', 'TAG')); const tx = el('div', 'rectx');
-    tx.append(el('b', null, 'tag'), el('span', null, w.shown ? `The label it was filed under: ${lcMk(w.shown)}. Nobody has checked it.` : 'The label is blank. Someone took it off.')); row.append(tx); box.append(row); }
-  w.frags.forEach(f => { if (!f.read){ f.read = true; note(w, `recovered: ${f.name}: ${f.text.toLowerCase()}`); }
-    const row = el('button', 'recrow' + (f.exposed ? ' fake' : f.lensed ? ' real' : '')); row.type = 'button';
+    const row = el('div', 'recrow frow tagrow'); row.append(el('i', 'recicon', 'TAG')); const tx = el('div', 'rectx');
+    tx.append(el('b', null, 'label.tag'), el('span', null, w.shown ? `Filed under: ${lcMk(w.shown)} · unverified` : 'Blank: the label was removed')); row.append(tx, el('span', 'recmeta', '—'), el('span', 'recmeta', '—')); box._tag = row; }
+  /* a file browser: name and type, date modified, size. She opens a file to read it; only then does it go into her notebook */
+  const hdr = el('div', 'rechdr'); hdr.append(el('span', null, ''), el('span', null, 'Name'), el('span', null, 'Date modified'), el('span', null, 'Size')); box.append(hdr); if (box._tag) box.append(box._tag);
+  w.frags.forEach(f => { const row = el('button', 'recrow frow' + (f.exposed ? ' fake' : f.lensed ? ' real' : '') + (f.read ? ' seen' : '')); row.type = 'button';
     if (f.img && !f.exposed){ const im = document.createElement('img'); im.src = f.img; im.alt = ''; row.append(im); } else row.append(el('i', 'recicon', (f.name.split('.').pop() || 'file').toUpperCase().slice(0, 4)));
-    const tx = el('div', 'rectx'); tx.append(el('b', null, f.name), el('span', null, f.exposed ? '🐕 Pip sniffed it out: forged by the Archive' : f.text)); if (f.lensed) tx.append(el('em', null, 'proven real'));
-    row.append(tx); row.addEventListener('click', () => openFrag(w, f)); box.append(row); });
+    const tx = el('div', 'rectx'); tx.append(el('b', null, f.name), el('span', null, f.exposed ? '🐕 Pip sniffed it out: forged by the Archive' : (f.kind || 'File') + (f.read ? ' · opened' : ''))); if (f.lensed) tx.append(el('em', null, 'proven real'));
+    row.append(tx, el('span', 'recmeta', f.date || '—'), el('span', 'recmeta', f.size || '—'));
+    row.addEventListener('click', () => (f.body ? openDoc(w, f) : openFrag(w, f))); box.append(row); });
+  box.append(el('p', 'recfoot', 'Click a file to open it.'));
   openWin('recovered info', box); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
+/* one recovered document, opened: an email with its header, a spreadsheet as a table, anything else as plain text on a page */
+function openDoc(w, f){ if (!f.read){ f.read = true; note(w, `opened ${f.name}: ${f.text.toLowerCase()}`); }
+  const box = el('div', 'docwrap'), back = el('button', 'docback', '← recovered info'); back.type = 'button'; back.addEventListener('click', () => openRecovered(w));
+  const bar = el('div', 'docbar'); bar.append(back, el('span', 'docmeta', `${f.kind || 'File'} · ${f.date || '—'} · ${f.size || '—'}`)); box.append(bar);
+  const page = el('div', 'docv' + (f.eml ? ' eml' : ''));
+  if (f.eml){ const h = el('div', 'emlh'); [['From', f.eml.from], ['To', f.eml.to], ['Date', f.eml.date], ['Subject', f.eml.subject]].forEach(([k, v]) => { const r = el('div', 'emlr'); r.append(el('span', null, k), el('b', null, v)); h.append(r); });
+    page.append(h); f.body.split(/\n\n+/).forEach(par => page.append(el('p', null, par))); }
+  else if (/\.csv$/.test(f.name)){ const t = document.createElement('table'); f.body.split('\n').forEach((ln, i) => { const tr = document.createElement('tr'); ln.split(',').forEach(c => tr.append(el(i ? 'td' : 'th', null, c))); t.append(tr); }); page.append(t); }
+  else page.append(el('pre', null, f.body));
+  if (f.exposed) page.append(el('div', 'docforged', '🐕 Pip sniffed it out: forged by the Archive'));
+  box.append(page); openWin(f.name, box); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
 function takeKey(id){ KEYS.got = KEYS.got || {}; if (KEYS.got[id]){ toast('Already taken'); return; } KEYS.got[id] = true; KEYS.v++; $('#keys').textContent = KEYS.v; toast('Lens key · press L in a frame'); render(); }
 function openFrag(w, f){ if (!f.read){ f.read = true; note(w, `read ${f.name}: ${f.text.toLowerCase()}`); } const box = document.createElement('div'); box.style.display = 'grid'; box.style.gap = '12px';
   const p = document.createElement('div'); p.className = 'body'; p.textContent = f.text;

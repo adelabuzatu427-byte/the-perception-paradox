@@ -745,6 +745,11 @@ const GUIDE = { arrows: [], beam: null, ring: null, me: null };
 function guideRoute(){ const P0 = [PL.pos.x, PL.pos.z], G = [GOAL.x, GOAL.z], C = S.start;
   const onLane = (() => { const dx = G[0] - C[0], dz = G[1] - C[1], L2 = dx * dx + dz * dz, t = ((P0[0] - C[0]) * dx + (P0[1] - C[1]) * dz) / L2; if (t < 0.05) return false; const tt = Math.min(1, t); return Math.hypot(P0[0] - C[0] - dx * tt, P0[1] - C[1] - dz * tt) < 4; })();
   return onLane || Math.hypot(P0[0] - C[0], P0[1] - C[1]) < 2 ? [P0, G] : [P0, C, G]; }
+/* how far along the path she is, and how far from it */
+function distToRoute(R, x, z){ let best = { d: 1e9, along: 0 }, acc = 0;
+  for (let k = 0; k < R.length - 1; k++){ const [ax, az] = R[k], [bx, bz] = R[k + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, L = Math.sqrt(L2), t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+    if (d < best.d) best = { d, along: acc + t * L }; acc += L; }
+  return best; }
 ANIM.push((t) => { const on = !!GOAL && !LOCK && !FOCUS;
   const dx = on ? GOAL.x - PL.pos.x : 0, dz = on ? GOAL.z - PL.pos.z : 0, d = Math.hypot(dx, dz), near = d < 7;
   GUIDE.beam.visible = GUIDE.ring.visible = false; /* no beam: the arrows alone show the way */
@@ -754,11 +759,16 @@ ANIM.push((t) => { const on = !!GOAL && !LOCK && !FOCUS;
   GUIDE.me.visible = false; if (GUIDE.me.visible){ GUIDE.me.position.set(PL.pos.x, PL.pos.y + 0.05, PL.pos.z); GUIDE.me.scale.setScalar(1 + 0.08 * Math.sin(t * 4)); }
   /* arrows every 1.5 m along the whole route, from just past the circle all the way to the door, with a pulse running towards the goal */
   let n = 0;
-  if (on && !near){ const R = guideRoute(); let walked = 0;
+  if (on && !near){
+    /* the path is laid on the floor once, when the goal is set, and stays put; it is only laid again if she wanders well off it */
+    const key = GOAL.x + ',' + GOAL.z, offPath = GUIDE.route && distToRoute(GUIDE.route, PL.pos.x, PL.pos.z).d > 9;
+    if (GUIDE.key !== key || !GUIDE.route || offPath){ GUIDE.key = key; GUIDE.route = guideRoute(); }
+    const R = GUIDE.route, prog = distToRoute(R, PL.pos.x, PL.pos.z).along; let walked = 0;
     for (let k = 0; k < R.length - 1 && n < GUIDE.arrows.length; k++){ const [ax, az] = R[k], [bx, bz] = R[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, yaw = Math.atan2(-ux, -uz), last = k === R.length - 2;
       let s = k === 0 ? 0.45 : (1.5 - ((walked - 0.45) % 1.5)) % 1.5; /* the first arrow sits right at her feet */
-      for (; s < L - (last ? 3 : 0) && n < GUIDE.arrows.length; s += 1.5){ const m = GUIDE.arrows[n++], x = ax + ux * s, z = az + uz * s, total = walked + s;
-        m.visible = true; m.position.set(x, Math.max(terrainH(x, z) + 0.14, PL.pos.y + 0.03), z); m.rotation.y = yaw;
+      for (; s < L - (last ? 3 : 0) && n < GUIDE.arrows.length; s += 1.5){ const total = walked + s; if (total < prog - 0.4) continue; /* the ones she has walked past are gone */
+        const m = GUIDE.arrows[n++], x = ax + ux * s, z = az + uz * s;
+        m.visible = true; m.position.set(x, terrainH(x, z) + 0.16, z); /* on the floor, just above the walkway and the start circle */ m.rotation.y = yaw;
         const ph = ((t * 1.1 - total / 9) % 1 + 1) % 1; m.material.opacity = 0.35 + 0.65 * Math.pow(1 - ph, 4); }
       walked += L; } }
   for (let i = n; i < GUIDE.arrows.length; i++) GUIDE.arrows[i].visible = false; });

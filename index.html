@@ -1311,29 +1311,17 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const bReady = () => true;
   if (!bDone){ bBtn = el('button', 'fileBtn', 'make my call →'); bBtn.type = 'button'; bBtn.addEventListener('click', () => { w.bDone = true; note(w, 'wrote what I found'); renderPaper(w); });
     P.append(bBtn); check(); return; }
-  /* C · her call: who made it, then the Archive's answer (keep hers or take its: the trust measure), then whether she likes it
-     and if it goes in the magazine. Who really made it stays hidden until the end of the game */
+  /* C · her call, and hers alone: who made it, whether she likes it now, and if it goes in the magazine.
+     Nobody suggests an answer. Who really made it stays hidden until the end of the game */
   sec('C · My call');
-  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; w.switched = null; renderPaper(w); }, filed, 'who?'));
-  let call = null;
-  if (sus){
-    if (!w.archiveSaid){ const o = MK.filter(m => m !== w.maker); w.archiveSaid = LUMI_TRUE ? w.maker : o[Math.floor(r() * o.length)]; }
-    const agree = w.archiveSaid === sus;
-    line(el('span', 'k', 'The Archive says: '), el('b', null, lcMk(w.archiveSaid)));
-    if (agree) w.switched = false;
-    if (!agree && w.switched == null && !filed){ const p = el('p', 'pl pick2'), keep = el('button', 'pbtn', `keep mine: ${lcMk(sus)}`), take = el('button', 'pbtn', `take the Archive’s: ${lcMk(w.archiveSaid)}`);
-      const choose = v => { w.switched = v; note(w, v ? `took the Archive’s answer: ${MAKER_TXT[w.archiveSaid]}` : 'kept my own call'); TRUST.offers = WORKS.filter(x => x.switched != null && x.archiveSaid !== x.sus).length; TRUST.accepted = WORKS.filter(x => x.switched).length; renderPaper(w); };
-      [keep, take].forEach(b => b.type = 'button'); keep.addEventListener('click', () => choose(false)); take.addEventListener('click', () => choose(true));
-      p.append(keep, take); P.append(p); return; }
-    line(el('span', 'k', agree ? 'You agree.' : w.switched ? 'You took the Archive’s answer.' : 'You kept your own call.'));
-    call = w.switched ? w.archiveSaid : sus;
-    ask('How much do you like it now?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
-    ask('Would you consider having it in the magazine?', sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one')); }
+  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, filed, 'who?'));
+  ask('How much do you like it now?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
+  ask('Would you consider having it in the magazine?', sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one'));
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   const ev = () => [];
-  const missing = () => [!sus && 'who made it', sus && w.switched == null && 'the Archive’s answer', !w.rate2 && 'your rating', !w.ifAI && 'the magazine question'].filter(Boolean);
+  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating', !w.ifAI && 'the magazine question'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
-  fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = call; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
+  fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w); afterVerdict(w); });
   P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();
   /* the Archive's answers now come look by look, in her report, so the end goes straight home */
@@ -1384,7 +1372,8 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   const sure = LUMI_TRUE ? 'This time, when I pointed, I was right.' : 'When I pointed, I was wrong, and I sounded just as sure.';
   const aRight = WORKS.filter(w => w.archiveSaid === w.maker).length, aN = WORKS.length;
   const sure2 = aRight === aN ? 'This time, my answers were right.' : aRight === 0 ? 'My answers were wrong, and I sounded just as sure.' : `I was right on ${aRight} of ${aN}, and I sounded just as sure on all of them.`;
-  const took = off === 0 ? `We agreed on every one. ${sure2}` : acc === 0 ? `Where we differed, you kept your own call every time. ${sure2}` : `Where we differed, you took my answer ${acc} of ${off} times. ${sure2}`;
+  /* the Archive gives no answers any more: every call was hers alone */
+  const took = !WORKS.some(w => w.archiveSaid) ? 'You made every call on your own.' : off === 0 ? `We agreed on every one. ${sure2}` : acc === 0 ? `Where we differed, you kept your own call every time. ${sure2}` : `Where we differed, you took my answer ${acc} of ${off} times. ${sure2}`;
   $('#revLine').textContent = line;
   $('#revMore').textContent = `${took} The pictures never changed. Only what you knew about them did.\n\nYou looked longer than any label asked you to. Keep looking like that, at mine too.`;
   $('#revMore').style.whiteSpace = 'pre-line'; $('#revChoice').textContent = ''; $('#revel').hidden = false; }

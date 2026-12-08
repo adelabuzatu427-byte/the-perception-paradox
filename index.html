@@ -423,6 +423,13 @@ body.paper #inspect{right:min(420px,42vw)}
 #paper .checks{display:grid;gap:4px;margin:6px 0 10px}#paper .checks label{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.4;cursor:pointer;color:#2c3446}#paper .checks label.on span{text-decoration:line-through;color:#7a8396}#paper .checks input{appearance:none;-webkit-appearance:none;flex:none;width:15px;height:15px;margin:0;border:1.5px solid #9aa3b5;border-radius:3px;background:#fbf8f1;display:grid;place-items:center;cursor:pointer}#paper .checks input:checked{background:#b4343a;border-color:#b4343a}#paper .checks input:checked::after{content:"✓";color:#fff;font:700 11px/1 var(--display)}#paper .checks i{font:600 9.5px var(--mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#7a8396;margin-left:auto}
 #paper .plock{font-size:12.5px;line-height:1.45;color:#7a8396;font-style:italic;margin-top:6px}
 #inspect .tool.locked{opacity:.28;cursor:not-allowed;filter:grayscale(1)}
+/* first look: the rail is empty. When the investigation starts the tools arrive one by one, glowing, and a note points at them */
+#inspect .tools.away .tool{opacity:0;pointer-events:none}
+#inspect .tools.reveal .tool{animation:toolIn .7s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i,0) * 130ms)}
+@keyframes toolIn{0%{opacity:0;transform:translateX(-22px) scale(.7)}55%{opacity:1;transform:translateX(0) scale(1.08);border-color:var(--ice);color:#fff;box-shadow:0 0 30px rgba(143,240,255,.7),inset 0 0 16px rgba(143,240,255,.25)}100%{opacity:1;transform:none}}
+#inspect .toolcall{position:absolute;left:12px;top:16px;z-index:7;display:grid;gap:3px;max-width:220px;padding:10px 14px;border-radius:6px;border:1.5px solid rgba(143,240,255,.7);background:rgba(8,12,18,.92);color:#e9edf3;font:600 12px/1.4 var(--display);box-shadow:0 0 22px rgba(143,240,255,.3);animation:toolNudge 1.1s ease-in-out infinite;pointer-events:none}
+#inspect .toolcall b{color:var(--ice);font-size:13px;letter-spacing:.04em}@keyframes toolNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@media(prefers-reduced-motion:reduce){#inspect .tools.reveal .tool,#inspect .toolcall{animation:none}}
 #paper .snaprow{display:flex;gap:12px;align-items:flex-start;margin:10px 0 8px}
 #paper .snaprow img{width:88px;height:88px;object-fit:cover;flex:none;border:4px solid #fff;border-bottom-width:12px;box-shadow:0 3px 8px rgba(0,0,0,.25);transform:rotate(-2deg)}
 #paper .snapbox{flex:1;min-width:0;line-height:20px}#paper .snapbox .k{font-size:11px;color:#5f6a85}#paper .snapbox textarea{min-height:46px;line-height:22px}
@@ -1416,8 +1423,8 @@ function planetEvent(type, data){
     if (data.kind === 'work'){ if (COARSE_T) plainHint(hint, `tap · ${data.title}`); else keyHint(hint, [[['E'], `step into ${data.title}`]], true); act.textContent = 'Step in ▶'; act.hidden = !COARSE_T; }
     else { if (COARSE_T) plainHint(hint, STATE.restore ? 'tap · wake up' : 'tap · the core'); else keyHint(hint, [[['E'], STATE.restore ? 'wake up' : 'look into the core']], true); act.textContent = STATE.restore ? 'Wake up ▶' : 'Look in ▶'; act.hidden = !COARSE_T; } }
   else if (type === 'gallery'){ const cat = data, c = CATS.find(x => x.key === cat); if (!c) return;
-    /* just the bank's name now: the Archive no longer offers to point out the forged mark */
-    lumiSay(CAT_LINES_P[cat].map(t => [t])); }
+    /* on arrival, one short instruction: what to do here and how to get into a look */
+    lumiSay([[`${GNAME[cat] || 'This bank'}. Stand on the circle in front of a look, then ${COARSE_T ? 'tap Step in' : 'press E'} to go in.`]]); }
   else if (type === 'shard'){ const w = WORKS.find(x => x.id === data.workId); if (!w) return; const f = w.frags.find(x => x.name === data.name); if (f) f.found = true; const left = PLANET.shardsLeft(w.id); if (!w.at) w.at = gameClock(); note(w, `found ${data.name}`); toast(`${w.title.split('·').pop().trim()} · ${data.name} · ${left ? left + ' left' : 'all found · step in'}`, 2800); }
   else if (type === 'act'){ if (data.kind === 'work') openFrame(WORKS.find(w => w.id === data.id)); else if (STATE.restore) startRestore(); else openFrame(null); }
 }
@@ -1458,7 +1465,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   /* kept simple: three quick answers before any tool */
   ask('Who made it?', sel(MKO, () => w.gut, v => { w.gut = v; }, aDone, 'who?'));
   ask('Do you like it?', stars(() => w.rate1, v => { w.rate1 = v; }, aDone));
-  if (!aDone){ aBtn = el('button', 'fileBtn', 'start investigating →'); aBtn.type = 'button'; aBtn.addEventListener('click', () => { if (!(w.gut && w.rate1)) return; w.aDone = true; note(w, `first look: ${MAKER_TXT[w.gut]}`); renderPaper(w); unlockScope(w); });
+  if (!aDone){ aBtn = el('button', 'fileBtn', 'start investigating →'); aBtn.type = 'button'; aBtn.addEventListener('click', () => { if (!(w.gut && w.rate1)) return; w.aDone = true; note(w, `first look: ${MAKER_TXT[w.gut]}`); renderPaper(w); unlockScope(w, true); });
     P.append(aBtn, el('p', 'pl plock', 'Answer both, then the tools open.')); check(); return; }
   /* B · what she found: her snapshots and the files, then her conclusion */
   sec('B · What I found');
@@ -1829,7 +1836,7 @@ function grainOf(src, cb){ let g = GRAIN.get(src); if (g){ if (g.c) cb(g.c); els
     x.putImageData(d, 0, 0); g.c = c; g.wait.forEach(f => f(c)); g.wait = []; }; im.src = src; }
 function showGrain(){ if (!INS || INS.tool !== 'grain') return; const gc = INS.sin.querySelector('.gr'), src = INS.img.getAttribute('src'); if (gc.dataset.src === src) return; gc.dataset.src = src;
   grainOf(src, c => { if (gc.dataset.src !== src) return; gc.width = c.width; gc.height = c.height; gc.getContext('2d').drawImage(c, 0, 0); }); }
-function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unlockScope(INS.w); return; } INS.tool = k; INS.dwell = 0; INS.hintFor = null; INS.wrongT = 0; INS.scope.dataset.t = k; INS.scope.querySelector('.lbl').textContent = (TOOLS.find(t => t.k === k) || PATTERN_TOOL).name; [...$('#iTools').children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); placeScope();
+function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unlockScope(INS.w); return; } if (INS.ready) $('#iStage .toolcall')?.remove(); INS.tool = k; INS.dwell = 0; INS.hintFor = null; INS.wrongT = 0; INS.scope.dataset.t = k; INS.scope.querySelector('.lbl').textContent = (TOOLS.find(t => t.k === k) || PATTERN_TOOL).name; [...$('#iTools').children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); placeScope();
   { const sb = $('#iStage .snap'); if (sb) sb.classList.toggle('na', !SNAP_TOOLS.includes(k)); }  const cmp = k === 'compare', turn = k === 'turn', hist = k === 'history', xr = k === 'xray', pat = k === 'pattern', w = INS.w;
   if (pat && INS.angle){ INS.angle = 0; INS.sideHint = false; }
   if (!hist && INS.level != null){ INS.level = null; } if (hist && HIST[w.id] && w.verdict){ INS.level = w.slider && w.slider.cur != null ? w.slider.cur : HIST[w.id][1]; } { const hs = $('#iStage .hslide'); $('#iStage').classList.toggle('withslide', !!hs && hist); if (hs){ hs.hidden = !hist; if (hist) syncSlider(); } } if ((cmp || xr || hist) && INS.angle){ INS.angle = 0; INS.sideHint = false; }
@@ -1863,7 +1870,12 @@ function askRead(w, c){ if (!INS || w.verdict) return; insAsk(`“${c.text}” W
 const MARKS_OFF = true;
 /* first look: until she has answered A on her page, the picture has no tools. Then they open */
 const scopeLocked = w => !w.aDone && !w.verdict;
-function unlockScope(w){ if (!INS || INS.w !== w) return; const lk = scopeLocked(w); [...$('#iTools').children].forEach(b => { b.disabled = lk; b.classList.toggle('locked', lk); });
+/* during the first look the tool rail is empty, so nothing sits there unnoticed. When she starts investigating (reveal) the tools arrive
+   one after another with a glow, and a note on the picture points at them until she picks one */
+function unlockScope(w, reveal){ if (!INS || INS.w !== w) return; const lk = scopeLocked(w), tl = $('#iTools'); [...tl.children].forEach((b, i) => { b.disabled = lk; b.classList.toggle('locked', lk); b.style.setProperty('--i', i); });
+  tl.classList.toggle('away', lk); $('#iStage .toolcall')?.remove();
+  if (!lk && reveal){ tl.classList.add('reveal'); setTimeout(() => tl.classList.remove('reveal'), 2600);
+    const c = el('div', 'toolcall'); c.append(el('b', null, '◀ Your tools'), el('span', null, 'Pick one, then move it over the picture.')); $('#iStage').appendChild(c); setTimeout(() => c.remove(), 12000); }
   INS.scope.style.visibility = lk ? 'hidden' : ''; const sb = $('#iStage .snap'); if (sb) sb.style.visibility = lk ? 'hidden' : '';
   insStatus(lk ? 'First look: just look at it. Answer A · First look on your page to unlock the tools.' : 'Tools unlocked. Look closely, and snap (P) what you notice.'); }
 function insTick(dt){ const I = INS, w = I.w; const bars = [...$('#iSig').children], sig = v => bars.forEach((b, i) => b.classList.toggle('on', i < Math.round(v * 5)));

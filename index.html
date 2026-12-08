@@ -912,48 +912,47 @@ const REALF = {
     ['white_render.png', 'The same set rendered in plain white, before the printed fabric went on', 'art/p/lilac-white.jpg'],
     ['timelog.txt', 'Pattern drafted and sewn in 3D; the lilac print went on last']],
 };
-/* what recovered info holds for the three looks: written documents, not pictures she can already see with the tools.
-   Each says something new about how the look was made: when, by whom, with what */
+/* what recovered info holds for the three looks: the paperwork an editor has on a submission, not the maker's own workshop files.
+   The maker's email, the submission form, the invoice, the picture desk's file check, a sample loan slip, a credit and rights form.
+   Each says something about how the look was made: when, by whom, with what, and what it cost */
 /* Each file is a real document she opens and reads: n = file name, kind/date/size for the file list, sum = the one line her notebook
    keeps once she has opened it, body = what is in the file. Emails carry their own header (eml). The game is set in 2090 */
 const REALT = {
   'garment-0': [
-    { n: 'session_log.txt', kind: 'Text document', date: '14.03.2090 02:31', size: '1 KB', sum: 'Session log: opened 01:58, exported 02:31. Fittings 0, manual edits 0.',
-      body: `SESSION LOG · look_A_green
-14.03.2090
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '14.03.2090 02:40', size: '2 KB', sum: 'Submission form: no sample for the shoot, no fittings. Made with “GENERA Studio”, time spent 33 minutes.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
 
-01:58  session opened
-02:04  prompt v1 submitted
-02:06  64 variations returned
-02:11  variation 41 selected
-02:13  cloth simulation: auto
-02:19  lace texture: generated
-02:27  render 4K
-02:31  exported · session closed
+Maker                  Atelier A (M.)
+Look                   green lace gown
+Sample for the shoot   no
+Fittings               —
+Made with              GENERA Studio 6.2
+Time spent             33 minutes
+Pattern on request     no
+Sent                   14.03.2090 02:40` },
+    { n: 'invoice_A-0314.pdf', kind: 'PDF document', date: '14.03.2090 02:46', size: '1 KB', sum: 'Invoice: 64 generated images and half an hour of direction. No fabric, no fittings. Total € 58.',
+      body: `INVOICE A-0314 · to Glitch Magazine
 
-total 00:33 · fittings 0 · manual edits 0` },
-    { n: 'prompt_history.txt', kind: 'Text document', date: '14.03.2090 02:11', size: '1 KB', sum: 'Prompt history: four prompt versions, 64 variations returned, no. 41 kept.',
-      body: `PROMPT HISTORY · look_A_green
+Image generation, 64 images     € 12
+Render, 4K                       €  6
+Direction, 0.5 h                 € 40
+Fabric                           —
+Fittings                         —
 
-v1  green lace evening gown, studio light
-v2  + halter neck, long gloves
-v3  + draped side panels, floor length
-v4  + couture, hand-finished look
+Total                            € 58` },
+    { n: 'picture_desk_check.txt', kind: 'Text document', date: '14.03.2090 08:15', size: '1 KB', sum: 'Picture desk check: no camera, no photographer. Software “GENERA Studio”, source “text-to-image”.',
+      body: `PICTURE DESK · file check before print
+look_A_final.jpg
 
-variations returned   64
-kept                  no. 41
-seed                  418227` },
-    { n: 'file_info.txt', kind: 'Text document', date: '14.03.2090 02:27', size: '1 KB', sum: 'File info: source “text-to-image”. Pattern file, fabric order and sample ref are empty.',
-      body: `FILE INFO · look_A_final.jpg
+Created        14.03.2090 02:27
+Camera         —
+Photographer   —
+Software       GENERA Studio 6.2
+Source         text-to-image
+Size           3840 × 6827 px
 
-Created         14.03.2090 02:27
-Software        GENERA Studio 6.2
-Source          text-to-image
-Pattern file    —
-Fabric order    —
-Sample ref      —
-Colour profile  sRGB
-Dimensions      3840 × 6827 px` },
+Note: maker says a larger file can be
+regenerated “in a minute”.` },
     { n: 'email_to_editor.eml', kind: 'Email', date: '14.03.2090 02:44', size: '3 KB', sum: 'Email, 02:44 at night: “We ran them with the new tool overnight, so there is no physical sample to send.”',
       eml: { from: 'M. (Atelier A) <studio@atelier-a.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Green look for issue 08', date: '14.03.2090 02:44' },
       body: `Hi Lumi,
@@ -964,30 +963,37 @@ Let me know if the green needs to be warmer. I can regenerate in a minute.
 
 M.` }],
   'lilac-0': [
-    { n: 'work_log.txt', kind: 'Text document', date: '13.03.2090 19:30', size: '1 KB', sum: 'Work log: four days, 33 hours, 2 fittings, 5 pattern revisions.',
-      body: `WORK LOG · lilac set
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '13.03.2090 19:45', size: '2 KB', sum: 'Submission form: sample ready for the shoot, size 36. Two fittings, 33 hours over four days, pattern attached.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
 
-Mon 10.03   09:10–17:40   drafting the top, 6 panels
-Tue 11.03   09:30–18:05   skirt and darts, toile in 3D
-Wed 12.03   10:00–16:20   fitting on the avatar, darts moved
-Thu 13.03   09:15–19:30   ruffle bands, print placed, final render
+Maker                  Atelier B (R.)
+Look                   lilac set, top and skirt
+Sample for the shoot   yes, size 36
+Fittings               2
+Made with              3D pattern software, drafted by hand
+Time spent             33 h over four days
+Pattern on request     yes, attached
+Sent                   13.03.2090 19:45` },
+    { n: 'invoice_B-0313.pdf', kind: 'PDF document', date: '13.03.2090 19:58', size: '1 KB', sum: 'Invoice: 18 hours of pattern drafting, two fittings, a hand-finished hem, 2.4 m of printed fabric. Total € 2 310.',
+      body: `INVOICE B-0313 · to Glitch Magazine
 
-total 33 h 20 · fittings 2 · pattern revisions 5` },
-    { n: 'measurements.csv', kind: 'Spreadsheet', date: '11.03.2090 17:52', size: '2 KB', sum: 'Measurement sheet: each piece graded to bust 84, waist 66, hip 92, with notes by hand.',
-      body: `piece,size,bust,waist,hip,note
-top front,36,84,66,—,graded by hand
-top back,36,84,66,—,strap +0.5 cm
-skirt front,36,—,66,92,dart 1 cm forward
-skirt back,36,—,66,92,
-ruffle band ×2,—,—,—,—,cut on the bias` },
-    { n: 'fitting_notes.txt', kind: 'Text document', date: '12.03.2090 16:20', size: '1 KB', sum: 'Notes after fitting 2: darts moved 1 cm, ruffles recut on the bias, hem redone by hand.',
-      body: `NOTES after fitting 2 · Wed 12.03
+Pattern drafting, 18 h           € 1 080
+Fittings × 2, 6 h                €   360
+Ruffles and hem by hand, 9 h     €   540
+Printed fabric, 2.4 m            €   330
 
-- skirt darts moved 1 cm forward, sits better on the hip
-- ruffle bands recut on the bias, the straight ones were stiff
-- strap length +0.5 cm
-- print: put the big flower off-centre, not on the dart
-- redo the hem by hand, the machine stitch shows` },
+Total                            € 2 310` },
+    { n: 'sample_loan_slip.pdf', kind: 'PDF document', date: '14.03.2090 09:00', size: '1 KB', sum: 'Sample loan slip: one lilac set, size 36, collected from Atelier B for the shoot. “Hem finished by hand, handle with care.”',
+      body: `SAMPLE LOAN · Glitch fashion desk
+
+Item        1 × lilac set (top + skirt), size 36
+From        Atelier B
+Collected   Fri 14.03.2090 09:00, by courier
+Return by   21.03.2090
+Insured     € 1 800
+
+Condition: hem finished by hand, handle with care.
+Steam only, no iron on the ruffles.` },
     { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 19:52', size: '4 KB', sum: 'Email, 19:52: “The sample is sewn and the fitting is done. I moved the darts once more on Wednesday.”',
       eml: { from: 'R. (Atelier B) <r@atelier-b.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Lilac set, final', date: '13.03.2090 19:52' },
       body: `Hi Lumi,
@@ -998,31 +1004,39 @@ Pattern file attached, in case print wants the seam lines.
 
 R.` }],
   'gown-mermaid': [
-    { n: 'process_notes.txt', kind: 'Text document', date: '13.03.2090 21:05', size: '1 KB', sum: 'Process notes: his pencil sketch first, then an image model held to that outline, bodice cleaned by hand.',
-      body: `PROCESS · red mermaid
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '13.03.2090 21:10', size: '2 KB', sum: 'Submission form: no sample, image only. Made with “own pencil sketch, then an image model held to the sketch”. 12 hours.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
 
-1  pencil sketch on paper (mine)
-2  moodboard, 14 references
-3  image model from the brief only: nothing like the sketch, dropped
-4  image model with my sketch as the outline, pose locked
-5  LoRA trained on my earlier gowns
-6  picked render 05, cleaned the bodice by hand` },
-    { n: 'control_settings.txt', kind: 'Text document', date: '12.03.2090 14:18', size: '1 KB', sum: 'Model settings: input image “sketch_mermaid.jpg (scan)”, control weight 0.85.',
-      body: `CONTROL SETTINGS
+Maker                  Atelier C (Kas)
+Look                   red mermaid gown
+Sample for the shoot   no, image only
+Fittings               —
+Made with              own pencil sketch, then an image
+                       model held to the sketch
+Time spent             12 h over four days
+Pattern on request     no · sketch scan attached
+Sent                   13.03.2090 21:10` },
+    { n: 'invoice_C-0313.pdf', kind: 'PDF document', date: '13.03.2090 21:20', size: '1 KB', sum: 'Invoice: 3 hours of sketching, 7 hours of generating and steering (38 renders), 2 hours of retouching by hand. Total € 750.',
+      body: `INVOICE C-0313 · to Glitch Magazine
 
-input image      sketch_mermaid.jpg (scan)
-mode             lineart + pose
-control weight   0.85
-prompt           red silk mermaid gown, strapless, studio, teal backdrop
-steps            30
-LoRA             kas_gowns_v2 (0.7)` },
-    { n: 'time_log.txt', kind: 'Text document', date: '13.03.2090 20:40', size: '1 KB', sum: 'Time log: 3 h sketching on paper, then two days of generating and steering, 38 renders.',
-      body: `TIME LOG · red mermaid
+Design and sketching, 3 h            € 180
+Generating and steering, 7 h         € 420
+  38 renders
+Retouching the bodice by hand, 2 h   € 120
+Image model licence                  €  30
 
-Mon 10.03   sketching on paper            3 h
-Tue 11.03   moodboard, first generations  2 h
-Wed 12.03   steering with sketch outline  5 h · 38 renders
-Thu 13.03   retouch bodice, colour        2 h` },
+Total                                € 750` },
+    { n: 'credit_and_rights.pdf', kind: 'PDF document', date: '13.03.2090 21:14', size: '2 KB', sum: 'Credit and rights form: credit asked for is “Design: Kas · image made with AI”. Sketch owned by Kas, image under a tool licence.',
+      body: `GLITCH · CREDIT AND RIGHTS · issue 08
+
+Look                red mermaid gown
+Credit line asked   Design: Kas · image made with AI
+Rights, sketch      Kas
+Rights, image       image model licence,
+                    cleared for editorial use
+Attached            sketch_mermaid.jpg (scan)
+
+Signed              Kas, 13.03.2090` },
     { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 21:17', size: '5 KB', sum: 'Email, 21:17: “The line is mine, from the sketch. The fabric and the light were generated. Please credit it as both.”',
       eml: { from: 'Kas <kas@atelier-c.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Red mermaid, final + credit', date: '13.03.2090 21:17' },
       body: `Hi Lumi,
@@ -1038,12 +1052,12 @@ const DREAM = {
   /* fashion files that look like they belong, each pointing to a maker the work doesn't have */
   /* the forgeries read like the real thing, but they are thin: no dates, no names, nothing that ties them to this look */
   human: [
-    { n: 'sewing_notes.txt', kind: 'Text document', sum: 'Sewing notes: hem taken up 2 cm, side seams let out by hand.',
-      body: `SEWING NOTES
+    { n: 'courier_receipt.pdf', kind: 'PDF document', sum: 'Courier receipt: one garment bag with a sewn sample, collected for the shoot.',
+      body: `COURIER RECEIPT
 
-- hem taken up 2 cm
-- side seams let out by hand
-- model size 36, heels 9 cm` },
+1 × garment bag, sewn sample
+Collected for the shoot
+Signed for` },
     { n: 'invoice_0412.pdf', kind: 'PDF document', sum: 'Invoice: 14 hours of hand finishing, 3.5 m of silk lining.',
       body: `INVOICE 0412
 
@@ -1053,31 +1067,32 @@ Thread, fastenings  1 set
 
 Total               € 1 240` }],
   ai: [
-    { n: 'prompt.txt', kind: 'Text document', sum: 'A prompt: “full-length gown, sheer layers, soft studio light, editorial, 8k”.',
-      body: `PROMPT
+    { n: 'tool_licence.pdf', kind: 'PDF document', sum: 'Licence for an image generator: 64 images, cleared for editorial use.',
+      body: `LICENCE · image generator
 
-full-length gown, sheer layers, soft studio light, editorial, 8k
+Plan        commercial
+Images      64
+Use         editorial, print and online
+Credit      none required` },
+    { n: 'picture_desk_note.txt', kind: 'Text document', sum: 'Picture desk note: “No camera data in the file. Looks generated.”',
+      body: `PICTURE DESK
 
-negative: blurry, extra fingers` },
-    { n: 'generation.log', kind: 'Log file', sum: 'Generation log: 64 images in 40 seconds, seed 418227.',
-      body: `[gen] seed 418227 · steps 30 · cfg 7.0
-[gen] 64 images in 40.2 s
-[gen] selected #3
-[gen] done` }],
+No camera data in the file.
+Looks generated.
+Ask the maker.` }],
   both: [
-    { n: 'controlnet.txt', kind: 'Text document', sum: 'Model settings: a hand sketch used as the input, outline held in place.',
-      body: `CONTROL SETTINGS
+    { n: 'credit_request.txt', kind: 'Text document', sum: 'Credit request: “Designed by hand, finished with AI.”',
+      body: `CREDIT REQUEST
 
-input image      hand_sketch.png
-mode             lineart
-control weight   0.80` },
-    { n: 'retouch.psd', kind: 'Layered image', sum: 'Layer list: a generated base with hand-painted layers on top.',
-      body: `LAYERS
+Please credit as:
+designed by hand, finished with AI` },
+    { n: 'fee_note.pdf', kind: 'PDF document', sum: 'Fee note: 2 hours of sketching, 1 hour of image generation.',
+      body: `FEE NOTE
 
-▸ paint_over_sleeves    brush, by hand
-▸ paint_over_hem        brush, by hand
-▸ colour_grade
-▪ base_generation_v12   locked` }],
+Sketching           2 h
+Image generation    1 h
+
+Total               € 190` }],
 };
 /* marks: what a lens finds in the picture itself. Three per work: two true, one the dream put there */
 const CLUES = {
@@ -1959,7 +1974,7 @@ function openMemory(w, lost){ const box = document.createElement('div'); box.cla
    Real files and the Archive's forgeries come back looking the same: telling them apart is her job */
 /* kept simple: one line per file, saying what it shows about who made the work. A picture shows small beside it; click to see it large */
 function openRecovered(w){ const box = el('div', 'reclist');
-  box.append(el('p', 'rechead', 'Files the Archive recovered from this look’s folder. Open them and read. Not every file is real.'));
+  box.append(el('p', 'rechead', 'The paperwork Glitch holds on this look: what the maker sent you, and what your desk filed. Open them and read. Not every file is real.'));
   /* the tag lives here too, with the Archive's memories: the label the picture was filed under, unchecked */
   { if (!w.tagSeen){ w.tagSeen = true; note(w, `read the tag: ${w.shown ? MAKER_TXT[w.shown] : 'blank'}`); }
     const row = el('div', 'recrow frow tagrow'); row.append(el('i', 'recicon', 'TAG')); const tx = el('div', 'rectx');

@@ -656,7 +656,7 @@ const STEPS = { pool: [], i: 0, last: false };
     const rg = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(1.6), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); rg.visible = false; scene.add(m, rg); STEPS.pool.push({ m, ring: rg, life: 0 }); } }
 function stepPrint(x, y, z, yaw){ const s = STEPS.pool[STEPS.i++ % STEPS.pool.length]; s.life = 1.6; s.m.position.set(x, y, z); s.m.rotation.y = yaw; s.ring.position.set(x, y + 0.005, z); s.ring.scale.setScalar(1); s.m.visible = s.ring.visible = true; }
 function updateCamera(dt){
-  const runK = clamp((PL.spd - 4.5) / 4.5, 0, 1), lead = Math.min(1, PL.spd / 9) * 0.4, base = lerp(BASE_FOV, Math.max(BASE_FOV, 66), PV), fovWant = base + runK * 4;
+  const runK = clamp((PL.spd - 4.5) / 4.5, 0, 1), lead = Math.min(1, PL.spd / 9) * 0.4, base = lerp(BASE_FOV, Math.max(BASE_FOV, 60), PV), fovWant = base + runK * 4;
   if (Math.abs(camera.fov - fovWant) > 0.01){ camera.fov = damp(camera.fov, fovWant, 3, dt); camera.updateProjectionMatrix(); }
   const tgt = new V3(PL.pos.x + Math.cos(CAMS.yaw) * 0.5 + Math.sin(PL.yaw) * lead, PL.pos.y + 1.35, PL.pos.z - Math.sin(CAMS.yaw) * 0.5 + Math.cos(PL.yaw) * lead);
   /* the intro: the camera comes in low over her shoulder, looking up past her at the Archive's tower of monitors talking to her */
@@ -676,10 +676,14 @@ function updateCamera(dt){
     if (k < 1) want.copy(off.multiplyScalar(Math.max(k, 0.12)).add(CAMS.look)); }
   const floor = terrainH(want.x, want.z) + 0.45; if (want.y < floor) want.y = floor;
   CAMS.pos.lerp(want, 1 - Math.exp(-dt * (INTRO_K < 1 ? 1.6 : 4.5))); camera.position.copy(CAMS.pos); camera.lookAt(CAMS.look);
-  /* her point of view: once the Archive has finished talking the camera glides into her eyes and she walks seeing what she sees.
-     She herself is not drawn then. V switches between her eyes and the view from behind her */
-  PV = damp(PV, POV && !FOCUS && INTRO_K >= 1 ? 1 : 0, 3.2, dt); rose.g.visible = PV < 0.6; shadow.visible = PV < 0.6;
-  if (PV > 0.001){ const eye = new V3(PL.pos.x, PL.pos.y + 1.5, PL.pos.z), cq = Math.cos(CAMS.pitch), ahead = new V3(-Math.sin(CAMS.yaw) * cq, -Math.sin(CAMS.pitch), -Math.cos(CAMS.yaw) * cq).multiplyScalar(10).add(eye);
+  /* her point of view, with her in the picture: once the Archive has finished talking the camera comes in close over her right shoulder
+     and looks where she looks, so you see what she sees and still see her walking. V switches between this and the view from further back */
+  PV = damp(PV, POV && !FOCUS && INTRO_K >= 1 ? 1 : 0, 3.2, dt);
+  if (PV > 0.001){ const cq = Math.cos(CAMS.pitch), dir = new V3(-Math.sin(CAMS.yaw) * cq, -Math.sin(CAMS.pitch), -Math.cos(CAMS.yaw) * cq);
+    const pivot = new V3(PL.pos.x + Math.cos(CAMS.yaw) * 0.55, PL.pos.y + 1.55, PL.pos.z - Math.sin(CAMS.yaw) * 0.55), eye = pivot.clone().addScaledVector(dir, -2.1), ahead = pivot.clone().addScaledVector(dir, 10);
+    const fl = terrainH(eye.x, eye.z) + 0.45; if (eye.y < fl) eye.y = fl;
+    /* inside a hall it stays inside the walls and under the roof */
+    if (HALL){ const c = HALL.P.worldToLocal(eye.clone()); c.x = clamp(c.x, -6.9, 6.9); if (c.z < 3.4) c.y = Math.min(c.y, 4.2); c.z = Math.max(c.z, -6.1); eye.copy(HALL.P.localToWorld(c)); }
     camera.position.lerpVectors(CAMS.pos, eye, PV); camera.lookAt(ahead.lerpVectors(CAMS.look, ahead, PV)); }
   ROSE_LIGHT.position.set(camera.position.x, camera.position.y + 0.7, camera.position.z); sky.position.copy(camera.position); moon.position.copy(CAMS.look).addScaledVector(MOON_DIR, 60); moon.target.position.copy(CAMS.look);
 }

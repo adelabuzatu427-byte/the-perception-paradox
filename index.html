@@ -507,7 +507,7 @@ body.paper #world.over{padding-right:min(420px,42vw)}
 .hint3 kbd.wide{padding:0 10px;font-size:11px;letter-spacing:.04em}
 .hint3.keys.near{border-color:rgba(143,240,255,.6);font-size:15px}.hint3.keys.near em{color:#bff6ff}
 .hint3.keys.near kbd{background:linear-gradient(#d9fbff,#7fe2ef);box-shadow:0 3px 0 #2d7f8a,0 0 18px rgba(143,240,255,.45);animation:keypulse 1.4s ease-in-out infinite}
-#planet .hint3.keys{left:auto;right:18px;transform:none}#planet .hint3.keys.near{left:50%;right:auto;transform:translateX(-50%);bottom:84px}
+#planet .hint3.keys{left:auto;right:18px;transform:none}#planet .hint3.keys.near{left:50%;right:auto;transform:translateX(-50%);bottom:16px}/* the step-in prompt sits under the Go to label, never on it */
 @media(max-width:900px){.hint3.keys{gap:12px;padding:8px 12px;font-size:12px}.hint3 kbd{min-width:22px;height:22px;font-size:11px}.hint3 kbd.wide{padding:0 7px;font-size:10px}}
 @keyframes keypulse{50%{transform:translateY(1px);box-shadow:0 1px 0 #2d7f8a,0 0 26px rgba(143,240,255,.7)}}
 .hint3.deskgo{bottom:62px;cursor:pointer;color:var(--ice);border-color:rgba(143,240,255,.55);background:rgba(10,12,20,.9)}.hint3.deskgo:hover{background:rgba(143,240,255,.15)}
@@ -611,7 +611,7 @@ body.paper #world.over{padding-right:min(420px,42vw)}
 #stick{position:absolute;left:18px;bottom:22px;width:120px;height:120px;border-radius:50%;border:1px solid var(--sline);background:rgba(9,10,14,.5);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:linear-gradient(180deg,#fff,#aeb5c2)}
 #jumpBtn{position:absolute;right:18px;bottom:30px;width:74px;height:74px;border-radius:50%;border:1px solid var(--sline);background:rgba(9,10,14,.6);color:var(--silver);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;touch-action:none}
-#planet .hint3{bottom:22px}#planet .deskgo{bottom:62px}
+#planet .hint3{bottom:22px}#planet .deskgo{bottom:62px}#planet:has(#actBtn:not([hidden])) #compass{bottom:106px}/* on touch the Go to label moves up to clear the Step in button */
 #world.over{grid-template-columns:1fr;background:rgba(7,8,11,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#world.over #tree{display:none}
 /* in 2090 she looks into a frame the way you look into a computer: a monitor, one window, a few files on a plain desktop */
 #world.over{--pt:7vh;--pl:7vw;--pr:7vw;--pb:13vh;padding:var(--pt) var(--pr) var(--pb) var(--pl);grid-template-rows:auto 1fr;background:radial-gradient(90% 80% at 50% 45%,rgba(20,24,34,.7),rgba(3,4,6,.92))}

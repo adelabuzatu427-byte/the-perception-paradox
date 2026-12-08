@@ -25,7 +25,7 @@ window.glitchTrack('open');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=73"></script>
+<script type="module" src="planet3d.js?v=74"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -173,6 +173,28 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .big{font-weight:700;font-size:clamp(16px,2.4vw,22px);line-height:1.3;text-transform:none;letter-spacing:0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{padding:12px;border-radius:6px;border:1px solid var(--line)}.stat small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.stat b{font-size:22px}
+/* the ending: her issue of the magazine, a cover and an inside page side by side. Type sizes follow the page width (cqw) */
+#report{place-items:start center}
+.mag{width:min(100%,940px);margin:auto;display:grid;gap:14px}.maghead{display:grid;gap:4px}.maghead h1{margin:0}.mag #repNote{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.magspread{display:grid;grid-template-columns:1fr 1fr;gap:3px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.mpage{position:relative;aspect-ratio:3/4;overflow:hidden;background:#fff;color:#17171b;font-family:var(--display);container-type:inline-size}
+.mcover{background:#0e0e12;color:#fff}.mcover .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.mcover .scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82))}
+.mcover .mast{position:absolute;left:0;right:0;top:4cqw;text-align:center;font-weight:900;font-size:25cqw;line-height:.9;letter-spacing:-.05em;color:#fff;mix-blend-mode:difference}
+.mcover .iss{position:absolute;left:0;right:0;top:28cqw;text-align:center;font-size:2.3cqw;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:#fff;mix-blend-mode:difference}
+.mcover .lines{position:absolute;left:7cqw;right:7cqw;bottom:7cqw;display:grid;gap:1.6cqw}.mcover .lines b{font-weight:900;font-size:8.4cqw;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}
+.mcover .lines span{font-size:3cqw;font-weight:600;line-height:1.35}.mcover .lines .cred{font-size:2.5cqw;font-weight:500;color:#d9dde6}
+.mcover.bare .mast{mix-blend-mode:normal}.mcover.bare .iss{mix-blend-mode:normal}
+.minside{position:absolute;inset:0;padding:7cqw;display:flex;flex-direction:column;gap:2.4cqw}.minside .kick{font-size:2.1cqw;letter-spacing:.26em;text-transform:uppercase;color:#777;font-weight:600}
+.minside .hdl{font-weight:900;font-size:8.6cqw;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}.minside .sf{font-size:2.7cqw;line-height:1.45;color:#333;font-weight:500}
+.minside .figs{display:flex;gap:2.5cqw;align-items:flex-start;justify-content:flex-start;margin-top:1.5cqw}.minside .nonein{font-size:3cqw;color:#777;padding:6cqw 0}
+.mfig{display:grid;gap:1.2cqw;margin:0;min-width:0}.mfig img{display:block;object-fit:cover;object-position:50% 10%;background:#eee}
+.mfig.full img{width:26cqw;height:46cqw}.mfig.quarter img{width:16cqw;height:28cqw}.mfig.cut img{width:11cqw;height:17cqw;filter:grayscale(1);opacity:.5}
+.mfig figcaption{display:grid;gap:.4cqw;font-size:2.3cqw;line-height:1.3;color:#333;max-width:28cqw}.mfig figcaption b{font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#17171b}
+.mfig.quarter figcaption{max-width:18cqw}.mfig.cut{grid-template-columns:auto 1fr;align-items:center;gap:2cqw}.mfig.cut figcaption{max-width:none}
+.msaid{font-weight:700}.msaid.ok{color:#1d6b3a}.msaid.no{color:#a3341f}.mcover .msaid.ok{color:#8ff0b0}.mcover .msaid.no{color:#ffa08c}
+.minside .out{margin-top:auto;border-top:1px solid #d5d5da;padding-top:2.4cqw;display:grid;gap:2cqw}.minside .orow{display:flex;gap:4cqw;flex-wrap:wrap}
+@media(max-width:700px){.magspread{grid-template-columns:1fr}.mfig figcaption{font-size:2.9cqw}.minside .sf{font-size:3.1cqw}.mcover .lines .cred{font-size:3cqw}}
 .rep{width:100%;border-collapse:collapse;font-size:12px}.rep td,.rep th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rep th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dk img{height:110px}}
 /* the dive: she falls through the screen, down a tunnel of silver frames */
@@ -779,10 +801,10 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 </div>
 
 <div class="wrap" id="report" hidden>
-  <div class="card wide">
-    <div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">06:10</span><h1 class="silver">Report</h1></div></div>
-    <p class="big" id="repLine"></p>
-    <table class="rep"><thead><tr><th>Look</th><th>You said</th><th>Made by</th><th>Liked it</th></tr></thead><tbody id="repRows"></tbody></table>
+  <!-- the ending is the magazine itself: issue 08 as she ran it, each look where she put it, credited to who really made it -->
+  <div class="mag">
+    <div class="maghead"><span class="eyebrow">06:10 · back from the printer</span><h1 class="silver">Your issue</h1><p class="big" id="repLine"></p></div>
+    <div class="magspread" id="magSpread"></div>
     <p id="repNote"></p>
     <div class="actions"><span class="eyebrow" id="repSaved"></span><button class="btn" id="againBtn" type="button">Play again</button></div>
   </div>
@@ -1517,7 +1539,7 @@ function openRevelation(){ const right = WORKS.filter(w => w.verdict === w.maker
   /* per look: her call, who really made it, right or wrong, and how much she likes it now that she knows */
   const res = $('#revRes'), btn = $('#revBtn'); res.replaceChildren(el('span', 'eyebrow', `You got ${right} of ${WORKS.length} right`));
   /* now she finds out who made each one, and rates it once more, knowing */
-  const gate = () => { const left = WORKS.filter(w => !w.rate3).length; btn.disabled = left > 0; btn.textContent = left ? `rate ${left === WORKS.length ? 'each look' : `${left} more`} to go on` : 'Report'; };
+  const gate = () => { const left = WORKS.filter(w => !w.rate3).length; btn.disabled = left > 0; btn.textContent = left ? `rate ${left === WORKS.length ? 'each look' : `${left} more`} to go on` : 'See your issue'; };
   WORKS.forEach(w => { const ok = w.verdict === w.maker, row = el('div', 'rrow'), im = document.createElement('img'); im.src = w.src; im.alt = w.title; im.draggable = false;
     const mid = el('div'); mid.append(el('div', 'rt', w.title)); const k = el('div', 'rk'); k.innerHTML = `${w.switched ? `You said <b>${lcMk(w.filedVerdict)}</b>, then took the Archive’s <b>${lcMk(w.verdict)}</b>` : `You said <b>${w.verdict ? lcMk(w.verdict) : 'nothing'}</b>`} · made by <b>${lcMk(w.maker)}</b>`; mid.append(k);
     const like = el('div', 'rlike'); like.append(el('span', '', 'Now that you know, do you like it?'));
@@ -2134,16 +2156,34 @@ $('#nbTab').addEventListener('click', () => { if (DOC_FINAL) return; if (qsOpen(
 function openDawn(){ let gained = 0; WORKS.forEach(w => { if (w.verdict === w.maker) gained += w.bet * 2; }); INK.v += gained; renderDoc(true); $('#printBtn').hidden = false; $('#docClose').hidden = true; $('#dawn').hidden = false; }
 function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const n = WORKS.filter(w => w.after).length, closing = TRUST.future && TRUST.makers && TRUST.trustNext; $('#dawnCount').textContent = n < WORKS.length ? `fill the blanks · ${n}/${WORKS.length}` : closing ? 'ready' : 'fill the last words'; $('#printBtn').disabled = n < WORKS.length || !closing; }
 $('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; openRevelation(); });
+/* the last thing she sees is the magazine itself, not a table: a cover and an inside page laid out from her own "run it as" choices.
+   The look she ran as the cover fills the cover; full and quarter pages sit inside at those sizes; what she did not run is listed, greyed, as left out.
+   Every look carries its real maker, what she said, and how much she liked it before and after knowing */
+function renderMag(right){ const S = $('#magSpread'); S.replaceChildren();
+  const cover = WORKS.find(w => w.after === 'cover'), inside = WORKS.filter(w => w !== cover && w.after !== 'none'), out = WORKS.filter(w => w !== cover && w.after === 'none');
+  const WHO = { ai: 'AI', human: 'a human', both: 'a human and AI' }, by = w => `made by ${WHO[w.maker] || lcMk(w.maker)}`;
+  const said = w => { const ok = w.verdict === w.maker; return el('span', 'msaid ' + (ok ? 'ok' : 'no'), `you said ${w.verdict ? WHO[w.verdict] || lcMk(w.verdict) : 'nothing'} ${ok ? '✓' : '✗'}`); };
+  const fig = (w, cls) => { const f = el('figure', 'mfig ' + cls), im = el('img'), c = el('figcaption'); im.src = w.src; im.alt = w.title; im.draggable = false;
+    c.append(el('b', null, w.title), el('span', null, by(w)), said(w)); if (w.rate1 && w.rate3) c.append(el('span', null, `liked ${'★'.repeat(w.rate1)} → ${'★'.repeat(w.rate3)}`)); f.append(im, c); return f; };
+  const C = el('div', 'mpage mcover' + (cover ? '' : ' bare'));
+  if (cover){ const im = el('img', 'cv'); im.src = cover.src; im.alt = cover.title; im.draggable = false; C.append(im, el('div', 'scrim')); }
+  C.append(el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'));
+  const L = el('div', 'lines'); L.append(el('b', null, 'The new couture'), el('span', null, `Who made what: ${right} of ${WORKS.length} credited right`));
+  if (cover){ const c = el('span', 'cred'); c.append(`On the cover: ${cover.title} · ${by(cover)} · `, said(cover)); if (cover.rate1 && cover.rate3) c.append(` · liked ${'★'.repeat(cover.rate1)} → ${'★'.repeat(cover.rate3)}`); L.append(c); }
+  else L.append(el('span', 'cred', 'You put no look on the cover.'));
+  C.append(L);
+  const IP = el('div', 'mpage'), I = el('div', 'minside'); IP.append(I); I.append(el('div', 'kick', 'Issue 08 · the looks'), el('div', 'hdl', 'The new couture'), el('div', 'sf', 'Each look where you put it, credited to who really made it.'));
+  const F = el('div', 'figs'); inside.forEach(w => F.append(fig(w, w.after === 'quarter' ? 'quarter' : 'full'))); if (!inside.length) F.append(el('div', 'nonein', 'No looks on the inside pages.')); I.append(F);
+  if (out.length){ const O = el('div', 'out'), row = el('div', 'orow'); O.append(el('div', 'kick', 'Left out of this issue')); out.forEach(w => row.append(fig(w, 'cut'))); O.append(row); I.append(O); }
+  S.append(C, IP); }
 function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   const right = WORKS.filter(w => w.verdict === w.maker).length;
   /* liking before she looked closely vs after she knew who made it */
   const shift = m => { const ws = WORKS.filter(w => w.maker === m && w.rate1 && w.rate3); return ws.length ? ws.reduce((a, w) => a + w.rate3 - w.rate1, 0) / ws.length : 0; };
   const sA = shift('ai'), sH = shift('human'), sB = shift('both');
   /* simple: how many she got right, and per look what she said, who made it, and her liking before she looked vs after she knew */
-  $('#repLine').textContent = `You got ${right} of ${WORKS.length} right.`;
-  const tb = $('#repRows'); tb.replaceChildren();
-  WORKS.forEach(w => { const tr = document.createElement('tr'), ok = w.verdict === w.maker, d = (w.rate3 || 0) - (w.rate1 || 0);
-    [w.title, `${w.verdict ? lcMk(w.verdict) : '—'} ${ok ? '✓' : '✗'}`, lcMk(w.maker), w.rate1 && w.rate3 ? `${'★'.repeat(w.rate1)} → ${'★'.repeat(w.rate3)}` : '—'].forEach(txt => { const td = document.createElement('td'); td.textContent = txt; tr.appendChild(td); }); tb.appendChild(tr); });
+  $('#repLine').textContent = `Issue 08, as you ran it. You credited ${right} of ${WORKS.length} looks to the right maker.`;
+  renderMag(right);
   const fell = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 < w.rate1).length, rose = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 > w.rate1).length;
   $('#repNote').textContent = `Liked it: at first glance → once you knew who made it. ${fell || rose ? `Knowing changed how much you liked ${fell + rose} of ${WORKS.length}.` : 'Knowing didn’t change how much you liked them.'} The pictures stayed the same.`;
   sendResults({ right, shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }

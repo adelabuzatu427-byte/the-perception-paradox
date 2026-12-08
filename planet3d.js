@@ -597,7 +597,7 @@ addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', ()
   canvas.addEventListener('pointerdown', e => { if (!running || paused) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; CAMS.yaw -= dx * 0.005; CAMS.pitch = clamp(CAMS.pitch + dy * 0.003, -0.42, 1.1); CAMS.lastDrag = simT; });
   const end = e => { if (drag && e.pointerId === drag.id) drag = null; }; canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
-  canvas.addEventListener('wheel', e => { if (running) CAMS.dist = clamp(CAMS.dist + e.deltaY * 0.01, 2.6, 12); }, { passive: true });
+  canvas.addEventListener('wheel', e => { if (running) CAMS.dist = clamp(CAMS.dist + e.deltaY * 0.01, 2.2, 6); } /* the view from behind never pulls back so far that she is a dot */, { passive: true });
 })();
 const stickIn = { x: 0, y: 0, on: false };
 (() => { const stick = $('#stick'), knob = $('#knob'); if (!stick) return;
@@ -681,7 +681,7 @@ function updateCamera(dt){
      and looks where she looks, so you see what she sees and still see her walking. V switches between this and the view from further back */
   PV = damp(PV, POV && !FOCUS && INTRO_K >= 1 ? 1 : 0, 3.2, dt);
   if (PV > 0.001){ const cq = Math.cos(CAMS.pitch), dir = new V3(-Math.sin(CAMS.yaw) * cq, -Math.sin(CAMS.pitch), -Math.cos(CAMS.yaw) * cq);
-    const pivot = new V3(PL.pos.x + Math.cos(CAMS.yaw) * 0.55, PL.pos.y + 1.55, PL.pos.z - Math.sin(CAMS.yaw) * 0.55), eye = pivot.clone().addScaledVector(dir, -2.1), ahead = pivot.clone().addScaledVector(dir, 10);
+    const pivot = new V3(PL.pos.x + Math.cos(CAMS.yaw) * 0.55, PL.pos.y + 1.55, PL.pos.z - Math.sin(CAMS.yaw) * 0.55), eye = pivot.clone().addScaledVector(dir, -1.7), ahead = pivot.clone().addScaledVector(dir, 10);
     const fl = terrainH(eye.x, eye.z) + 0.45; if (eye.y < fl) eye.y = fl;
     /* inside a hall it stays inside the walls and under the roof */
     if (HALL){ const c = HALL.P.worldToLocal(eye.clone()); c.x = clamp(c.x, -6.9, 6.9); if (c.z < 3.4) c.y = Math.min(c.y, 4.2); c.z = Math.max(c.z, -6.1); eye.copy(HALL.P.localToWorld(c)); }
@@ -821,7 +821,7 @@ window.PLANET = {
   say(sec = 3){ LUMI.talk = sec; }, shardsLeft(workId){ return SHARDS.filter(s => s.workId === workId && !s.found).length; },
   prepare(){ resize(); camera.position.set(-12, 60, 26); camera.lookAt(0, 0, 0); renderer.compile(scene, camera); renderer.render(scene, camera); },
   start(){ resize(); setTimeout(resize, 50); running = true; paused = false; simT = 0; INTRO_K = 0; PL.pos.copy(START); PL.pos.y = terrainH(START.x, START.z); PL.vel.set(0, 0, 0); PL.yaw = Math.PI;
-    CAMS.yaw = 0; CAMS.pitch = 0.17; CAMS.dist = 4.2; CAMS.look.copy(PL.pos); CAMS.pos.set(PL.pos.x - 12, PL.pos.y + 60, PL.pos.z + 26);
+    CAMS.yaw = 0; CAMS.pitch = 0.17; CAMS.dist = 3.4; CAMS.look.copy(PL.pos); CAMS.pos.set(PL.pos.x - 12, PL.pos.y + 60, PL.pos.z + 26);
     LUMI.pos.set(PL.pos.x + 5, 0, PL.pos.z - 4); LUMI.goal.copy(LUMI.home); PIP.pos.set(PL.pos.x - 1.2, 0, PL.pos.z + 0.6); clock.getDelta(); frame(); },
   stop(){ running = false; },
   get paused(){ return paused; }, set paused(v){ paused = v; keys.clear(); if (v){ NEAR = null; } },

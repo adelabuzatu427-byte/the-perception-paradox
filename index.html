@@ -25,7 +25,7 @@ window.glitchTrack('open');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=69"></script>
+<script type="module" src="planet3d.js?v=70"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -1343,7 +1343,7 @@ const COARSE_T = matchMedia('(pointer:coarse)').matches || !matchMedia('(hover:h
 window.keyHint = (box, items, near) => { const sig = JSON.stringify(items); box.classList.add('keys'); box.classList.toggle('near', !!near); if (box.dataset.sig === sig && box.querySelector('.kg')) return; box.dataset.sig = sig; box.replaceChildren();
   items.forEach(([keys, label]) => { const g = document.createElement('span'); g.className = 'kg'; keys.forEach(k => { const kb = document.createElement('kbd'); kb.textContent = k; if (k.length > 1) kb.className = 'wide'; g.appendChild(kb); }); const t = document.createElement('em'); t.textContent = label; g.appendChild(t); box.appendChild(g); }); };
 const plainHint = (box, text) => { box.classList.remove('keys', 'near'); box.dataset.sig = ''; box.textContent = text; };
-const PLANET_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Space'], 'jump'], [['Drag'], 'look'], [['M'], 'map']];
+const PLANET_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Space'], 'jump'], [['Drag'], 'look'], [['V'], 'view'], [['M'], 'map']];
 /* a line can bring something with it: the map opens while the Archive talks about it, and closes again on the next line */
 const INTRO_P = [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['I’m sending you some help. This is Pip. In a look’s folder, press F and he sniffs out the forged files, once per look.', () => { PLANET.givePip(); }],['If you need help, press Help (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Follow the glowing arrows on the floor to the Atelier Bank.'], ['Good luck. I hope you can find the truth.']];
 const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. Three finished looks for the issue. Their process files are in each picture’s folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };

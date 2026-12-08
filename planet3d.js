@@ -590,7 +590,7 @@ const START = new V3(0, 0, S.well[1] + 10), CHASE_OFF = 0.36; /* she starts in f
 const PL = { pos: START.clone(), vel: new V3(), spd: 0, yaw: 0.6, onGround: true, coyote: 0, buffer: 0, phase: 0, landK: 0, prevYaw: 0 };
 const CAMS = { yaw: -0.42, pitch: 0.17, dist: 4.2, lastDrag: -10, pos: new V3(), look: new V3() };
 const keys = new Set(); let jumpWas = false, tJump = false, running = false, paused = false, simT = 0;
-addEventListener('keydown', e => { if (!running || paused) return; if (e.target.closest && e.target.closest('button, input, textarea')) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); keys.add(e.code); });
+addEventListener('keydown', e => { if (!running || paused) return; if (e.target.closest && e.target.closest('button, input, textarea')) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); if (e.code === 'KeyV' && !e.repeat) POV = !POV; keys.add(e.code); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 (() => { let drag = null;
   canvas.addEventListener('pointerdown', e => { if (!running || paused) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
@@ -615,13 +615,13 @@ function updatePlayer(dt, t){
   if (LOCK && FOCUS){ PL.yaw = angLerp(PL.yaw, Math.atan2(WELL.x - PL.pos.x, WELL.z - PL.pos.z), 1 - Math.exp(-dt * 3)); }
   const jump = !paused && !LOCK && (k('Space') || tJump), pressed = jump && !jumpWas; jumpWas = jump;
   const run = k('ShiftLeft') || k('ShiftRight') || (stickIn.on && Math.hypot(stickIn.x, stickIn.y) > 0.92);
-  const cy = CAMS.yaw - CHASE_OFF, fx = -Math.sin(cy), fz = -Math.cos(cy), rx = Math.cos(cy), rz = -Math.sin(cy);
+  const cy = CAMS.yaw - chaseOff(), fx = -Math.sin(cy), fz = -Math.cos(cy), rx = Math.cos(cy), rz = -Math.sin(cy);
   let mx = fx * fwd + rx * side, mz = fz * fwd + rz * side; const ml = Math.hypot(mx, mz);
   const speed = run ? 8.5 : 4.8, mag = Math.min(1, ml); let align = 1;
   if (ml > 0.01){ mx /= Math.max(1, ml); mz /= Math.max(1, ml); const want = Math.atan2(mx, mz), diff = Math.abs(angDiff(PL.yaw, want)); const turn = !PL.onGround ? 4 : diff > 2.1 ? 16 : lerp(13, 7.5, Math.min(1, PL.spd / 9)); PL.yaw = angLerp(PL.yaw, want, 1 - Math.exp(-dt * turn)); align = 0.3 + 0.7 * Math.max(0, Math.cos(diff)); }
   const wantSpd = ml > 0.01 ? speed * mag * align : 0; PL.spd = damp(PL.spd, wantSpd, wantSpd > PL.spd ? (PL.onGround ? 6.5 : 2.5) : (PL.onGround ? 9 : 1.5), dt);
   if (PL.onGround){ PL.vel.x = Math.sin(PL.yaw) * PL.spd; PL.vel.z = Math.cos(PL.yaw) * PL.spd; } else { const kA = 1 - Math.exp(-dt * 2.5); PL.vel.x += (mx * speed - PL.vel.x) * kA; PL.vel.z += (mz * speed - PL.vel.z) * kA; }
-  if (ml > 0.01 && PL.onGround && simT - CAMS.lastDrag > 1.0 && (mx * fx + mz * fz) > 0.15) CAMS.yaw = angLerp(CAMS.yaw, PL.yaw + Math.PI + CHASE_OFF, 1 - Math.exp(-dt * 1.5 * Math.min(1, PL.spd / 5)));
+  if (ml > 0.01 && PL.onGround && simT - CAMS.lastDrag > 1.0 && (mx * fx + mz * fz) > 0.15) CAMS.yaw = angLerp(CAMS.yaw, PL.yaw + Math.PI + chaseOff(), 1 - Math.exp(-dt * 1.5 * Math.min(1, PL.spd / 5)));
   if (pressed) PL.buffer = 0.13; PL.buffer -= dt; PL.coyote -= dt;
   if (PL.buffer > 0 && (PL.onGround || PL.coyote > 0)){ PL.vel.y = 8.2; PL.buffer = 0; PL.coyote = 0; PL.onGround = false; }
   if (!jump && PL.vel.y > 3.2) PL.vel.y = 3.2; PL.vel.y -= 22 * dt;
@@ -656,7 +656,7 @@ const STEPS = { pool: [], i: 0, last: false };
     const rg = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(1.6), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); rg.visible = false; scene.add(m, rg); STEPS.pool.push({ m, ring: rg, life: 0 }); } }
 function stepPrint(x, y, z, yaw){ const s = STEPS.pool[STEPS.i++ % STEPS.pool.length]; s.life = 1.6; s.m.position.set(x, y, z); s.m.rotation.y = yaw; s.ring.position.set(x, y + 0.005, z); s.ring.scale.setScalar(1); s.m.visible = s.ring.visible = true; }
 function updateCamera(dt){
-  const runK = clamp((PL.spd - 4.5) / 4.5, 0, 1), lead = Math.min(1, PL.spd / 9) * 0.4, base = BASE_FOV, fovWant = base + runK * 4;
+  const runK = clamp((PL.spd - 4.5) / 4.5, 0, 1), lead = Math.min(1, PL.spd / 9) * 0.4, base = lerp(BASE_FOV, Math.max(BASE_FOV, 66), PV), fovWant = base + runK * 4;
   if (Math.abs(camera.fov - fovWant) > 0.01){ camera.fov = damp(camera.fov, fovWant, 3, dt); camera.updateProjectionMatrix(); }
   const tgt = new V3(PL.pos.x + Math.cos(CAMS.yaw) * 0.5 + Math.sin(PL.yaw) * lead, PL.pos.y + 1.35, PL.pos.z - Math.sin(CAMS.yaw) * 0.5 + Math.cos(PL.yaw) * lead);
   /* the intro: the camera comes in low over her shoulder, looking up past her at the Archive's tower of monitors talking to her */
@@ -676,9 +676,16 @@ function updateCamera(dt){
     if (k < 1) want.copy(off.multiplyScalar(Math.max(k, 0.12)).add(CAMS.look)); }
   const floor = terrainH(want.x, want.z) + 0.45; if (want.y < floor) want.y = floor;
   CAMS.pos.lerp(want, 1 - Math.exp(-dt * (INTRO_K < 1 ? 1.6 : 4.5))); camera.position.copy(CAMS.pos); camera.lookAt(CAMS.look);
-  ROSE_LIGHT.position.set(CAMS.pos.x, CAMS.pos.y + 0.7, CAMS.pos.z); sky.position.copy(camera.position); moon.position.copy(CAMS.look).addScaledVector(MOON_DIR, 60); moon.target.position.copy(CAMS.look);
+  /* her point of view: once the Archive has finished talking the camera glides into her eyes and she walks seeing what she sees.
+     She herself is not drawn then. V switches between her eyes and the view from behind her */
+  PV = damp(PV, POV && !FOCUS && INTRO_K >= 1 ? 1 : 0, 3.2, dt); rose.g.visible = PV < 0.6; shadow.visible = PV < 0.6;
+  if (PV > 0.001){ const eye = new V3(PL.pos.x, PL.pos.y + 1.5, PL.pos.z), cq = Math.cos(CAMS.pitch), ahead = new V3(-Math.sin(CAMS.yaw) * cq, -Math.sin(CAMS.pitch), -Math.cos(CAMS.yaw) * cq).multiplyScalar(10).add(eye);
+    camera.position.lerpVectors(CAMS.pos, eye, PV); camera.lookAt(ahead.lerpVectors(CAMS.look, ahead, PV)); }
+  ROSE_LIGHT.position.set(camera.position.x, camera.position.y + 0.7, camera.position.z); sky.position.copy(camera.position); moon.position.copy(CAMS.look).addScaledVector(MOON_DIR, 60); moon.target.position.copy(CAMS.look);
 }
-let BASE_FOV = 52, INTRO_K = 1, LOCK = false, FOCUS = false, FK = 0;
+let BASE_FOV = 52, INTRO_K = 1, LOCK = false, FOCUS = false, FK = 0, POV = true, PV = 0;
+/* in her own eyes straight ahead is where she looks; from behind, the camera sits a little to one side of her */
+const chaseOff = () => PV > 0.5 ? 0 : CHASE_OFF;
 function resize(){ const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; if (w < 2 || h < 2) return; if (renderer.getPixelRatio() !== DPR()) renderer.setPixelRatio(DPR()); renderer.setSize(w, h, false); camera.aspect = w / h; BASE_FOV = w / h < 0.9 ? 74 : w / h < 1.3 ? 62 : 52; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 
@@ -727,7 +734,11 @@ function updateNear(){ /* no screen-tear glitches any more */
   GALLERIES.forEach(G => G.works.forEach(w => { w.ring.material.opacity = NEAR && NEAR.id === w.id ? 0.9 : 0.35; }));
 }
 const _cf = new V3();
-function updateCompass(){ const el = $('#compass'); if (!el) return; if (!GOAL || paused){ el.hidden = true; return; } el.hidden = false;
+/* is she already at the place the label points to: on the floor of that bank, or at the edge of the core */
+function atGoal(){ const G = GALLERIES.find(g => g.at[0] === GOAL.x && g.at[1] === GOAL.z), dx = PL.pos.x - GOAL.x, dz = PL.pos.z - GOAL.z;
+  if (!G) return Math.hypot(dx, dz) < 5; const lz = dx * G.f.x + dz * G.f.z, lx = dx * G.f.z - dz * G.f.x; return Math.abs(lx) < 7.6 && lz > -6.8 && lz < 4.4; }
+/* the Go to label is gone once she is inside: she has arrived */
+function updateCompass(){ const el = $('#compass'); if (!el) return; if (!GOAL || paused || atGoal()){ el.hidden = true; return; } el.hidden = false;
   camera.getWorldDirection(_cf); const a1 = Math.atan2(_cf.x, _cf.z), a2 = Math.atan2(GOAL.x - PL.pos.x, GOAL.z - PL.pos.z); let ang = a1 - a2; ang = Math.atan2(Math.sin(ang), Math.cos(ang));
   $('#compassArrow').setAttribute('transform', `rotate(${(ang * 180 / Math.PI).toFixed(1)} 12 12)`); $('#compassText').textContent = `Go to: ${GOAL.name} · ${Math.round(Math.hypot(GOAL.x - PL.pos.x, GOAL.z - PL.pos.z))} m`; }
 /* the way there, impossible to miss: a beam of light standing on the place she has to go, and glowing arrows on the floor

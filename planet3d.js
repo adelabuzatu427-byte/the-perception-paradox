@@ -388,8 +388,7 @@ function holoSign(text, sub, w = 7){ const c = document.createElement('canvas');
     g.fillStyle = '#1b1d22'; g.fillRect(0, 0, 128, 256); for (let y = 0; y < 256; y += 2){ g.fillStyle = `rgba(255,255,255,${0.015 + Math.random() * 0.03})`; g.fillRect(14, y, 100, 1); }
     e.fillStyle = '#000'; e.fillRect(0, 0, 128, 256);
     [[0, 10], [118, 10]].forEach(([x, w]) => { g.fillStyle = '#c9cfd8'; g.fillRect(x, 0, w, 256); e.fillStyle = '#9aa3b0'; e.fillRect(x + 3, 0, w - 6, 256); });
-    g.strokeStyle = 'rgba(214,220,230,.55)'; g.lineWidth = 5; e.strokeStyle = '#ffffff'; e.lineWidth = 3; [g, e].forEach(ctx => { ctx.beginPath(); ctx.moveTo(40, 170); ctx.lineTo(64, 140); ctx.lineTo(88, 170); ctx.stroke(); });
-    g.fillStyle = 'rgba(214,220,230,.2)'; g.fillRect(62, 20, 4, 70);
+    /* no arrows painted on the strip itself: the only arrows are the glowing ones that show the way */
     const t = cv => { const x = new THREE.CanvasTexture(cv); x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; x.colorSpace = THREE.SRGBColorSpace; return x; }; return { map: t(C), em: t(E) }; })();
   const PATH_M = new THREE.MeshStandardMaterial({ map: pathTex.map, emissiveMap: pathTex.em, emissive: 0xffffff, emissiveIntensity: 0.55, metalness: 0.75, roughness: 0.38, polygonOffset: true, polygonOffsetFactor: -2 });
   const walk = (a, b, endGap) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux, W = 1.3, from = 3, to = L - endGap, pos = [], uv = [], idx = [];
@@ -398,7 +397,8 @@ function holoSign(text, sub, w = 7){ const c = document.createElement('canvas');
       if (k) { const i = k * 2; idx.push(i - 2, i - 1, i, i - 1, i + 1, i); } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, PATH_M); m.receiveShadow = true; scene.add(m); };
-  walk(S.start, S.gal1, 9.5); walk(S.start, S.gal2, 9.5); walk(S.start, S.well, 11.5);
+  /* the bank walkways run right up to the doorstep (4.4 m from the middle of the hall) */
+  walk(S.start, S.gal1, 4.5); walk(S.start, S.gal2, 4.5); walk(S.start, S.well, 11.5);
   /* a round plate with a glowing rim: one at the crossing, and the same one where she starts, in front of the core */
   const pad = (x, z) => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.3, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x23262c, metalness: 0.85, roughness: 0.32 })); plate.position.set(x, terrainH(x, z) + 0.06, z); plate.receiveShadow = true; scene.add(plate);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.07, 8, 64).rotateX(Math.PI / 2), glow(0xdfe8ff, 1.2)); rim.position.copy(plate.position).add(new V3(0, 0.07, 0)); scene.add(rim); };
@@ -757,16 +757,18 @@ ANIM.push((t) => { const on = !!GOAL && !LOCK && !FOCUS;
     GUIDE.ring.position.set(GOAL.x, gy + 0.05, GOAL.z); const s = 1 + (t * 0.6 % 1) * 0.8; GUIDE.ring.scale.setScalar(s); GUIDE.ring.material.opacity = 0.7 * (1 - (t * 0.6 % 1)); }
   /* the circle round her feet, breathing */
   GUIDE.me.visible = false; if (GUIDE.me.visible){ GUIDE.me.position.set(PL.pos.x, PL.pos.y + 0.05, PL.pos.z); GUIDE.me.scale.setScalar(1 + 0.08 * Math.sin(t * 4)); }
-  /* arrows every 1.5 m along the whole route, from just past the circle all the way to the door, with a pulse running towards the goal */
+  /* arrows every 1.5 m along the whole route, from where she stood all the way to the door, with a pulse running towards the goal.
+     They stay on the floor behind her as she walks, and stay lit when she arrives */
   let n = 0;
-  if (on && !near){
+  if (on){
     /* the path is laid on the floor once, when the goal is set, and stays put; it is only laid again if she wanders well off it */
     const key = GOAL.x + ',' + GOAL.z, offPath = GUIDE.route && distToRoute(GUIDE.route, PL.pos.x, PL.pos.z).d > 9;
     if (GUIDE.key !== key || !GUIDE.route || offPath){ GUIDE.key = key; GUIDE.route = guideRoute(); }
-    const R = GUIDE.route, prog = distToRoute(R, PL.pos.x, PL.pos.z).along; let walked = 0;
+    /* the last arrow sits at the door: the doorstep of a bank, or the edge of the core */
+    const R = GUIDE.route, stop = GOAL.x === S.well[0] && GOAL.z === S.well[1] ? 5 : 4.6; let walked = 0;
     for (let k = 0; k < R.length - 1 && n < GUIDE.arrows.length; k++){ const [ax, az] = R[k], [bx, bz] = R[k + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.01) continue; const ux = (bx - ax) / L, uz = (bz - az) / L, yaw = Math.atan2(-ux, -uz), last = k === R.length - 2;
       let s = k === 0 ? 0.45 : (1.5 - ((walked - 0.45) % 1.5)) % 1.5; /* the first arrow sits right at her feet */
-      for (; s < L - (last ? 3 : 0) && n < GUIDE.arrows.length; s += 1.5){ const total = walked + s; if (total < prog - 0.4) continue; /* the ones she has walked past are gone */
+      for (; s < L - (last ? stop : 0) && n < GUIDE.arrows.length; s += 1.5){ const total = walked + s;
         const m = GUIDE.arrows[n++], x = ax + ux * s, z = az + uz * s;
         m.visible = true; m.position.set(x, terrainH(x, z) + 0.16, z); /* on the floor, just above the walkway and the start circle */ m.rotation.y = yaw;
         const ph = ((t * 1.1 - total / 9) % 1 + 1) % 1; m.material.opacity = 0.35 + 0.65 * Math.pow(1 - ph, 4); }

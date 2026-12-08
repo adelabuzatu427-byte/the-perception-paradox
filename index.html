@@ -458,7 +458,8 @@ body.paper #inspect{right:min(420px,42vw)}
 #inspect .pen.real path{stroke:#4cf0a5}#inspect .pen.real span{color:#7dffc2}
 @keyframes penDraw{to{stroke-dashoffset:0}}@keyframes penText{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #inspect .ifoot{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid rgba(230,234,240,.12);font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--muted);min-height:46px}
-#iStatus{color:var(--fg)}#iStatus.warm{color:var(--ice)}
+#iStatus{color:var(--fg);font-size:12.5px;line-height:1.45;max-width:760px}#iStatus.say{animation:sayIn 1.8s ease-out}
+@keyframes sayIn{0%{color:var(--ice);text-shadow:0 0 14px rgba(143,240,255,.8)}100%{color:var(--fg);text-shadow:none}}#iStatus.warm{color:var(--ice)}
 #iAsk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ice)}#iAsk[hidden]{display:none}#iAsk span{font:700 13px/1.2 var(--display);color:#ffd7db;margin-right:4px}
 #iAsk button{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:7px 11px;border-radius:3px;border:1px solid rgba(143,240,255,.5);background:rgba(143,240,255,.08);color:var(--fg);cursor:pointer}#iAsk button:hover{background:var(--ice);color:#06121a}
 #iAsk button[data-v=human]{border-color:#ffb07a}#iAsk button[data-v=ai]{border-color:#8ad6ff}#iAsk button[data-v=both]{border-color:#c9a9ff}
@@ -1858,12 +1859,17 @@ function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unl
   INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); cmpPicker(cmp); INS.pic.classList.toggle('plain', turn || hist); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
   if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l < 5; l++) new Image().src = histSrc(HIST[w.id][0], l);
   if (INS.ask) return;
-  if (INS.ready && SNAP_TOOLS.includes(k) && !SNAP.hinted && !w.verdict){ SNAP.hinted = true; insStatus('Press P to keep what the lens shows. It goes into your notebook.'); return; }
-  if (cmp) insStatus(INS.ref ? `Drag across the picture. Left: this work. Right: ${INS.ref[1]}. Pick another look to compare with at the top.` : 'There is no other look to compare with.');
-  else if (turn) insStatus(TURNS[w.id] ? 'Drag to turn it (or ← →). Leave it on a side, then use any tool there.' : 'The Archive has only one side of this one.');
+  /* every tool says what it does the moment she picks it: its name, what it shows, then how to use it */
+  const snapTip = INS.ready && SNAP_TOOLS.includes(k) && !w.verdict ? ' Press P to keep what you see in your notebook.' : ''; if (snapTip) SNAP.hinted = true;
+  if (k === 'loupe') insStatus('Loupe: makes the picture three times bigger. Move it over small details such as seams, edges and hands.' + snapTip);
+  else if (k === 'grain') insStatus('Grain: shows the texture of the surface. Move it over fabric or skin to see how even or uneven it is.' + snapTip);
+  else if (cmp) insStatus(INS.ref ? `Compare: puts another look beside this one. Drag across the picture: left is this look, right is ${INS.ref[1]}. Pick a different look at the top.` : 'Compare: puts another look beside this one. There is no other look to compare with here.');
+  else if (turn) insStatus(TURNS[w.id] ? 'Turn: shows the look from eight sides. Drag left or right (or ← →), stop on a side, then use any tool there.' : 'Turn: shows the look from other sides. The Archive has only one side of this one.');
   else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
-  else if (pat) insStatus('Deconstruct: move the lens over the garment to see the flat pattern pieces it was cut from.');
-  else if (xr) insStatus(w.xrayLeft === 0 ? 'The X-ray is flat for this picture.' : 'X-ray: what lies underneath. The battery lasts a few seconds. Choose where to look.'); }
+  else if (pat) insStatus('Deconstruct: shows the flat pattern pieces the garment was cut from. Move the lens over the garment.' + snapTip);
+  else if (xr) insStatus(w.xrayLeft === 0 ? 'X-ray: shows what lies under the surface. It is flat for this picture.' : 'X-ray: shows what lies under the surface. Move it where you want to look. The battery lasts a few seconds.' + snapTip);
+  /* the line lights up for a moment when it changes, so the explanation is noticed */
+  if (INS.ready){ const s = $('#iStatus'); s.classList.remove('say'); void s.offsetWidth; s.classList.add('say'); } }
 /* which picture is on the table: the work from one of its eight sides, or one of the five versions. Marks only show on the side they are on */
 function setView(){ const I = INS, w = I.w, h = HIST[w.id], patOn = false, src = patOn ? PATTERN[w.id].view : I.level != null ? histSrc(h[0], I.level) : angleSrc(w, I.angle);
   [I.img, I.sin.children[0], I.sin.children[1]].forEach(im => { if (im.getAttribute('src') !== src) im.src = src; });

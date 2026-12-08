@@ -748,6 +748,10 @@ function updateCompass(){ const el = $('#compass'); if (!el) return; if (!GOAL |
 /* the way there, impossible to miss: a beam of light standing on the place she has to go, and glowing arrows on the floor
    that run from her feet towards it, pulsing forward. They fade out once she is close */
 const GUIDE = { arrows: [], beam: null, ring: null, me: null };
+/* the walkways, as laid above: each runs straight from the crossing to a place and stops `gap` metres short of its middle */
+const WALKS = [[S.gal1, 4.5], [S.gal2, 4.5], [S.well, 11.5]].map(([to, gap]) => { const dx = to[0] - S.start[0], dz = to[1] - S.start[1], L = Math.hypot(dx, dz); return { to, gap, L, ux: dx / L, uz: dz / L }; });
+/* the walkway nearest to a point: which one, how far from its middle line, and how far along it from the crossing */
+function laneAt(x, z){ let best = null; for (const l of WALKS){ const px = x - S.start[0], pz = z - S.start[1], t = clamp(px * l.ux + pz * l.uz, 0, l.L), d = Math.hypot(px - l.ux * t, pz - l.uz * t); if (!best || d < best.d) best = { lane: l, d, t }; } return best; }
 { const sh = new THREE.Shape(); sh.moveTo(0, 0.55); sh.lineTo(0.5, -0.15); sh.lineTo(0.28, -0.15); sh.lineTo(0, 0.2); sh.lineTo(-0.28, -0.15); sh.lineTo(-0.5, -0.15); sh.closePath();
   const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
   for (let i = 0; i < 60; i++){ const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8ff0ff).multiplyScalar(2.4), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); m.scale.setScalar(1.15); m.material.polygonOffset = true; m.material.polygonOffsetFactor = -4; m.visible = false; scene.add(m); GUIDE.arrows.push(m); }
@@ -775,8 +779,20 @@ ANIM.push((t) => { const on = !!GOAL && !LOCK && !FOCUS;
   /* arrows every 1.5 m along the whole route, from where she stood all the way to the door, with a pulse running towards the goal.
      They stay on the floor behind her as she walks, and stay lit when she arrives */
   let n = 0;
-  if (on){
-    /* the path is laid on the floor once, when the goal is set, and stays put; it is only laid again if she wanders well off it */
+  const lane = on && WALKS.find(l => l.to[0] === GOAL.x && l.to[1] === GOAL.z);
+  if (lane){
+    /* the arrows are only ever on the walkways, never on the open board: along the walkway she came in on, pointing back to the crossing,
+       then along the goal's own walkway from the crossing to its door. They do not follow her off the path */
+    const key = GOAL.x + ',' + GOAL.z, here = laneAt(PL.pos.x, PL.pos.z);
+    if (GUIDE.key !== key){ GUIDE.key = key; GUIDE.from = here.lane !== lane ? here.lane : null; }
+    else if (here.lane !== lane && here.d < 2.5 && here.t > 3) GUIDE.from = here.lane;
+    const put = (x, z, yaw, total) => { if (n >= GUIDE.arrows.length) return; const m = GUIDE.arrows[n++]; m.visible = true; m.position.set(x, terrainH(x, z) + 0.16, z); m.rotation.y = yaw;
+      const ph = ((t * 1.1 - total / 9) % 1 + 1) % 1; m.material.opacity = 0.35 + 0.65 * Math.pow(1 - ph, 4); };
+    const C = S.start, F = GUIDE.from; let base = 0;
+    if (F){ const far = F.L - F.gap; for (let d = far; d >= 3.4; d -= 1.5) put(C[0] + F.ux * d, C[1] + F.uz * d, Math.atan2(F.ux, F.uz), far - d); base = far; }
+    for (let d = 3.4; d <= lane.L - lane.gap; d += 1.5) put(C[0] + lane.ux * d, C[1] + lane.uz * d, Math.atan2(-lane.ux, -lane.uz), base + d);
+  } else if (on){
+    /* a place with no walkway: the path is laid on the floor once, when the goal is set, and stays put; it is only laid again if she wanders well off it */
     const key = GOAL.x + ',' + GOAL.z, offPath = GUIDE.route && distToRoute(GUIDE.route, PL.pos.x, PL.pos.z).d > 9;
     if (GUIDE.key !== key || !GUIDE.route || offPath){ GUIDE.key = key; GUIDE.route = guideRoute(); }
     /* the last arrow sits at the door: the doorstep of a bank, or the edge of the core */

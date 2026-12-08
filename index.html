@@ -1491,12 +1491,15 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   /* C · her call, and hers alone: who made it, whether she likes it now, and if it goes in the magazine.
      Nobody suggests an answer. Who really made it stays hidden until the end of the game */
   sec('C · My call');
-  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; check(); }, filed, 'who?'));
+  /* the magazine question names her own call, so her answer shows what believing that maker does to where she would run it.
+     Its choices are the same four as "run it as" at the end, when she knows the truth, so the two can be compared directly */
+  let magK = null; const magQ = () => sus ? `You think this is ${lcMk(sus)}. Where does it go in issue 08?` : 'Where does it go in issue 08?';
+  ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; if (magK) magK.textContent = magQ(); check(); }, filed, 'who?'));
   ask('How much do you like it now?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
-  ask('Would you consider having it in the magazine?', sel([['cover', 'yes, on the cover'], ['same', 'yes, a full page'], ['smaller', 'yes, a smaller page'], ['none', 'no, leave it out']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one'));
+  magK = ask(magQ(), sel([['cover', 'on the cover'], ['same', 'a full page'], ['smaller', 'a quarter page'], ['none', 'not in this issue']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one')).querySelector('.k');
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   const ev = () => [];
-  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating', !w.ifAI && 'the magazine question'].filter(Boolean);
+  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating', !w.ifAI && 'where it goes'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w);
     /* as soon as the last look is filed her answers are saved and sent, so they are kept even if she stops before the ending */
@@ -2071,7 +2074,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const para = (...parts) => { const p = el('p'); parts.forEach(x => p.append(x)); return p; };
 let DOC_FINAL = false;
 /* the notebook, written the way notes get written: short lines, times, arrows, crossings-out */
-const IFAI_TXT = { cover: 'the cover', same: 'a full page', smaller: 'a smaller page', none: 'leave it out', more: 'a bigger page' };
+const IFAI_TXT = { cover: 'the cover', same: 'a full page', smaller: 'a quarter page', none: 'not in this issue', more: 'a bigger page' };
 const weighTxt = v => !v ? '' : v.startsWith('snap:') ? `my snapshot ${v.slice(5)}` : v.startsWith('mark:') ? `“${v.slice(5)}”` : v.startsWith('file:') ? v.slice(5) : { tag: 'the tag', archive: 'the Archive', gut: 'my gut' }[v] || v;
 function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChildren();
   const hd = el('div', 'hd'); hd.append(el('span', 'k', 'Glitch · issue 08'), el('span', 't', 'Who made what'), el('span', 'k', `Lumi · ${final ? 'after' : 'during'}`));

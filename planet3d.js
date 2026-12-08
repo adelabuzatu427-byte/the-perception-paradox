@@ -398,7 +398,8 @@ function holoSign(text, sub, w = 7){ const c = document.createElement('canvas');
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, PATH_M); m.receiveShadow = true; scene.add(m); };
   /* the bank walkways run right up to the doorstep (4.4 m from the middle of the hall) */
-  walk(S.start, S.gal1, 4.5); walk(S.start, S.gal2, 4.5); walk(S.start, S.well, 11.5);
+  /* only two walkways: to the one bank and to the core. The third, which led to an empty spot where no bank stands, is gone */
+  walk(S.start, S.gal1, 4.5); walk(S.start, S.well, 11.5);
   /* a round plate with a glowing rim: one at the crossing, and the same one where she starts, in front of the core */
   const pad = (x, z) => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.3, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x23262c, metalness: 0.85, roughness: 0.32 })); plate.position.set(x, terrainH(x, z) + 0.06, z); plate.receiveShadow = true; scene.add(plate);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.07, 8, 64).rotateX(Math.PI / 2), glow(0xdfe8ff, 1.2)); rim.position.copy(plate.position).add(new V3(0, 0.07, 0)); scene.add(rim); };
@@ -749,7 +750,7 @@ function updateCompass(){ const el = $('#compass'); if (!el) return; if (!GOAL |
    that run from her feet towards it, pulsing forward. They fade out once she is close */
 const GUIDE = { arrows: [], beam: null, ring: null, me: null };
 /* the walkways, as laid above: each runs straight from the crossing to a place and stops `gap` metres short of its middle */
-const WALKS = [[S.gal1, 4.5], [S.gal2, 4.5], [S.well, 11.5]].map(([to, gap]) => { const dx = to[0] - S.start[0], dz = to[1] - S.start[1], L = Math.hypot(dx, dz); return { to, gap, L, ux: dx / L, uz: dz / L }; });
+const WALKS = [[S.gal1, 4.5], [S.well, 11.5]].map(([to, gap]) => { const dx = to[0] - S.start[0], dz = to[1] - S.start[1], L = Math.hypot(dx, dz); return { to, gap, L, ux: dx / L, uz: dz / L }; });
 /* the walkway nearest to a point: which one, how far from its middle line, and how far along it from the crossing */
 function laneAt(x, z){ let best = null; for (const l of WALKS){ const px = x - S.start[0], pz = z - S.start[1], t = clamp(px * l.ux + pz * l.uz, 0, l.L), d = Math.hypot(px - l.ux * t, pz - l.uz * t); if (!best || d < best.d) best = { lane: l, d, t }; } return best; }
 { const sh = new THREE.Shape(); sh.moveTo(0, 0.55); sh.lineTo(0.5, -0.15); sh.lineTo(0.28, -0.15); sh.lineTo(0, 0.2); sh.lineTo(-0.28, -0.15); sh.lineTo(-0.5, -0.15); sh.closePath();

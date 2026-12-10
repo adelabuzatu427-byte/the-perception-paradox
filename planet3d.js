@@ -172,7 +172,7 @@ function buildGallery(def){
   /* a holographic sign turning above the roof, readable from any side */
   const hs = holoSign(def.name.toUpperCase(), '', 9); hs.position.set(0, 12.4, -1.6); P.add(hs);
   ANIM.push(t => { hs.rotation.y = t * 0.25; hs.material.opacity = 0.7 + Math.sin(t * 13) * 0.06; });
-  def.works.forEach((wk, j) => { const x = (j - (def.works.length - 1) / 2) * 4.6, H = Math.min(2.7, 2.6 / wk.ar), W = H * wk.ar, yc = 2.3, src = wk.src || `art/${wk.id}.jpg?v=2`;
+  def.works.forEach((wk, j) => { const x = (j - (def.works.length - 1) / 2) * 4.6, H = Math.min(2.7, 2.6 / wk.ar), W = H * wk.ar, yc = 2.3, src = `art/${wk.id}.jpg?v=2`;
     const tex = ARTLOAD.load(src); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32, roughness: 0.6 })); pic.position.set(x, yc, -6.33); P.add(pic);
     [[0, H / 2 + 0.06, W + 0.24, 0.12], [0, -H / 2 - 0.06, W + 0.24, 0.12], [-W / 2 - 0.06, 0, 0.12, H], [W / 2 + 0.06, 0, 0.12, H]].forEach(([fx, fy, w, h]) => box(w, h, 0.1, FRAME, x + fx, yc + fy, -6.33));

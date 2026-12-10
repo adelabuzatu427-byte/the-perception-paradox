@@ -31,7 +31,7 @@ window.glitchTrack('open');
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
 <script type="module" src="planet3d.js?v=74"></script>
 <script src="layoutdesk.js?v=2"></script>
-<script type="module" src="hall3d.js?v=2"></script>
+<script type="module" src="hall3d.js?v=3"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -204,16 +204,8 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .chg .row{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding-top:8px;border-top:1px solid rgba(214,220,230,.12)}.chg .row:first-of-type{border-top:0;padding-top:0}
 .chg img{width:44px;height:58px;object-fit:cover;object-position:50% 10%;display:block}
 .chg .row div{display:grid;gap:2px;font-size:13px;line-height:1.45;color:#c9ced8}.chg b{color:var(--fg)}.chg .mv{color:var(--ice);font-weight:600}.chg .same{color:var(--muted)}
-/* the second game: the long hall inside the computer. The 3D view fills the window, with a few words on top of it */
-#hallWrap{position:fixed;inset:0;z-index:6;background:#07060d}
+/* the second game: the long hall inside the computer. It is drawn inside #planet, so it wears the same interface as the Archive of the first game */
 #hallCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#hHud{position:absolute;left:16px;top:14px;display:grid;gap:6px;pointer-events:none}#hHud b{font-size:13px;font-weight:700;letter-spacing:.04em}
-#hSeen{display:flex;gap:6px}#hSeen span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:3px;border:1px solid var(--line);color:var(--muted);background:rgba(8,9,13,.7)}#hSeen span.on{border-color:var(--ok);color:var(--ok)}
-#hGoal{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:min(560px,calc(100% - 340px));padding:8px 14px;border-radius:4px;border:1px solid rgba(143,240,255,.4);background:rgba(8,9,13,.8);font-size:13px;font-weight:600;text-align:center;pointer-events:none}
-#hKeys{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:7px 12px;border-radius:4px;background:rgba(8,9,13,.7);border:1px solid var(--line);font-size:11px;color:var(--muted);white-space:nowrap;pointer-events:none}#hKeys kbd{margin-right:2px}
-#hAct{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);padding:11px 18px;border-radius:4px;border:1px solid var(--ice);background:rgba(10,24,30,.92);color:#eafcff;font-weight:700;font-size:13px;letter-spacing:.04em;box-shadow:0 0 24px rgba(143,240,255,.25);white-space:nowrap}
-#hAct.no{border-color:var(--line);color:var(--muted);box-shadow:none;cursor:default}
-@media(max-width:700px){#hGoal{top:64px;max-width:calc(100% - 32px)}#hKeys{display:none}#hAct{bottom:26px}}
 #hView .card,#hCredit .card{width:min(100%,860px)}
 #hView .card{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:24px}
 #hView img{width:100%;max-height:calc(100vh - 110px);object-fit:contain;display:block;background:#0e0f13;border:1px solid rgba(214,220,230,.2)}
@@ -780,13 +772,6 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 </div>
 <div class="bubble" id="bubble" hidden><div class="who">Lumi</div><div id="bubbleText"></div><div class="go">click to continue ▶</div></div>
 <!-- the second game: the long hall she finds inside the computer, the closer look at one picture, and the credit lines -->
-<div id="hallWrap" hidden>
-  <canvas id="hallCanvas" aria-label="The long hall inside the Archive, with the three looks"></canvas>
-  <div id="hHud"><b>Inside the Archive · the long hall</b><div id="hSeen"></div></div>
-  <div id="hGoal"></div>
-  <button id="hAct" type="button" hidden></button>
-  <div id="hKeys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span><kbd>Drag</kbd> look around</span><span><kbd>Shift</kbd> run</span><span><kbd>E</kbd> on a circle</span></div>
-</div>
 <div class="wrap" id="hView" hidden>
   <div class="card"><img id="hViewImg" alt="">
     <div class="side"><span class="eyebrow" id="hViewN"></span><h1 class="silver" id="hViewT"></h1><p>How much do you like this look?</p><div class="hstars" id="hStars"></div><p style="color:var(--muted);font-size:12.5px">Its label is lost. Nobody can tell you yet who made it.</p>
@@ -801,6 +786,8 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 <div id="dive" hidden><div class="tunnel" id="tunnel"></div><div class="bar"></div><div class="t" id="diveText">signal lost</div></div>
 
 <div id="planet" hidden>
+  <!-- the second game draws its long hall here, inside the same interface: the top bar, the Go to label, the key caps and the Archive's speech box are shared -->
+  <canvas id="hallCanvas" aria-label="The long hall inside the Archive, with the three looks" hidden></canvas>
   <canvas id="planetCanvas" aria-label="Planet Glitch at night"></canvas>
   <div id="planetHud"><span><b id="pPlace">Archive memory</b></span><span hidden><b id="pClock">MEMORY</b><b id="pCases">0 / 3</b><b id="pInk">12</b><b id="pKeys">0</b></span><button id="repBtn" type="button">Notebook · R</button></div>
   <canvas id="minimap" width="440" height="300" aria-label="Map of the Archive"></canvas>
@@ -1434,26 +1421,39 @@ function knowingLayout(){ if (!window.LAYDESK) return openRevelation(); const ri
    says who made each one (w.verdict), and then the labels come back: the same desk again (w.after, w.rate3) and the magazine */
 const HALL_MODE = window.GLITCH_MODE === 'hall'; if (HALL_MODE) document.title = 'The Perception Paradox · the long hall';
 let HALL_ON = false, HFLAT = false, HVIEW = null; const HT = { t0: 0, t1: 0, t2: 0, t3: 0 }, hallLook = id => WORKS.find(w => w.id === id);
-function hallHud(near){ $('#hSeen').replaceChildren(...WORKS.map(w => el('span', w.rate1 ? 'on' : '', `${w.title.replace('Atelier ', '')} ${w.rate1 ? '✓' : '·'}`)));
-  const left = WORKS.filter(w => !w.rate1).length; $('#hGoal').textContent = left === WORKS.length ? 'The lost looks hang in this hall. Stand on the circle in front of one to see it up close.' : left ? `${left} more ${left === 1 ? 'look' : 'looks'} to see. Stand on its circle.` : 'You have seen all three. Go to the layout desk at the end of the hall.';
-  const b = $('#hAct'); if (near === undefined) near = window.HALL && HALL.near; b.hidden = !near; if (!near) return; const key = COARSE_T ? 'Tap' : 'E';
-  b.classList.toggle('no', near.kind === 'desk' && near.locked);
-  b.textContent = near.kind === 'look' ? `${key} · ${hallLook(near.id).rate1 ? 'look again at' : 'look closer at'} ${near.title}` : near.locked ? 'See all three looks first' : `${key} · open the layout`; }
+/* the hall wears the Archive's interface from the first game: the place in the top bar, the key caps at the bottom
+   (they turn into the E prompt on a circle), the Go to label with its arrow, and the Archive's speech box */
+const HALL_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Shift'], 'run'], [['Drag'], 'look']]; let HALL_OVER = false;
+function hallHud(near){ $('#pPlace').textContent = `Archive memory · the long hall · ${WORKS.filter(w => w.rate1).length} / ${WORKS.length} seen`;
+  if (near === undefined) near = window.HALL && HALL.near; const box = $('#planetHint'), act = $('#actBtn');
+  const label = !near ? null : near.kind === 'look' ? `${hallLook(near.id).rate1 ? 'look again at' : 'look closer at'} ${near.title}` : near.locked ? '' : 'open the layout';
+  if (label == null){ act.hidden = true; if (COARSE_T) plainHint(box, 'left thumb to walk · drag to look'); else keyHint(box, HALL_KEYS); return; }
+  if (!label){ act.hidden = true; plainHint(box, 'see all three looks first'); return; }
+  if (COARSE_T){ plainHint(box, label); act.textContent = `${label[0].toUpperCase()}${label.slice(1)} ▶`; act.hidden = false; } else { act.hidden = true; keyHint(box, [[['E'], label]], true); } }
+/* the Go to label: the next look she has not seen, then the layout desk. Same words and arrow as in the Archive */
+function hallCompass(){ if (HALL_OVER) return; requestAnimationFrame(hallCompass); const c = $('#compass'); if (!HALL_ON || HALL.paused){ c.hidden = true; return; }
+  const next = WORKS.find(w => !w.rate1), t = HALL.targets.find(x => next ? x.id === next.id : x.kind === 'desk'), [px, pz] = HALL.pos, dx = t.x - px, dz = t.z - pz, d = Math.hypot(dx, dz);
+  if (d < 1.9){ c.hidden = true; return; } const y = HALL.yaw; let ang = Math.atan2(-Math.sin(y), -Math.cos(y)) - Math.atan2(dx, dz); ang = Math.atan2(Math.sin(ang), Math.cos(ang));
+  c.hidden = false; $('#compassArrow').setAttribute('transform', `rotate(${(ang * 180 / Math.PI).toFixed(1)} 12 12)`); $('#compassText').textContent = `Go to: ${next ? next.title : 'the layout desk'} · ${Math.round(d)} m`; }
 function hallAct(t){ if (t.kind === 'look') return hallView(hallLook(t.id)); if (t.locked) return toast('See all three looks first. Their circles are along the hall.'); hallDesk(); }
-function enterHall(){ $('#hallWrap').hidden = false; HT.t0 = Date.now(); window.glitchTrack('entered the hall'); hallHud(null);
-  const go = () => { if (HALL_ON || HFLAT) return; HALL_ON = true; HALL.start({ canvas: $('#hallCanvas'), looks: WORKS.map(w => ({ id: w.id, title: w.title, src: w.src })), onNear: hallHud, onAct: hallAct }); hallHud(null); };
+function hallLeave(){ HALL_OVER = true; if (HALL_ON) HALL.stop(); $('#planet').hidden = true; $('#lumi').hidden = true; $('#compass').hidden = true; document.body.classList.remove('planet'); }
+function enterHall(){ HT.t0 = Date.now(); window.glitchTrack('entered the hall');
+  /* the same screen as the Archive, with the hall drawn in it instead of the planet. The notebook, the map and the help call belong to the first game */
+  document.body.classList.add('planet'); $('#planetCanvas').hidden = true; $('#hallCanvas').hidden = false; $('#callTab').hidden = true; $('#repBtn').hidden = true; $('#minimap').hidden = true; $('#planet').hidden = false; hallHud(null);
+  const go = () => { if (HALL_ON || HFLAT) return; HALL_ON = true; HALL.start({ canvas: $('#hallCanvas'), looks: WORKS.map(w => ({ id: w.id, title: w.title, src: w.src })), onNear: hallHud, onAct: hallAct }); hallHud(null); requestAnimationFrame(hallCompass);
+    lumiSay([['Lumi. You’re inside my memory.'], ['The three looks hang in this hall. Their labels are lost: nobody can tell you who made them.'], [`Stand on the circle in front of a look, then ${COARSE_T ? 'tap the button' : 'press E'} to see it up close.`], ['When you have seen all three, lay out the issue at the desk at the end of the hall.']]); };
   if (window.HALL) go(); else addEventListener('hallready', go, { once: true });
   /* if the 3D hall cannot load on this device, the looks are shown one after the other instead, and the game goes on */
-  setTimeout(() => { if (!HALL_ON){ HFLAT = true; $('#hallWrap').hidden = true; hallFlat(); } }, 9000); }
-$('#hAct').addEventListener('click', () => { if (window.HALL) HALL.act(); });
+  setTimeout(() => { if (!HALL_ON){ HFLAT = true; hallLeave(); hallFlat(); } }, 9000); }
 function hallFlat(){ const n = WORKS.find(w => !w.rate1); if (n) hallView(n); else hallDesk(); }
 function hallView(w){ HVIEW = w; w.views = (w.views || 0) + 1; if (!w.entered){ w.entered = true; window.glitchTrack(`looked at ${w.title}`); } if (HALL_ON) HALL.paused = true;
   $('#hViewImg').src = w.src; $('#hViewImg').alt = w.title; $('#hViewT').textContent = w.title; $('#hViewN').textContent = `Look ${WORKS.indexOf(w) + 1} of ${WORKS.length}`; $('#hViewBtn').textContent = HFLAT ? 'Next' : 'Back to the hall'; hallStars(); $('#hView').hidden = false; }
 function hallStars(){ const S = $('#hStars'); S.replaceChildren(); for (let i = 1; i <= 5; i++){ const b = el('button', i <= (HVIEW.rate1 || 0) ? 'on' : '', '★'); b.type = 'button'; b.setAttribute('aria-label', `${i} of 5`); b.addEventListener('click', () => { HVIEW.rate1 = i; hallStars(); }); S.append(b); } $('#hViewBtn').disabled = !HVIEW.rate1; }
-$('#hViewBtn').addEventListener('click', () => { if (!HVIEW || !HVIEW.rate1) return; $('#hView').hidden = true; const w = HVIEW; HVIEW = null; if (HFLAT) return hallFlat(); HALL.setSeen(w.id); HALL.paused = false; hallHud(); });
+$('#hViewBtn').addEventListener('click', () => { if (!HVIEW || !HVIEW.rate1) return; $('#hView').hidden = true; const w = HVIEW; HVIEW = null; if (HFLAT) return hallFlat(); HALL.setSeen(w.id); HALL.paused = false; hallHud();
+  if (WORKS.every(x => x.rate1) && !HT.told){ HT.told = true; lumiSay([['That’s all three. The layout desk is at the end of the hall.']]); } });
 function hallDesk(){ if (HALL_ON) HALL.paused = true; HT.t1 = Date.now(); window.glitchTrack('reached the layout desk');
   LAYDESK.open({ mode: 'blind', clock: '05:05', looks: deskLooks(() => ({ place: null })),
-    done: (ls, sec) => { LAID = true; LAYT.blind = sec; ls.forEach(l => { const w = hallLook(l.id); w.before = l.place; w.beforeMoves = l.moves; }); window.glitchTrack('layout saved'); if (HALL_ON) HALL.stop(); $('#hallWrap').hidden = true; hallCredit(); } }); }
+    done: (ls, sec) => { LAID = true; LAYT.blind = sec; ls.forEach(l => { const w = hallLook(l.id); w.before = l.place; w.beforeMoves = l.moves; }); window.glitchTrack('layout saved'); hallLeave(); hallCredit(); } }); }
 function hallCredit(){ HT.t2 = Date.now(); const R = $('#hCreditRows'); R.replaceChildren();
   const gate = () => { const n = WORKS.filter(w => w.verdict).length; $('#hCreditBtn').disabled = n < WORKS.length; $('#hCreditNeed').textContent = n < WORKS.length ? `credited ${n} of ${WORKS.length}` : ''; };
   WORKS.forEach(w => { const row = el('div', 'hcrow'), im = el('img'), d = el('div'), g = el('div', 'hmk'); im.src = w.src; im.alt = w.title; im.draggable = false; d.append(el('b', null, w.title));
@@ -1525,7 +1525,7 @@ async function callArchive(){
   else if (pick === 'map'){ MINI.ready = true; MINI.on = true; lumiSay([['Top left. You’re the arrow.'], ['Squares are the works. Filled ones are done. M hides it.']], back); }
   else back(); }
 $('#callTab').addEventListener('click', callArchive);
-addEventListener('keydown', e => { if (e.code !== 'KeyQ' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#planet').hidden || document.body.classList.contains('nbq')) return; e.preventDefault(); callArchive(); });
+addEventListener('keydown', e => { if (e.code !== 'KeyQ' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#planet').hidden || HALL_MODE || document.body.classList.contains('nbq')) return; e.preventDefault(); callArchive(); });
 function updateGoal(){ if (!IN_PLANET) return; const S = PLANET.sites;
   if (STATE.restore){ PLANET.setGoal({ x: S.well[0], z: S.well[1], name: 'The core' }); return; }
   if (!TRUST.guide){ PLANET.setGoal(null); return; }
@@ -1652,7 +1652,7 @@ function openClaims(done){ window.glitchTrack('reached the Archive’s answers')
   btn.onclick = () => { if (split.some(w => w.switched == null)) return;
     WORKS.forEach(w => { if (w.switched == null) w.switched = false; w.verdict = w.switched ? w.archiveSaid : w.filedVerdict; });
     TRUST.accepted = WORKS.filter(w => w.switched).length; $('#claims').hidden = true; if (window.PLANET) PLANET.locked = false; done(); }; }
-$('#actBtn').addEventListener('click', () => { if (window.PLANET) PLANET.act(); });
+$('#actBtn').addEventListener('click', () => { if (HALL_MODE){ if (window.HALL) HALL.act(); return; } if (window.PLANET) PLANET.act(); });
 /* dawn: she judges the future, then learns what Lumi was doing */
 async function openFuture(){ $('#dawn').hidden = true;
   TRUST.future = await choose('The Archive asks', 'Do you want this future?', [{ label: 'I want it', value: 'want' }, { label: 'Not like this', value: 'unsure' }, { label: 'I don’t', value: 'reject' }]);

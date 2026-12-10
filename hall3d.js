@@ -123,5 +123,7 @@ window.HALL = {
     if (TARGETS.filter(x => x.kind === 'look').every(x => x.seen)){ const d = TARGETS.find(x => x.kind === 'desk'); d.locked = false; drawDesk(true); } if (NEAR && CB.onNear) CB.onNear(pub(NEAR)); },
   get paused(){ return S.paused; }, set paused(v){ S.paused = !!v; if (v){ Object.keys(K).forEach(k => delete K[k]); JOY.x = JOY.y = 0; } else last = performance.now(); },
   /* for testing by hand in the console */
+  /* for the page's Go to label: where she is, which way the camera looks, and where the circles are */
+  get yaw(){ return CAM.yaw; }, get targets(){ return TARGETS.map(t => ({ kind: t.kind, id: t.id, x: t.pos.x, z: t.pos.z })); },
   teleport(x, z, yaw){ PL.pos.set(x, 0, z); PL.vel.set(0, 0, 0); if (yaw != null) CAM.yaw = yaw; }, get near(){ return pub(NEAR); }, get pos(){ return [PL.pos.x, PL.pos.z]; } };
 window.dispatchEvent(new Event('hallready'));

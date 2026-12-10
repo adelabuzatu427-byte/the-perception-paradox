@@ -1330,7 +1330,11 @@ const toolsFor = w => TOOLS.filter(t => (!t.hide || (t.k === 'history' && w.verd
 /* every mark shows under the loupe or the grain; marks written for the old tools move to the nearest of the two */
 const MARK_TOOL = { loupe: 'loupe', mirror: 'loupe', light: 'grain', edges: 'grain', grain: 'grain' };
 const TURNS = { 'garment-0': 8, 'garment-4': 8, 'environment-4': 8 }, angleSrc = (w, a) => a ? `art/t/${w.id}-${a + 1}.jpg?v=2` : w.src;
-const HIST = { 'garment-4': ['garment', 4], 'environment-4': ['environment', 4] }, histSrc = (cat, l) => `art/${cat}-${l}.jpg`;
+/* a look that is one step of a series: [series, which step this look is, the last step]. The slider opens once the look is filed, and walks the whole series.
+   The team's two shoots are series: the floral look is step 0 of 4 pictures, the chrome portrait is step 2 of 6. So every picture the team made is in the game */
+const HIST = { 'garment-4': ['garment', 4], 'environment-4': ['environment', 4], 'bloom-0': ['bloom', 0, 3], 'drip-2': ['drip', 2, 5] };
+const HIST_TEAM = { bloom: l => `art/team/bloom-${l + 1}.webp`, drip: l => `art/team/chrome-${l + 1}.webp` };
+const histSrc = (cat, l) => HIST_TEAM[cat] ? HIST_TEAM[cat](l) : `art/${cat}-${l}.jpg`, histMax = w => (HIST[w.id] && HIST[w.id][2]) || 4;
 const BACK = { 'garment-0': ['The straps are sewn into the back panel.', 50, 27, 'loupe'], 'garment-4': ['A hand-tied halter on a generated back.', 50, 19, 'loupe'], 'environment-4': ['She turns. The room does not.', 82, 30, 'edges'] };
 const XR_SAW = [['sketch', 'the same photograph, nothing added'], ['noise', 'machine noise, no photograph'], ['mixed', 'a photograph, with parts added on top'], ['unsure', 'couldn’t tell']], XR_TRUE = { human: 'sketch', ai: 'noise', both: 'mixed' };
 const HIST_SAW = [['start', 'where it started'], ['middle', 'somewhere in the middle'], ['end', 'where it ended up'], ['unsure', 'can’t tell']];
@@ -2086,7 +2090,7 @@ function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !==
     /* turn: she drags it round, an eighth of a turn at a time. Whatever side she leaves it on, the other tools then look at that side */
     if (INS.tool === 'turn' && INS.drag && TURNS[w.id]){ const a = ((INS.drag.a + Math.round((e.clientX - INS.drag.x) / (rc.width / 5))) % 8 + 8) % 8; if (a !== INS.angle) turnTo(a); }
     /* versions: the five the Archive holds, laid left to right. She says where this one sits once she has seen most of them */
-    if (INS.tool === 'history' && HIST[w.id] && !w.verdict){ const l = Math.min(4, Math.floor(Math.max(0, INS.last[0] / rc.width) * 5)); if (l !== INS.level){ INS.level = l; INS.hseen.add(l); setView(); if (!w.histLooked){ w.histLooked = true; note(w, 'looked through its five versions'); } }
+    if (INS.tool === 'history' && HIST[w.id] && !w.verdict){ const l = Math.min(histMax(w), Math.floor(Math.max(0, INS.last[0] / rc.width) * (histMax(w) + 1))); if (l !== INS.level){ INS.level = l; INS.hseen.add(l); setView(); if (!w.histLooked){ w.histLooked = true; note(w, 'looked through its versions'); } }
       if (INS.hseen.size >= 4 && !w.histSaw && !w.verdict && !INS.ask) insAsk('Where does this one sit in the series?', HIST_SAW, v => { w.histSaw = v; note(w, `series: ${HIST_SAW.find(x => x[0] === v)[1]}`); insStatus('Noted.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); } };
   pic.onpointermove = move; pic.onpointerdown = e => { try { pic.setPointerCapture(e.pointerId); } catch (_) {} if (INS.tool === 'turn') INS.drag = { x: e.clientX, a: INS.angle }; move(e); }; pic.onpointerup = () => { if (INS) INS.drag = null; }; pic.onpointerleave = () => { pic.classList.remove('on'); if (INS){ INS.last = null; INS.drag = null; } };
   $('#inspect').hidden = false; let t0 = performance.now(); const tick = now => { if (!INS || $('#inspect').hidden) return; const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; insTick(dt); INS.raf = requestAnimationFrame(tick); }; INS.raf = requestAnimationFrame(tick); INS.ready = true; }
@@ -2141,12 +2145,12 @@ function snap(){ const I = INS; if (!I) return; const w = I.w; if (scopeLocked(w
   if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
 /* the Human–AI slider, from the Perception Paradox exhibition. Once a work is filed she sees its whole series, from the human
    original (level 0) to AI-assisted variation 4, picks the level she likes best and rates it on creativity, authenticity and visual appeal */
-const LEVEL_TXT = ['Original (Human-created)', 'AI-assisted Variation 1', 'AI-assisted Variation 2', 'AI-assisted Variation 3', 'AI-assisted Variation 4'];
+const LEVEL_TXT = ['Original (Human-created)', 'AI-assisted Variation 1', 'AI-assisted Variation 2', 'AI-assisted Variation 3', 'AI-assisted Variation 4', 'AI-assisted Variation 5'];
 const RATE_K = [['creativity', 'Creativity'], ['authenticity', 'Authenticity'], ['appeal', 'Visual appeal']];
 function buildSlider(w){ const old = $('#iStage .hslide'); if (old) old.remove(); if (!HIST[w.id] || !w.verdict) return;
   const S = w.slider = w.slider || { seen: [], cur: null, fav: null, creativity: 0, authenticity: 0, appeal: 0 };
   const p = el('div', 'hslide'); p.hidden = true;
-  p.innerHTML = `<span class="eyebrow">Human–AI slider</span><div class="hd"><b class="lv">0</b><span class="ln"></span></div><input type="range" min="0" max="4" step="1" aria-label="from human to AI"><div class="ticks"><span>00</span><span>01</span><span>02</span><span>03</span><span>04</span></div><button type="button" class="fav"></button><span class="hint">Choose a favourite first, then rate it here.</span>${RATE_K.map(([k, n]) => `<div class="rt" data-k="${k}"><span>${n}</span><div>${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')}<span class="hint2">1 = very low · 5 = very high</span>`;
+  p.innerHTML = `<span class="eyebrow">Human–AI slider</span><div class="hd"><b class="lv">0</b><span class="ln"></span></div><input type="range" min="0" max="${histMax(w)}" step="1" aria-label="from human to AI"><div class="ticks">${Array.from({ length: histMax(w) + 1 }, (_, i) => `<span>0${i}</span>`).join('')}</div><button type="button" class="fav"></button><span class="hint">Choose a favourite first, then rate it here.</span>${RATE_K.map(([k, n]) => `<div class="rt" data-k="${k}"><span>${n}</span><div>${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')}<span class="hint2">1 = very low · 5 = very high</span>`;
   $('#iStage').appendChild(p);
   const rg = p.querySelector('input'); rg.addEventListener('input', () => setLevel(+rg.value)); rg.addEventListener('keydown', e => e.stopPropagation());
   p.querySelector('.fav').addEventListener('click', () => { if (INS.level == null) return; S.fav = INS.level; note(w, `slider: favourite is level ${S.fav}`); syncSlider(); });
@@ -2160,7 +2164,7 @@ function buildPattern(w){ const old = $('#iStage .pslide'); if (old) old.remove(
   p.append(el('b', 'q', 'What do the pieces tell you?'));
   const opts = el('div', 'opts'); PAT_SAW.forEach(([v, label]) => { const b = el('button', w.patSaw === v ? 'on' : null, label); b.type = 'button'; b.addEventListener('click', () => { if (w.verdict) return; w.patSaw = v; note(w, `deconstructed: ${label}`); opts.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); insStatus('Noted on your page.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); opts.append(b); });
   p.append(opts); $('#iStage').appendChild(p); }
-function setLevel(l){ const I = INS; if (!I || !I.w.slider) return; I.level = Math.max(0, Math.min(4, l)); I.w.slider.cur = I.level; if (!I.w.slider.seen.includes(I.level)) I.w.slider.seen.push(I.level); setView(); syncSlider(); }
+function setLevel(l){ const I = INS; if (!I || !I.w.slider) return; I.level = Math.max(0, Math.min(histMax(I.w), l)); I.w.slider.cur = I.level; if (!I.w.slider.seen.includes(I.level)) I.w.slider.seen.push(I.level); setView(); syncSlider(); }
 function syncSlider(){ const I = INS, p = $('#iStage .hslide'); if (!I || !p || !I.w.slider) return; const S = I.w.slider, l = I.level == null ? 0 : I.level, me = HIST[I.w.id][1];
   if (!S.seen.includes(l)) S.seen.push(l);
   p.querySelector('.lv').textContent = l; const ln = p.querySelector('.ln'); ln.replaceChildren(LEVEL_TXT[l]); if (l === me) ln.append(el('i', 'me', 'this work'));
@@ -2191,7 +2195,7 @@ function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unl
   if (pat && INS.angle){ INS.angle = 0; INS.sideHint = false; }
   if (!hist && INS.level != null){ INS.level = null; } if (hist && HIST[w.id] && w.verdict){ INS.level = w.slider && w.slider.cur != null ? w.slider.cur : HIST[w.id][1]; } { const hs = $('#iStage .hslide'); $('#iStage').classList.toggle('withslide', !!hs && hist); if (hs){ hs.hidden = !hist; if (hist) syncSlider(); } } if ((cmp || xr || hist) && INS.angle){ INS.angle = 0; INS.sideHint = false; }
   INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); cmpPicker(cmp); INS.pic.classList.toggle('plain', turn || hist); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
-  if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l < 5; l++) new Image().src = histSrc(HIST[w.id][0], l);
+  if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l <= histMax(w); l++) new Image().src = histSrc(HIST[w.id][0], l);
   if (INS.ask) return;
   /* every tool says what it does the moment she picks it: its name, what it shows, then how to use it */
   const snapTip = INS.ready && SNAP_TOOLS.includes(k) && !w.verdict ? ' Press P to keep what you see in your notebook.' : ''; if (snapTip) SNAP.hinted = true;
@@ -2199,7 +2203,7 @@ function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unl
   else if (k === 'grain') insStatus('Grain: shows the texture of the surface. Move it over fabric or skin to see how even or uneven it is.' + snapTip);
   else if (cmp) insStatus(INS.ref ? `Compare: puts another look beside this one. Drag across the picture: left is this look, right is ${INS.ref[1]}. Pick a different look at the top.` : 'Compare: puts another look beside this one. There is no other look to compare with here.');
   else if (turn) insStatus(TURNS[w.id] ? 'Turn: shows the look from eight sides. Drag left or right (or ← →), stop on a side, then use any tool there.' : 'Turn: shows the look from other sides. The Archive has only one side of this one.');
-  else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
+  else if (hist){ syncSlider(); insStatus(`Human–AI slider: from the human original to AI-assisted variation ${histMax(w)}. Choose your favourite, then rate it (← → to slide).`); }
   else if (pat) insStatus('Deconstruct: shows the flat pattern pieces the garment was cut from. Move the lens over the garment.' + snapTip);
   else if (xr) insStatus(w.xrayLeft === 0 ? 'X-ray: shows what lies under the surface. It is flat for this picture.' : 'X-ray: shows what lies under the surface. Move it where you want to look. The battery lasts a few seconds.' + snapTip);
   /* the line lights up for a moment when it changes, so the explanation is noticed */
@@ -2472,7 +2476,7 @@ function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChil
       /* what was really under it, and where it really sat in its series */
       if (w.patSaw){ const t = { human: 'cut', ai: 'gen', both: 'mixed' }[w.maker], lab = v => PAT_SAW.find(x => x[0] === v)[1]; ln(el('span', 'k', 'deconstructed: '), `I read ${lab(w.patSaw)}. `, el('span', w.patSaw === 'unsure' ? 'k' : w.patSaw === t ? 'ok' : 'no', w.patSaw === t ? '✓' : `it was ${lab(t)}`)); }
       if (w.xraySaw){ const t = XR_TRUE[w.maker], lab = v => XR_SAW.find(x => x[0] === v)[1]; ln(el('span', 'k', 'x-ray: '), `I saw ${lab(w.xraySaw)}. `, el('span', w.xraySaw === 'unsure' ? 'k' : w.xraySaw === t ? 'ok' : 'no', w.xraySaw === t ? '✓' : `under it: ${lab(t)}`)); }
-      if (w.histSaw && HIST[w.id]){ const me = HIST[w.id][1], t = me === 0 ? 'start' : me === 4 ? 'end' : 'middle', lab = v => HIST_SAW.find(x => x[0] === v)[1]; ln(el('span', 'k', 'its series: '), `I said ${lab(w.histSaw)}. `, el('span', w.histSaw === 'unsure' ? 'k' : w.histSaw === t ? 'ok' : 'no', me === 0 ? 'it was the original' : `it was variation ${me}, AI-assisted`)); } }
+      if (w.histSaw && HIST[w.id]){ const me = HIST[w.id][1], t = me === 0 ? 'start' : me === histMax(w) ? 'end' : 'middle', lab = v => HIST_SAW.find(x => x[0] === v)[1]; ln(el('span', 'k', 'its series: '), `I said ${lab(w.histSaw)}. `, el('span', w.histSaw === 'unsure' ? 'k' : w.histSaw === t ? 'ok' : 'no', me === 0 ? 'it was the original' : `it was variation ${me}, AI-assisted`)); } }
     if (pinned.length) ln(el('span', 'k', 'pinned: '), pinned.map(f => f.name).join(', '));
     if (w.lumiNote && final) ln(el('span', 'k', 'Archive was '), el('span', LUMI_TRUE ? 'ok' : 'no', LUMI_TRUE ? 'right.' : 'wrong, and sure of it.'));
     if (w.gut) ln(el('span', 'k', 'first look: '), `${MAKER_TXT[w.gut]}${w.rate1 ? ` · ${'★'.repeat(w.rate1)}${'☆'.repeat(5 - w.rate1)}` : ''}`);

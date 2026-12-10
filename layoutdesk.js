@@ -152,7 +152,7 @@ function render(){ const K = knowing();
   $('.stept').textContent = K ? 'Now you know who made them. Keep your layout or change it, and rate each look.' : 'Lay out the issue. Drag each look onto the cover or a page, or leave it out.';
   $('.need').textContent = K ? (placed < LOOKS.length ? `placed ${placed}/${LOOKS.length} · ` : '') + `rated ${rated}/${LOOKS.length}` : `placed ${placed}/${LOOKS.length}`;
   $('#goBtn').textContent = K ? 'Print issue 08 ▶' : 'Save the layout ▶'; $('#goBtn').disabled = !ready();
-  $('.st').textContent = K ? `labels restored · printer waiting · ${moved} of ${LOOKS.length} looks moved since you knew` : `issue-08 · ${placed} of ${LOOKS.length} looks placed · maker forms: not received`; }
+  $('.st').textContent = K ? `labels restored · printer waiting · ${moved} of ${LOOKS.length} looks moved since you knew` : `issue-08 · ${placed} of ${LOOKS.length} looks placed · maker forms: sealed`; }
 
 function dragEnd(){ $('#ghost').hidden = true; $('#app').classList.remove('dragging'); $$('.slot.over').forEach(s => s.classList.remove('over')); }
 const slotAt = (x, y) => { const e = R.elementFromPoint(x, y); return (e && e.closest && e.closest('[data-slot]')) || null; };

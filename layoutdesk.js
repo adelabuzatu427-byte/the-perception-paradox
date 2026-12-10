@@ -105,7 +105,7 @@ const HTML = `<div id="stage"><div id="app">
       <div class="ph">Not in this issue</div><div class="slot out" data-slot="none" tabindex="0"><span class="sl">Drop a look here to leave it out</span></div></aside>
     <main class="canvas"><div class="spread">
       <div class="page cover slot" data-slot="cover" tabindex="0"><div class="scrim"></div><div class="mast">GLITCH</div><div class="iss">Issue 08 · the future issue</div><span class="sl">Cover<small>drop a look here</small></span><div class="lines"><b>The new couture</b><span class="ccred"></span></div><span class="pn">01</span></div>
-      <div class="page"><div class="kick">Issue 08 · the looks</div><div class="hdl">The new couture</div><div class="sf">Lace, drape and red silk: the looks for the season ahead.</div>
+      <div class="page"><div class="kick">Issue 08 · the looks</div><div class="hdl">The new couture</div><div class="sf">Chrome, flowers and bare skin: the looks for the season ahead.</div>
         <div class="slot full" data-slot="full" tabindex="0"><span class="sl">Full page<small>drop a look here</small></span></div>
         <div class="slot quarter" data-slot="quarter" tabindex="0"><span class="sl">Quarter page<small>drop here</small></span></div>
         <div class="cols2"><p>Couture has always been a promise about time: hours of a hand, kept in cloth. This season the promise is harder to read. A seam can be drawn by a person, by a machine, or by both at once, and on the page they sit side by side.</p><p>We asked three ateliers for one finished look each and gave them the same brief. What came back is on these pages. Look first. The credit lines come after.</p></div><span class="pn">07</span></div>

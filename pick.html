@@ -29,8 +29,8 @@ window.glitchTrack('open');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=74"></script>
-<script src="layoutdesk.js?v=2"></script>
+<script type="module" src="planet3d.js?v=75"></script>
+<script src="layoutdesk.js?v=3"></script>
 <script type="module" src="hall3d.js?v=4"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
@@ -768,7 +768,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
     <div class="tools"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="cols">
       <aside class="pages"><div class="ph">Pages</div><div class="pgs" id="pgs"></div><div class="ph">Links · 3 assets</div><div class="links" id="links"></div></aside>
-      <main class="canvas"><div class="spread"><div class="page" id="pageL"><div class="kick">Issue 08 · the future issue</div><div class="hdl">The new couture</div><div class="sf">Lace, drape and red silk: the looks for the season ahead.</div><div class="figs" id="figsL"></div><div class="cols2" id="bodyL"></div><span class="pn">06</span></div><div class="page" id="pageR"><div class="art" id="artR"></div><div class="cap" id="capR"></div><span class="hl"></span><span class="pn">07</span></div></div></main>
+      <main class="canvas"><div class="spread"><div class="page" id="pageL"><div class="kick">Issue 08 · the future issue</div><div class="hdl">The new couture</div><div class="sf">Chrome, flowers and bare skin: the looks for the season ahead.</div><div class="figs" id="figsL"></div><div class="cols2" id="bodyL"></div><span class="pn">06</span></div><div class="page" id="pageR"><div class="art" id="artR"></div><div class="cap" id="capR"></div><span class="hl"></span><span class="pn">07</span></div></div></main>
       <aside class="props"><div class="ph">Asset</div><div id="apName" class="v">—</div><div class="ph">Maker · declared on the form</div><div id="apMaker" class="chip" data-m="human">—</div><div class="ph">Process folder</div><div id="apProc" class="v">7 files · sketches, timelog, layers</div><div class="ph">Placed</div><div id="apPlaced" class="v">—</div><div class="ph">Credit line</div><div id="apCred" class="v">—</div><div class="ph">Disclosure</div><div class="v">policy 4.2 · no unverified label in print</div></aside>
     </div>
     <div class="st" id="appStatus">saved · tag table OK · artist folders online</div>
@@ -873,7 +873,9 @@ const CATS_ALL = [
     works: [['garment-0', 'Lookbook A · the green dress', 'ai'], ['lilac-0', 'Lookbook B · the lilac set', 'human']] },
   /* Kas's gowns: his three finished looks (level 3: generated, but held to his own hand sketches step by step), the ones with the most process behind them */
   { key: 'GOWN', name: 'The Atelier', tip: 'Three finished looks. Read their files, and see how each one was made.',
-    works: [['garment-0', 'Atelier A', 'ai'], ['lilac-0', 'Atelier B', 'human'], ['gown-mermaid', 'Atelier C', 'both']] },
+    /* the three looks are the team's own artworks: a generated face (visage), a photographed look (bloom-0), and a photograph with AI chrome added (drip-2).
+       Before these, the looks were garment-0, lilac-0 and gown-mermaid; their marks and files are still below, unused */
+    works: [['visage', 'Atelier A', 'ai'], ['bloom-0', 'Atelier B', 'human'], ['drip-2', 'Atelier C', 'both']] },
   { key: 'ENVIRONMENT', name: 'Environment', tip: 'Count the lights. Generated rooms are lit from nowhere.',
     works: [['room-a', 'Environment · Colour & Light', 'human'], ['room-b', 'Environment · Threads & Texture', 'ai'], ['environment-4', 'Environment · the white room', 'both']] },
   { key: 'ILLUSTRATION', name: 'Fashion illustration', tip: 'Look at the hands and the pen lines. A person’s line hesitates and overlaps; a machine’s is smooth everywhere, and the hands go strange.',
@@ -888,7 +890,22 @@ const ORDER = ['GOWN'];
 const CATS = ORDER.map(k => CATS_ALL.find(c => c.key === k));
 /* works that are not the slider's figure get their own marks, written from what is in the picture: [text, x %, y %, tool].
    Three or four for the true maker, two for each of the others (the Archive's fake is drawn from those) */
+/* the team's pictures are .webp files in art/team; every other work is art/<id>.jpg */
+const TEAM_SRC = { 'visage': 'art/team/visage.webp', 'bloom-0': 'art/team/bloom-1.webp', 'drip-2': 'art/team/chrome-3.webp' };
 const SPEC = {
+  /* the team's three looks: marks written from what is really in each picture */
+  /* Atelier A, the front-facing chrome face: generated from start to end */
+  'visage': { ai: [['The skin on the forehead is a maze of tiny lines, not pores.', 50, 17, 'grain'], ['The eyebrows are made of scales, not hairs.', 34, 37, 'loupe'], ['Left and right mirror each other, line for line.', 50, 30, 'loupe'],
+      ['The chrome threads sink into the skin and come out again with no join.', 30, 55, 'loupe'], ['Under the grain, skin and metal are made of the same smooth stuff.', 62, 62, 'grain']],
+    human: [['Metal wire, bent and glued on by hand, stud by stud.', 68, 30, 'loupe'], ['A real hairline, combed back wet.', 50, 5, 'loupe']], both: [['A real portrait, with the chrome drawn over it later.', 50, 76, 'loupe'], ['Real eyes in a face that a machine smoothed.', 62, 43, 'grain']] },
+  /* Atelier B, the floral two-piece: a photograph of a sewn look, nothing added */
+  'bloom-0': { human: [['Stray hairs cross her forehead, each one going its own way.', 78, 12, 'loupe'], ['The print bends and breaks where the fabric is gathered at the strap.', 30, 24, 'loupe'], ['A thin drawstring hangs at the edge of the skirt, knotted by hand.', 4, 62, 'loupe'],
+      ['Skin with freckles and a little shine: no two patches alike.', 62, 28, 'grain'], ['The cloth has a weave under the grain, and the print sits in it.', 38, 82, 'grain']],
+    ai: [['The flowers repeat across the skirt like a stamp.', 30, 86, 'grain'], ['Her arm disappears behind her with no elbow.', 82, 56, 'loupe']], both: [['A photographed body in a print that a machine drew.', 45, 42, 'grain'], ['Real braids, with strands too smooth to be hair.', 90, 30, 'loupe']] },
+  /* Atelier C, the chrome portrait: a photograph (the ear cuffs are real metal) with liquid chrome added on the skin by AI */
+  'drip-2': { both: [['The ear cuffs throw a hard reflection of the studio lights: real metal, photographed.', 18, 34, 'loupe'], ['The chrome on the cheek casts no shadow on the skin under it.', 40, 40, 'loupe'], ['Each drip ends in the same perfect bead, like a rule repeated.', 46, 47, 'loupe'],
+      ['The skin has pores and uneven shine: a real face under the lines.', 62, 50, 'grain'], ['Under the grain the added chrome is smooth as glass, with none of the scratches the ear cuffs have.', 33, 78, 'grain']],
+    human: [['Liquid metal, piped onto the skin by a make-up artist.', 42, 36, 'loupe'], ['A real chain lying on the knit, heavy enough to dent it.', 36, 80, 'grain']], ai: [['A face that never sat in front of a camera.', 60, 38, 'loupe'], ['The knit of the collar repeats like a tile.', 45, 72, 'grain']] },
   /* Kas's gowns: marks written from what is really in each picture */
   'gown-mermaid': { both: [['The seams curve down the skirt along the panel lines of his sketch.', 56, 70, 'grain'], ['The ruching on the bodice melts into itself: generated cloth.', 52, 40, 'loupe'], ['Her fingers rest on fabric that has no edge under them.', 43, 50, 'loupe'], ['The train is one smooth sweep, no seam where it meets the floor.', 24, 86, 'grain'], ['Under the grain the red has no weave at all: one flat, generated surface.', 60, 47, 'grain']],
     human: [['Each fold pinned by hand on a stand.', 52, 42, 'loupe'], ['A real studio floor under the train.', 50, 95, 'grain']], ai: [['A dress made from a sentence alone.', 50, 70, 'grain'], ['A face from nowhere: no sketch behind it.', 50, 9, 'loupe']] },
@@ -953,6 +970,136 @@ const REALF = {
 /* Each file is a real document she opens and reads: n = file name, kind/date/size for the file list, sum = the one line her notebook
    keeps once she has opened it, body = what is in the file. Emails carry their own header (eml). The game is set in 2090 */
 const REALT = {
+  /* the team's three looks. A: the generated face. B: the photographed floral look. C: the photographed portrait with AI chrome added */
+  'visage': [
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '14.03.2090 02:40', size: '2 KB', sum: 'Submission form: no model on set, no shoot. Made with “GENERA Studio”, time spent 21 minutes.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
+
+Maker                  Atelier A (M.)
+Look                   chrome face, front view
+Model on set           no
+Shoot                  —
+Made with              GENERA Studio 6.2
+Time spent             21 minutes
+Raw files on request   no
+Sent                   14.03.2090 02:40` },
+    { n: 'invoice_A-0314.pdf', kind: 'PDF document', date: '14.03.2090 02:46', size: '1 KB', sum: 'Invoice: 80 generated images and half an hour of direction. No model, no studio. Total € 61.',
+      body: `INVOICE A-0314 · to Glitch Magazine
+
+Image generation, 80 images     € 15
+Upscale, 4K                      €  6
+Direction, 0.5 h                 € 40
+Model                            —
+Studio                           —
+
+Total                            € 61` },
+    { n: 'picture_desk_check.txt', kind: 'Text document', date: '14.03.2090 08:15', size: '1 KB', sum: 'Picture desk check: no camera, no photographer. Software “GENERA Studio”, source “text-to-image”.',
+      body: `PICTURE DESK · file check before print
+look_A_final.jpg
+
+Created        14.03.2090 02:31
+Camera         —
+Photographer   —
+Software       GENERA Studio 6.2
+Source         text-to-image
+Size           3840 × 4410 px
+
+Note: maker says a larger file can be
+regenerated “in a minute”.` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '14.03.2090 02:44', size: '3 KB', sum: 'Email, 02:44 at night: “We ran it with the new tool overnight, so there was no model and no shoot.”',
+      eml: { from: 'M. (Atelier A) <studio@atelier-a.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Chrome face for issue 08', date: '14.03.2090 02:44' },
+      body: `Hi Lumi,
+
+Attached is the chrome face for the future issue. We ran it with the new tool overnight, so there was no model and no shoot. One file only.
+
+Let me know if the metal needs to be warmer. I can regenerate in a minute.
+
+M.` }],
+  'bloom-0': [
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '13.03.2090 16:10', size: '2 KB', sum: 'Submission form: one model on set, half a day in the studio. Sewn sample, shot on camera. Three weeks of work.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
+
+Maker                  Atelier B (I.)
+Look                   floral two-piece, top and skirt
+Model on set           yes, one
+Shoot                  studio, half a day
+Made with              sewing machine, camera, flash
+Time spent             3 weeks, and one day to shoot
+Raw files on request   yes, 212 frames
+Sent                   13.03.2090 16:10` },
+    { n: 'invoice_B-0313.pdf', kind: 'PDF document', date: '13.03.2090 16:22', size: '1 KB', sum: 'Invoice: printed fabric and sewing, a model, a photographer and a studio. Total € 2 310.',
+      body: `INVOICE B-0313 · to Glitch Magazine
+
+Printed fabric and sewing        € 1 240
+Model, half day                  €   420
+Photographer, half day           €   480
+Studio hire                      €   170
+
+Total                            € 2 310` },
+    { n: 'sample_loan_slip.pdf', kind: 'PDF document', date: '12.03.2090 09:30', size: '1 KB', sum: 'Sample loan slip: the top and skirt went out to the studio and came back, with one loose thread at the strap.',
+      body: `SAMPLE LOAN · Glitch fashion desk
+
+Item        top and skirt, printed jersey, size 36
+Out         12.03.2090 09:30 · to studio 4
+Back        12.03.2090 18:05
+Condition   one loose thread at the left strap,
+            make-up mark inside the collar
+
+Signed for by the stylist.` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 16:05', size: '3 KB', sum: 'Email: “The sample is on its way back by courier. We shot 212 frames and this is the one.”',
+      eml: { from: 'I. (Atelier B) <hello@atelier-b.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Floral look, final frame', date: '13.03.2090 16:05' },
+      body: `Dear Lumi,
+
+Here is our frame for issue 08. The sample is on its way back to you by courier. We shot 212 frames in the studio yesterday and this is the one: she leaned over to fix her shoe and we kept it.
+
+Nothing was retouched except the dust on the backdrop.
+
+I.` }],
+  'drip-2': [
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '13.03.2090 21:15', size: '2 KB', sum: 'Submission form: a model on set for two hours, shot on camera. The chrome on the skin was added afterwards with “GENERA Retouch”.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
+
+Maker                  Atelier C (Y.)
+Look                   chrome portrait
+Model on set           yes, one, two hours
+Shoot                  studio
+Made with              camera; then GENERA Retouch
+                       for the chrome on the skin
+Jewellery              ear cuffs, cast steel, worn on set
+Time spent             one day, and two hours of retouch
+Raw files on request   yes, the frame before retouch
+Sent                   13.03.2090 21:15` },
+    { n: 'invoice_C-0313.pdf', kind: 'PDF document', date: '13.03.2090 21:20', size: '1 KB', sum: 'Invoice: a photographer, a model and the loan of the ear cuffs, plus three passes of AI retouch. Total € 750.',
+      body: `INVOICE C-0313 · to Glitch Magazine
+
+Photographer, 2 h                € 300
+Model, 2 h                       € 250
+Ear cuffs, loan                  €  80
+AI retouch, 3 passes             €  20
+Direction, 2 h                   € 100
+
+Total                            € 750` },
+    { n: 'credit_and_rights.pdf', kind: 'PDF document', date: '13.03.2090 21:30', size: '1 KB', sum: 'Credit and rights form: photograph by Y., jewellery cast by hand, chrome on the skin generated. Asks for the credit “photograph with generated elements”.',
+      body: `CREDIT AND RIGHTS · issue 08
+
+Photograph          Y., Atelier C
+Jewellery           ear cuffs, cast by hand
+Chrome on skin      generated, GENERA Retouch 3
+Model release       signed, covers the retouch
+
+Credit line asked for:
+“Atelier C · photograph with generated elements”` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 21:12', size: '3 KB', sum: 'Email: “The ear pieces are steel, she wore them for two hours. The lines on her face were added afterwards with the retouch tool.”',
+      eml: { from: 'Y. (Atelier C) <y@atelier-c.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Chrome portrait, with a note', date: '13.03.2090 21:12' },
+      body: `Hi Lumi,
+
+The portrait is a real shoot. The ear pieces are steel and she wore them for two hours, so they are in the photograph.
+
+The liquid lines on her face and neck were not there on set. I added them afterwards with the retouch tool, three passes, choosing where each one runs. I can send you the frame from before if you want to see the difference.
+
+Please credit it as a photograph with generated elements.
+
+Y.` }],
   'garment-0': [
     { n: 'submission_form.pdf', kind: 'PDF document', date: '14.03.2090 02:40', size: '2 KB', sum: 'Submission form: no sample for the shoot, no fittings. Made with “GENERA Studio”, time spent 33 minutes.',
       body: `GLITCH · SUBMISSION FORM · issue 08
@@ -1185,7 +1332,7 @@ const MARK_TOOL = { loupe: 'loupe', mirror: 'loupe', light: 'grain', edges: 'gra
 const TURNS = { 'garment-0': 8, 'garment-4': 8, 'environment-4': 8 }, angleSrc = (w, a) => a ? `art/t/${w.id}-${a + 1}.jpg?v=2` : w.src;
 const HIST = { 'garment-4': ['garment', 4], 'environment-4': ['environment', 4] }, histSrc = (cat, l) => `art/${cat}-${l}.jpg`;
 const BACK = { 'garment-0': ['The straps are sewn into the back panel.', 50, 27, 'loupe'], 'garment-4': ['A hand-tied halter on a generated back.', 50, 19, 'loupe'], 'environment-4': ['She turns. The room does not.', 82, 30, 'edges'] };
-const XR_SAW = [['sketch', 'pencil lines'], ['noise', 'machine noise'], ['mixed', 'both, in patches'], ['unsure', 'couldn’t tell']], XR_TRUE = { human: 'sketch', ai: 'noise', both: 'mixed' };
+const XR_SAW = [['sketch', 'the same photograph, nothing added'], ['noise', 'machine noise, no photograph'], ['mixed', 'a photograph, with parts added on top'], ['unsure', 'couldn’t tell']], XR_TRUE = { human: 'sketch', ai: 'noise', both: 'mixed' };
 const HIST_SAW = [['start', 'where it started'], ['middle', 'somewhere in the middle'], ['end', 'where it ended up'], ['unsure', 'can’t tell']];
 const XR = new Map();
 function xrayLayer(w){ if (XR.has(w.id)) return XR.get(w.id); const W = 480, H = Math.round(W / (AR[w.id] || 0.75)), rr = mulberry([...w.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 3));
@@ -1215,6 +1362,8 @@ function xrayLayer(w){ if (XR.has(w.id)) return XR.get(w.id); const W = 480, H =
   F.className = xi ? 'xr real' : 'xr'; XR.set(w.id, F); return F; }
 /* what X-ray finds under each picture, from Kas's folder: the drawing itself, shown exactly as it is */
 const XRIMG = {
+  /* the team's looks: under the photographed look lies the same photograph; under the chrome portrait lies the photograph before the chrome. The generated face has nothing real under it */
+  'bloom-0': ['art/team/bloom-1.webp', 'A', 'line'], 'drip-2': ['art/team/chrome-1.webp', 'A', 'line'],
   'gown-mermaid': ['art/p/gown-mermaid.jpg', 'A', 'line'], 'gown-slash': ['art/p/gown-notes.jpg', 'A', 'line'], 'gown-cape': ['art/p/gown-v2.jpg', 'A', 'line'],
   'garment-0': ['art/p/green-white.jpg', 'A', 'line'], 'garment-4': ['art/p/gown-v1.jpg', 'A', 'line'], 'lilac-0': ['art/p/lilac-white.jpg', 'A', 'line'], 'fashion-b': ['art/p/gown-mood-l1.jpg', 'B', 'glow'],
 };
@@ -1229,7 +1378,7 @@ const CLUE_SPOT = {
   'Lit from nowhere.': [25, 10, 'light'], 'Curtains hang from nothing.': [14, 22, 'edges'], 'The floor melts into the hem.': [27, 91, 'edges'], 'Left curtain mirrors the right.': [50, 30, 'mirror'],
   'Built figure, generated room.': [64, 40, 'edges'], 'Real shoe shadows, generated glow.': [71, 92, 'light'], 'Built dress, imagined curtains.': [86, 30, 'loupe'], 'A sharp cut-out against an invented room.': [34, 46, 'edges'],
 };
-const WORKS = CATS.flatMap(c => c.works.map(([id, title, maker], j) => ({ id, title, maker, cat: c.key, letter: 'ABC'[j], src: `art/${id}.jpg?v=2`, entered: false, opened: 0, verdict: null, bet: 0, before: null, after: null, lensed: false, sniffed: false, notes: [], log: [] })));
+const WORKS = CATS.flatMap(c => c.works.map(([id, title, maker], j) => ({ id, title, maker, cat: c.key, letter: 'ABC'[j], src: TEAM_SRC[id] || `art/${id}.jpg?v=2`, entered: false, opened: 0, verdict: null, bet: 0, before: null, after: null, lensed: false, sniffed: false, notes: [], log: [] })));
 /* every clue she gains is a dated line in her notebook, written the moment it happens */
 let NB_NEW = 0;
 function note(w, text, cls){ w.log.push({ t: typeof gameClock === 'function' ? gameClock() : '', text, cls: cls || '' }); NB_NEW++; const tab = $('#nbTab'); if (tab){ let b = tab.querySelector('.badge'); if (!b){ b = document.createElement('i'); b.className = 'badge'; tab.appendChild(b); } b.textContent = NB_NEW; b.hidden = false; tab.classList.remove('pulse'); void tab.offsetWidth; tab.classList.add('pulse'); } }
@@ -1341,7 +1490,7 @@ function homography(w, h, pts){ const src = [[0, 0], [w, 0], [w, h], [0, h]], A 
 /* the 3D office reports where the monitor's four corners are on the page, every frame she is seated */
 window.placeScreenPts = pts => { const live = $('#screenLive'), app = $('#app'); if (!SCREEN_ON){ live.hidden = true; return; }
   const tf = homography(1120, 640, pts); app.style.setProperty('--tf', tf); app.style.transform = tf; live.hidden = false; };
-const BODY_TXT = ['This season the gown comes back: long trains, sheer layers, a waist cut close to the body.', 'Green lace that falls from the hips, a red mermaid line, a white column with wide sleeves.', 'Three looks from the designers we follow, shot for the future issue.'];
+const BODY_TXT = ['This season the face is the garment: metal that runs like water, skin worn bare, colour turned all the way up.', 'A chrome mask drawn in threads, a two-piece in painted flowers, steel at the ears and silver on the cheek.', 'Three looks from the ateliers we follow, made for the future issue.'];
 function buildApp(){ const w1 = WORKS[1]; $('#apName').textContent = `${w1.id}.jpg`; /* the screen never names a maker before the night is over: she lays the issue out without knowing, so the forms stay sealed here */
   $('#apMaker').dataset.m = 'none'; $('#apMaker').textContent = 'form on file · sealed'; $('#apCred').textContent = `${w1.title} · courtesy of the artist`;
   /* the page thumbnails are white pages with the issue's pictures on them */
@@ -1564,9 +1713,9 @@ function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
 /* Lumi is the machine. Whether their help is honest is decided once per game, and the player never gets told until dawn. */
 const LUMI_TRUE = r() < 0.5;
 const TRUST = { offers: 0, accepted: 0, guide: null, future: null, makers: null, trustNext: null };
-const AR = { 'gown-mermaid': 1, 'gown-slash': 1, 'gown-cape': 1, 'chrome-a': 0.747, 'chrome-b': 0.747, 'chrome-c': 0.8, 'garment-0': 0.563, 'garment-4': 0.563, 'hairstyle-4': 0.563, 'environment-4': 0.563, 'illustration-a': 0.389, 'illustration-b': 0.666, 'illustration-c': 0.527, 'fashion-a': 0.556, 'fashion-b': 0.556, 'lilac-0': 0.5625, 'fashion-c': 0.556, 'room-a': 2.0, 'room-b': 2.0, 'room-c': 2.0 };
+const AR = { 'visage': 0.87, 'bloom-0': 0.84, 'drip-2': 0.83, 'gown-mermaid': 1, 'gown-slash': 1, 'gown-cape': 1, 'chrome-a': 0.747, 'chrome-b': 0.747, 'chrome-c': 0.8, 'garment-0': 0.563, 'garment-4': 0.563, 'hairstyle-4': 0.563, 'environment-4': 0.563, 'illustration-a': 0.389, 'illustration-b': 0.666, 'illustration-c': 0.527, 'fashion-a': 0.556, 'fashion-b': 0.556, 'lilac-0': 0.5625, 'fashion-c': 0.556, 'room-a': 2.0, 'room-b': 2.0, 'room-c': 2.0 };
 const GNAME = { CHROME: 'Chrome Bank', GARMENT: 'Lookbook Bank', GOWN: 'Atelier Bank', ENVIRONMENT: 'Environment Bank', ILLUSTRATION: 'Illustration Hall', DIGITAL_FASHION: 'Fashion Hall', ROOMS: 'Rooms Hall' };
-const planetDefs = () => CATS.map(c => ({ key: c.key, name: GNAME[c.key], works: c.works.map(([id, title]) => { const w = WORKS.find(x => x.id === id); return { id, title, ar: AR[id] || 0.75, files: [] }; }) }));
+const planetDefs = () => CATS.map(c => ({ key: c.key, name: GNAME[c.key], works: c.works.map(([id, title]) => { const w = WORKS.find(x => x.id === id); return { id, title, ar: AR[id] || 0.75, src: w.src, files: [] }; }) }));
 let IN_PLANET = false, PLANET_BUILT = false, FRAME = false;
 const COARSE_T = matchMedia('(pointer:coarse)').matches || !matchMedia('(hover:hover)').matches;
 /* draws a row of key caps with their labels into a hint bar: items = [[['W','A','S','D'], 'walk'], ...]. Redraws only when it changes */

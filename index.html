@@ -12,16 +12,12 @@
 window.GLITCH_CONFIG = { SHEET_URL: "https://script.google.com/macros/s/AKfycbw5sH3ZYuimr2FI2Ppk-UTWEf_HGjr9bbj__YW_qDjIgHDWEvtoeFXTO-3UwYhL-X0j/exec" };
 /* visits: one anonymous line in the sheet when the page opens, when someone presses Start, and when they finish.
    No cookies and nothing stored on the device: the id only lives for this one page load. */
-/* two games in this one file. "gallery" is the first game: inside the computer she walks the Archive and investigates each look.
-   "hall" is the second: the same opening, but inside the computer she finds one long hall with the three looks, and picks.
-   pick.html is this same file with the mode fixed to hall (the deploy step makes it), so both games always share the opening */
-window.GLITCH_MODE = /[?&]hall\b/.test(location.search) ? 'hall' : 'gallery';
 window.GLITCH_SESSION = Math.random().toString(36).slice(2, 10);
 /* test mode, for the maker: open the game with ?test at the end of the link (or press Ctrl+Shift+Enter on the start screen).
    It skips the form, and nothing is counted or saved, so test runs stay out of the research sheet */
 window.GLITCH_TEST = /[?&]test\b/.test(location.search);
 window.glitchTrack = function(event){ const url = window.GLITCH_CONFIG.SHEET_URL; if (!url || window.GLITCH_TEST) return;
-  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: window.GLITCH_MODE === 'hall' ? 'the hall game' : 'the game', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
+  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: 'the game', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
   try { if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
   fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {}); };
 window.glitchTrack('open');
@@ -30,8 +26,6 @@ window.glitchTrack('open');
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
 <script type="module" src="planet3d.js?v=74"></script>
-<script src="layoutdesk.js?v=2"></script>
-<script type="module" src="hall3d.js?v=4"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -200,29 +194,6 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .mfig.quarter figcaption{max-width:18cqw}.mfig.cut{grid-template-columns:auto 1fr;align-items:center;gap:2cqw}.mfig.cut figcaption{max-width:none}
 .msaid{font-weight:700}.msaid.ok{color:#1d6b3a}.msaid.no{color:#a3341f}.mcover .msaid.ok{color:#8ff0b0}.mcover .msaid.no{color:#ffa08c}
 .minside .out{margin-top:auto;border-top:1px solid #d5d5da;padding-top:2.4cqw;display:grid;gap:2cqw}.minside .orow{display:flex;gap:4cqw;flex-wrap:wrap}
-.chg{display:grid;gap:8px;padding:16px 18px;border-radius:8px;border:1px solid rgba(214,220,230,.22);background:linear-gradient(160deg,rgba(28,30,38,.74),rgba(8,9,13,.86))}
-.chg .row{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding-top:8px;border-top:1px solid rgba(214,220,230,.12)}.chg .row:first-of-type{border-top:0;padding-top:0}
-.chg img{width:44px;height:58px;object-fit:cover;object-position:50% 10%;display:block}
-.chg .row div{display:grid;gap:2px;font-size:13px;line-height:1.45;color:#c9ced8}.chg b{color:var(--fg)}.chg .mv{color:var(--ice);font-weight:600}.chg .same{color:var(--muted)}
-/* the second game: the long hall inside the computer. It is drawn inside #planet, so it wears the same interface as the Archive of the first game */
-#hallCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#hCard{place-items:start center}#hCard .card{width:min(100%,920px);margin:auto}
-.hser{display:grid;gap:8px;padding-top:12px;border-top:1px solid rgba(214,220,230,.12)}.hser>b{font-size:14px}
-.hthumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
-.hthumbs button{display:grid;gap:4px;justify-items:center;align-content:start;padding:4px 4px 6px;border:1px solid #3a3e4c;border-radius:4px;background:#1d1e26;color:#d8dce6;font-size:11px;font-weight:600}
-.hthumbs button img{width:104px;height:125px;object-fit:cover;object-position:50% 20%;display:block}
-@media(max-width:700px){.hthumbs button img{width:70px;height:84px}}
-.hthumbs button:hover{border-color:var(--ice)}.hthumbs button.on{border-color:var(--ice);box-shadow:0 0 0 2px var(--ice);color:var(--ice)}
-.hthumbs button.txt{align-content:center;max-width:128px;padding:8px 10px;line-height:1.35;font-size:11.5px}
-.card p.hsay{font-size:13px;line-height:1.55;color:#c9ced8}.hsay .ok{color:var(--ok);font-weight:600}.hsay .no{color:#ff8fa0;font-weight:600}
-/* the scope screen when the hall game uses it: true colours, one column of tools, and its own compare line */
-#inspect.hallscope .pic>img{filter:none}#inspect.hallscope .tools{grid-template-columns:auto}
-#inspect.hallscope .pic .hcmp{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:none}#inspect.hallscope .pic.plain .hcmp{display:block}
-#inspect.hallscope .pic .hbar{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);display:none;z-index:4}#inspect.hallscope .pic.plain .hbar,#inspect.hallscope .pic.plain .cmplab{display:block}
-#inspect.hallscope .scope[data-t=hgrain] .sin{filter:url(#fxEdge)}#inspect.hallscope .scope[data-t=hxray]{box-shadow:0 0 0 2px #bfeaff,0 0 0 7px rgba(0,0,0,.55),0 0 36px rgba(120,200,255,.5)}
-#inspect.hallscope .ifoot .btn{margin-left:auto}
-/* the X-ray battery: a thin line round the lens that runs down */
-#inspect.hallscope .scope .ring{-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
 @media(max-width:700px){.magspread{grid-template-columns:1fr}.mfig figcaption{font-size:2.9cqw}.minside .sf{font-size:3.1cqw}.mcover .lines .cred{font-size:3cqw}}
 .rep{width:100%;border-collapse:collapse;font-size:12px}.rep td,.rep th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rep th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dk img{height:110px}}
@@ -779,13 +750,9 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div id="zz" hidden>z z z</div>
 </div>
 <div class="bubble" id="bubble" hidden><div class="who">Lumi</div><div id="bubbleText"></div><div class="go">click to continue ▶</div></div>
-<!-- the second game: one card that the hall game fills in turn with the Archive's question, the labels coming back, and the last choice -->
-<div class="wrap" id="hCard" hidden><div class="card" id="hCardIn"></div></div>
 <div id="dive" hidden><div class="tunnel" id="tunnel"></div><div class="bar"></div><div class="t" id="diveText">signal lost</div></div>
 
 <div id="planet" hidden>
-  <!-- the second game draws its long hall here, inside the same interface: the top bar, the Go to label, the key caps and the Archive's speech box are shared -->
-  <canvas id="hallCanvas" aria-label="The long hall inside the Archive, with the three looks" hidden></canvas>
   <canvas id="planetCanvas" aria-label="Planet Glitch at night"></canvas>
   <div id="planetHud"><span><b id="pPlace">Archive memory</b></span><span hidden><b id="pClock">MEMORY</b><b id="pCases">0 / 3</b><b id="pInk">12</b><b id="pKeys">0</b></span><button id="repBtn" type="button">Notebook · R</button></div>
   <canvas id="minimap" width="440" height="300" aria-label="Map of the Archive"></canvas>
@@ -846,8 +813,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div class="mag">
     <div class="maghead"><span class="eyebrow">06:10 · back from the printer</span><h1 class="silver">Your issue</h1><p class="big" id="repLine"></p></div>
     <div class="magspread" id="magSpread"></div>
-    <div class="chg" id="chg" hidden></div>
-  <p id="repNote"></p>
+    <p id="repNote"></p>
     <div class="actions"><span class="eyebrow" id="repSaved"></span><button class="btn" id="againBtn" type="button">Play again</button></div>
   </div>
 </div>
@@ -1342,15 +1308,14 @@ function homography(w, h, pts){ const src = [[0, 0], [w, 0], [w, h], [0, h]], A 
 window.placeScreenPts = pts => { const live = $('#screenLive'), app = $('#app'); if (!SCREEN_ON){ live.hidden = true; return; }
   const tf = homography(1120, 640, pts); app.style.setProperty('--tf', tf); app.style.transform = tf; live.hidden = false; };
 const BODY_TXT = ['This season the gown comes back: long trains, sheer layers, a waist cut close to the body.', 'Green lace that falls from the hips, a red mermaid line, a white column with wide sleeves.', 'Three looks from the designers we follow, shot for the future issue.'];
-function buildApp(){ const w1 = WORKS[1]; $('#apName').textContent = `${w1.id}.jpg`; /* the screen never names a maker before the night is over: she lays the issue out without knowing, so the forms stay sealed here */
-  $('#apMaker').dataset.m = 'none'; $('#apMaker').textContent = 'form on file · sealed'; $('#apCred').textContent = `${w1.title} · courtesy of the artist`;
+function buildApp(){ const w1 = WORKS[1]; $('#apName').textContent = `${w1.id}.jpg`; $('#apMaker').dataset.m = w1.maker; $('#apMaker').textContent = `${MAKER_TXT[w1.maker]} · verified`; $('#apCred').textContent = `${w1.title} · courtesy of the artist`;
   /* the page thumbnails are white pages with the issue's pictures on them */
   const pgs = $('#pgs'); pgs.replaceChildren(); for (let n = 4; n <= 9; n++){ const d = document.createElement('div'); d.className = 'pg' + (n === 6 || n === 7 ? ' on' : ''); const pw = WORKS[(n + 1) % WORKS.length]; d.style.backgroundImage = `url('${pw.src}')`; d.style.backgroundSize = n % 2 ? 'cover' : '76% 64%'; d.style.backgroundPosition = n % 2 ? 'center' : '50% 62%'; const s = document.createElement('span'); s.textContent = n; d.appendChild(s); pgs.appendChild(d); }
   /* page 6: two pictures from the issue under the headline. One of them will be lost when the drive breaks */
   $('#figsL').replaceChildren(...[WORKS[0], WORKS[2]].filter(Boolean).map((fw, k) => { const f = el('div', 'fig' + (k === 1 ? ' miss' : '')); f.style.backgroundImage = `url('${fw.src}')`; f.append(el('i', null, fw.title)); return f; }));
-  const lk = $('#links'); lk.replaceChildren(); WORKS.slice(0, 3).forEach((w, i) => { const d = document.createElement('div'); d.className = 'lk'; const im = document.createElement('img'); im.src = w.src; im.alt = ''; const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = `${w.id}.jpg`; const ch = document.createElement('span'); ch.className = 'chip'; ch.dataset.m = 'none'; ch.dataset.i = i; ch.textContent = 'form on file'; nm.append(document.createElement('br'), ch); const ok = document.createElement('span'); ok.className = 'ok'; ok.textContent = '✓'; d.append(im, nm, ok); lk.appendChild(d); });
+  const lk = $('#links'); lk.replaceChildren(); WORKS.slice(0, 3).forEach((w, i) => { const d = document.createElement('div'); d.className = 'lk'; const im = document.createElement('img'); im.src = w.src; im.alt = ''; const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = `${w.id}.jpg`; const ch = document.createElement('span'); ch.className = 'chip'; ch.dataset.m = w.maker; ch.dataset.i = i; ch.textContent = MAKER_TXT[w.maker]; nm.append(document.createElement('br'), ch); const ok = document.createElement('span'); ok.className = 'ok'; ok.textContent = '✓'; d.append(im, nm, ok); lk.appendChild(d); });
   $('#bodyL').replaceChildren(...BODY_TXT.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
-  $('#artR').style.backgroundImage = `url('${w1.src}')`; $('#capR').textContent = `${w1.title} · process folder: 7 files`; }
+  $('#artR').style.backgroundImage = `url('${w1.src}')`; $('#capR').textContent = `${w1.title} · ${MAKER_TXT[w1.maker]} · process folder: 7 files`; }
 function appPlace(){ const cur = $('#cursor'); cur.style.left = '90px'; cur.style.top = '330px'; setTimeout(() => { cur.classList.add('drag'); $('#pageR').classList.add('target'); cur.style.left = '700px'; cur.style.top = '300px'; }, 250);
   setTimeout(() => { cur.classList.remove('drag'); $('#pageR').classList.remove('target'); $('#pageR').classList.add('has'); $('#apPlaced').textContent = 'p.07 · full bleed'; $('#appStatus').textContent = `saved · ${WORKS[1].id}.jpg placed on p.07 · tag table OK · ${WORKS.length} of ${WORKS.length} links verified`; $('#appClock').textContent = ''; $('#officeClock').textContent = ''; }, 1000); }
 function appReady(){ const cur = $('#cursor'); cur.style.transition = 'none'; cur.style.left = '70px'; cur.style.top = '470px'; $('#pageR').classList.add('has'); $('#apPlaced').textContent = 'p.07 · full bleed';
@@ -1391,162 +1356,13 @@ $('#startBtn').addEventListener('click', () => { $('#intro').hidden = true; $('#
       /* first the error on its own, long enough to read; it closes; then a second window opens with the Archive's message and OK */
       /* the camera comes in on the clean white pages first, so she sees the issue as it was, then it breaks */
       /* the screen breaks, then one message: the Archive's, with OK. Nothing else happens until she presses it */
-      /* before anything breaks she lays out the issue herself, on this screen. The glitch comes right after she saves it */
-      setTimeout(() => { if (OFFICE_OFF) return; blindLayout(() => setTimeout(() => { if (OFFICE_OFF) return; appGlitch(() => setTimeout(() => { if (OFFICE_OFF) return;
-        $('#appErr').hidden = false; archiveMessage(() => { if (OFFICE_OFF) return; goHeadset(); }); }, 700)); }, 900)); }, 2000); }, 2400); };
+      setTimeout(() => { if (OFFICE_OFF) return; appGlitch(() => setTimeout(() => { if (OFFICE_OFF) return;
+        $('#appErr').hidden = false; archiveMessage(() => { if (OFFICE_OFF) return; goHeadset(); }); }, 700)); }, 2200); }, 2400); };
   /* she starts at her desk: the camera swoops in and she is already sitting when the room is ready */
   OFFICE3D.start(); const sitDown = () => { OFFICE3D.sitNow(); $('#deskBtn').hidden = true; }; if (OFFICE3D.ready) sitDown(); else addEventListener('officeready', sitDown, { once: true }); });
 $('#deskBtn').addEventListener('click', () => { $('#bubble').hidden = true; OFFICE3D.goToDesk(); });
 let OFFICE_OFF = false;
-$('#skipBtn').addEventListener('click', () => { OFFICE_OFF = true; if (window.OFFICE3D) OFFICE3D.stop(); $('#bubble').hidden = true; $('#office').hidden = true; blindLayout(goHeadset); });
-/* the layout desk (layoutdesk.js). Twice in a night:
-   before the Archive she places each look with her eyes only (kept as w.before),
-   and once the labels are back she sees who made what, keeps or changes the layout (w.after) and rates each look again (w.rate3).
-   The same four places both times, so the two layouts can be compared directly */
-let LAID = false; const LAYT = { blind: '', knowing: '' };
-const deskLooks = more => WORKS.map(w => Object.assign({ id: w.id, title: w.title, src: w.src, maker: w.maker }, more(w)));
-function blindLayout(then){ /* in the hall game she lays the issue out inside, at the desk at the end of the hall, not here */ if (LAID || !window.LAYDESK || HALL_MODE) return then();
-  LAYDESK.open({ mode: 'blind', clock: '04:40', looks: deskLooks(() => ({ place: null })),
-    memo: { head: 'Message · M., editor-in-chief', lines: ['“Lumi. Three looks came in for The New Couture, and the printer starts at 06:00.”', '“One can take the cover, one a full page, one a quarter page. Anything you don’t want stays out. Your call. — M.”'], btn: 'Lay out the issue ▶' },
-    done: (ls, sec) => { LAID = true; LAYT.blind = sec; ls.forEach(l => { const w = WORKS.find(x => x.id === l.id); w.before = l.place; w.beforeMoves = l.moves; }); window.glitchTrack('layout saved'); then(); } }); }
-function knowingLayout(){ if (!window.LAYDESK) return openRevelation(); const right = WORKS.filter(w => w.verdict === w.maker).length;
-  window.glitchTrack('reached the last layout');
-  LAYDESK.open({ mode: 'knowing', clock: '05:50', looks: deskLooks(w => ({ verdict: w.verdict, place: w.before || null, rate0: w.rate1 || 0 })),
-    memo: { head: 'The labels are back', rows: true, lines: [`You credited ${right} of ${WORKS.length} right.`, '“The printer has not started yet. Keep your layout or change it. Last chance. — M.”'], btn: 'Back to the layout ▶' },
-    done: (ls, sec) => { LAYT.knowing = sec; ls.forEach(l => { const w = WORKS.find(x => x.id === l.id); w.after = l.place; w.rate3 = l.rate; w.afterMoves = l.moves; }); openReport(); } }); }
-/* ---------- the second game (mode "hall"): the same opening, then one long hall inside the computer (hall3d.js) ----------
-   Two shoots made by the team hang in the hall, one on each wall. In each shoot, picture 1 is the photograph as it was taken,
-   and every later picture has more AI-made chrome added to it. So walking down the hall is walking from no AI to a lot of AI.
-   She looks closely at the pictures (with the looking tools), and picks the one version of each shoot she would print on the cover (pick1).
-   Then the Archive asks where the AI begins (guess), brings the labels back, and she may change her covers (pick2).
-   The number of the picture she picks is the number of rounds of AI she keeps: that is the measure. */
-const HALL_MODE = window.GLITCH_MODE === 'hall'; if (HALL_MODE) document.title = 'The Perception Paradox · the long hall';
-const SERIES = [{ key: 'chrome', name: 'Chrome', side: -1, n: 6 }, { key: 'bloom', name: 'Bloom', side: 1, n: 4 }]
-  .map(s => Object.assign(s, { pick1: null, pick2: null, guess: null, opened: 0, xray: 0, xrayLeft: 6, tools: {} }));
-SERIES.forEach(s => { s.steps = Array.from({ length: s.n }, (_, i) => ({ id: `${s.key}-${i + 1}`, i, s, title: `${s.name} ${i + 1}`, src: `art/team/${s.key}-${i + 1}.webp`, views: 0 })); });
-let HALL_ON = false, HFLAT = false, HALL_OVER = false, HS = null; const HT = { t0: 0, t1: 0, t2: 0, t3: 0, t4: 0 };
-const hallSteps = () => SERIES.flatMap(s => s.steps), hallStep = id => hallSteps().find(p => p.id === id), hallPicked = () => SERIES.filter(s => s.pick1 != null).length;
-const aiTxt = n => n === 0 ? 'the photograph, untouched' : `the photograph plus ${n} ${n === 1 ? 'round' : 'rounds'} of AI`;
-
-/* the hall wears the Archive's interface from the first game: the place in the top bar, the key caps at the bottom
-   (they turn into the E prompt on a circle), the Go to label with its arrow, and the Archive's speech box */
-const HALL_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Shift'], 'run'], [['Drag'], 'look']];
-function hallHud(near){ $('#pPlace').textContent = `Archive memory · the long hall · covers picked ${hallPicked()} / ${SERIES.length}`;
-  if (near === undefined) near = HALL_ON && window.HALL && HALL.near; const box = $('#planetHint'), act = $('#actBtn');
-  const label = !near ? null : near.kind === 'look' ? `look closely at ${near.title}` : near.locked ? '' : 'send the covers to print';
-  if (label == null){ act.hidden = true; if (COARSE_T) plainHint(box, 'left thumb to walk · drag to look'); else keyHint(box, HALL_KEYS); return; }
-  if (!label){ act.hidden = true; plainHint(box, 'pick a cover on each wall first'); return; }
-  if (COARSE_T){ plainHint(box, label); act.textContent = `${label[0].toUpperCase()}${label.slice(1)} ▶`; act.hidden = false; } else { act.hidden = true; keyHint(box, [[['E'], label]], true); } }
-/* the Go to label appears once both covers are picked, and points to the desk at the end. Same words and arrow as in the Archive */
-function hallCompass(){ if (HALL_OVER) return; requestAnimationFrame(hallCompass); const c = $('#compass'); if (!HALL_ON || HALL.paused || hallPicked() < SERIES.length){ c.hidden = true; return; }
-  const t = HALL.targets.find(x => x.kind === 'desk'), [px, pz] = HALL.pos, dx = t.x - px, dz = t.z - pz, d = Math.hypot(dx, dz);
-  if (d < 1.9){ c.hidden = true; return; } const y = HALL.yaw; let ang = Math.atan2(-Math.sin(y), -Math.cos(y)) - Math.atan2(dx, dz); ang = Math.atan2(Math.sin(ang), Math.cos(ang));
-  c.hidden = false; $('#compassArrow').setAttribute('transform', `rotate(${(ang * 180 / Math.PI).toFixed(1)} 12 12)`); $('#compassText').textContent = `Go to: the print desk · ${Math.round(d)} m`; }
-function hallAct(t){ if (t.kind === 'look') return hallScope(hallStep(t.id)); if (t.locked) return toast('Pick one cover on each wall first.'); HT.t1 = Date.now(); window.glitchTrack('covers sent'); hallLeave(); hallAsk(); }
-function hallLeave(){ HALL_OVER = true; if (HALL_ON) HALL.stop(); $('#planet').hidden = true; $('#lumi').hidden = true; $('#compass').hidden = true; document.body.classList.remove('planet'); }
-function enterHall(){ HT.t0 = Date.now(); window.glitchTrack('entered the hall');
-  /* the same screen as the Archive, with the hall drawn in it instead of the planet. The notebook, the map and the help call belong to the first game */
-  document.body.classList.add('planet'); $('#planetCanvas').hidden = true; $('#hallCanvas').hidden = false; $('#callTab').hidden = true; $('#repBtn').hidden = true; $('#minimap').hidden = true; $('#planet').hidden = false; hallHud(null);
-  const go = () => { if (HALL_ON || HFLAT) return; HALL_ON = true;
-    HALL.start({ canvas: $('#hallCanvas'), end: -52, desk: { locked: 'PICK A COVER ON EACH WALL', open: 'SEND THE COVERS TO PRINT' }, onNear: hallHud, onAct: hallAct,
-      looks: hallSteps().map(p => ({ id: p.id, title: p.title, sub: `PICTURE ${p.i + 1} OF ${p.s.n}`, src: p.src, side: p.s.side, z: -8 - p.i * (35 / (p.s.n - 1)), ar: 0.835 })) });
-    hallHud(null); requestAnimationFrame(hallCompass);
-    lumiSay([['Lumi. You’re inside my memory.'], ['Two shoots hang in this hall: Chrome on your left, Bloom on your right. Their labels are lost.'], ['Each wall is one picture, worked on a little more with every step down the hall.'], [`Stand on a circle and ${COARSE_T ? 'tap the button' : 'press E'} to look closely. Pick the one version of each shoot you would print on the cover.`]]); };
-  if (window.HALL) go(); else addEventListener('hallready', go, { once: true });
-  /* if the 3D hall cannot load on this device, she picks from two rows of pictures instead, and the game goes on */
-  setTimeout(() => { if (!HALL_ON){ HFLAT = true; hallLeave(); hallFlatPick(); } }, 9000); }
-
-/* ----- looking closely: the first game's scope screen, with the four tools that work on these pictures ----- */
-const HTOOLS = [
-  ['loupe', 'Loupe', '<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>'],
-  ['grain', 'Grain', '<circle cx="6" cy="7" r="1.2"/><circle cx="12" cy="6" r="1.2"/><circle cx="18" cy="8" r="1.2"/><circle cx="8" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/><circle cx="6" cy="18" r="1.2"/><circle cx="12" cy="19" r="1.2"/><circle cx="18" cy="17" r="1.2"/>'],
-  ['compare', 'Compare', '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 2v20"/>'],
-  ['xray', 'X-ray', '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M12 6v12M8 9h8M8 12h8M9 15h6"/>']];
-const hallStatus = t => { const s = $('#iStatus'); s.textContent = t; s.classList.remove('say'); void s.offsetWidth; s.classList.add('say'); };
-function hallScope(p){ const s = p.s; HS = { p, tool: null, other: s.steps[p.i ? p.i - 1 : 1], over: false, x: 0, y: 0, last: performance.now() }; p.views++; s.opened++; if (HALL_ON){ HALL.paused = true; if (s.pick1 !== p.i) HALL.mark(p.id, 'seen'); }
-  if (p.views === 1) window.glitchTrack(`looked at ${p.title}`);
-  const I = $('#inspect'); I.classList.add('hallscope'); $('#iName').textContent = `${s.name} · picture ${p.i + 1} of ${s.n}`; ['#iTag', '#iSig', '#iCount', '#iNb'].forEach(q => { $(q).hidden = true; }); $('#iClose').textContent = 'back to the hall · Esc'; $('#iMarks').replaceChildren();
-  const T = $('#iTools'); T.className = 'tools'; T.replaceChildren(...HTOOLS.map(([k, name, svg]) => { const b = el('button', 'tool'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${svg}</svg>`; b.append(el('span', null, name)); b.addEventListener('click', () => hallTool(HS.tool === k ? null : k)); return b; }));
-  /* the picture, the second picture for Compare (cut off at the line she drags), and the round lens */
-  const pic = $('#iPic'); pic.className = 'pic'; const im = el('img'), cm = el('img', 'hcmp'), bar = el('div', 'hbar'), ll = el('span', 'cmplab l'), lr = el('span', 'cmplab r'); im.src = p.src; im.alt = p.title; im.draggable = false; cm.alt = ''; cm.draggable = false;
-  const lens = el('div', 'scope'), sin = el('div', 'sin'), li = el('img'), ring = el('div', 'ring'); li.alt = ''; li.draggable = false; sin.append(li); lens.append(sin, ring, el('div', 'xh'), el('div', 'lbl')); pic.replaceChildren(im, cm, bar, ll, lr, lens);
-  const at = e => { if (!HS) return; const r = pic.getBoundingClientRect(); HS.x = Math.max(0, Math.min(r.width, e.clientX - r.left)); HS.y = Math.max(0, Math.min(r.height, e.clientY - r.top)); HS.w = r.width; HS.h = r.height; hallLens(); };
-  pic.onpointerenter = e => { if (HS) HS.over = true; at(e); }; pic.onpointermove = at; pic.onpointerdown = e => { if (HS) HS.over = true; at(e); }; pic.onpointerleave = () => { if (HS) HS.over = false; pic.classList.remove('on'); };
-  $('#iStage .cmppick')?.remove(); $('#hPickBtn')?.remove();
-  const pb = el('button', 'btn', s.pick1 === p.i ? 'On the cover ✓' : 'Put this one on the cover'); pb.id = 'hPickBtn'; pb.type = 'button'; pb.addEventListener('click', () => hallPick(p)); $('#inspect .ifoot').append(pb);
-  I.hidden = false; hallTool(null);
-  const loop = now => { if (!HS || HS.p !== p) return; requestAnimationFrame(loop); const dt = Math.min(0.1, (now - HS.last) / 1000); HS.last = now;
-    if (HS.tool === 'xray' && HS.over && s.xrayLeft > 0){ s.xrayLeft = Math.max(0, s.xrayLeft - dt); s.xray += dt; ring.style.setProperty('--p', s.xrayLeft / 6); lens.querySelector('.lbl').textContent = `x-ray · ${s.xrayLeft.toFixed(1)} s`; if (s.xrayLeft === 0) hallTool('xray'); } }; requestAnimationFrame(loop); }
-function hallTool(k){ if (!HS) return; const p = HS.p, s = p.s, pic = $('#iPic'), lens = pic.querySelector('.scope'), li = lens.querySelector('.sin img'); HS.tool = k; if (k) s.tools[k] = true;
-  $('#iTools').querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.k === k)); pic.classList.toggle('plain', k === 'compare'); pic.style.cursor = k ? '' : 'default'; lens.dataset.t = k ? 'h' + k : ''; lens.querySelector('.ring').style.display = k === 'xray' ? '' : 'none';
-  $('#iStage .cmppick')?.remove();
-  if (!k) hallStatus('Pick a tool on the left, then move it over the picture. When you have seen enough, put this one on the cover, or go back to the hall.');
-  else if (k === 'loupe'){ li.src = p.src; li.style.filter = ''; lens.querySelector('.lbl').textContent = 'loupe ×3'; hallStatus('Loupe: makes the picture three times bigger. Move it over the edges, where chrome meets skin or cloth.'); }
-  else if (k === 'grain'){ li.src = p.src; li.style.filter = ''; lens.querySelector('.lbl').textContent = 'grain'; hallStatus('Grain: shows the surface as lines and texture. Move it over the chrome and over the skin, and see whether they are made the same way.'); }
-  else if (k === 'xray'){ const left = s.xrayLeft > 0; li.src = left ? s.steps[0].src : p.src; li.style.filter = left ? '' : 'grayscale(1) brightness(.5)'; lens.querySelector('.ring').style.setProperty('--p', s.xrayLeft / 6); lens.querySelector('.lbl').textContent = left ? `x-ray · ${s.xrayLeft.toFixed(1)} s` : 'battery empty';
-    hallStatus(left ? 'X-ray: shows what lies under the added layers. Move it where you want to look. The battery lasts a few seconds for this whole wall.' : 'X-ray: the battery for this wall is empty.'); }
-  else if (k === 'compare'){ const bar = el('div', 'cmppick'); bar.append(el('span', null, 'beside it'));
-    s.steps.filter(x => x !== p).forEach(x => { const b = el('button', x === HS.other ? 'on' : ''), im = el('img'); b.type = 'button'; im.src = x.src; im.alt = ''; b.append(im, el('span', null, String(x.i + 1))); b.addEventListener('click', () => { HS.other = x; hallTool('compare'); }); bar.append(b); }); $('#iStage').append(bar);
-    pic.querySelector('.hcmp').src = HS.other.src; pic.querySelector('.cmplab.l').textContent = `picture ${p.i + 1}`; pic.querySelector('.cmplab.r').textContent = `picture ${HS.other.i + 1}`; if (!HS.w){ HS.x = pic.clientWidth / 2; HS.w = pic.clientWidth; }
-    hallStatus(`Compare: puts another picture of this wall beside this one. Drag across: left is picture ${p.i + 1}, right is picture ${HS.other.i + 1}. Pick a different one at the top.`); }
-  hallLens(); }
-function hallLens(){ if (!HS) return; const pic = $('#iPic'), k = HS.tool, lens = pic.querySelector('.scope'); if (!k || !HS.w) { pic.classList.remove('on'); return; }
-  if (k === 'compare'){ const pct = (HS.x / HS.w * 100).toFixed(1); pic.querySelector('.hcmp').style.clipPath = `inset(0 0 0 ${pct}%)`; pic.querySelector('.hbar').style.left = pct + '%'; return; }
-  pic.classList.toggle('on', HS.over); const Z = k === 'loupe' ? 3 : k === 'grain' ? 2 : 1, D = 220, sin = lens.querySelector('.sin'); lens.style.left = HS.x + 'px'; lens.style.top = HS.y + 'px';
-  sin.style.width = HS.w * Z + 'px'; sin.style.height = HS.h * Z + 'px'; sin.style.left = D / 2 - HS.x * Z + 'px'; sin.style.top = D / 2 - HS.y * Z + 'px'; }
-function hallScopeClose(){ if (!HS) return; HS = null; const I = $('#inspect'); I.hidden = true; I.classList.remove('hallscope'); $('#hPickBtn')?.remove(); $('#iStage .cmppick')?.remove(); if (HFLAT) return hallFlatPick(); if (HALL_ON){ HALL.paused = false; hallHud(); } }
-/* only in the hall game: the scope's own close button and Esc belong to this screen (the capture listener runs before the first game's) */
-$('#iClose').addEventListener('click', e => { if (!HALL_MODE) return; e.stopImmediatePropagation(); hallScopeClose(); }, true);
-function hallPick(p){ const s = p.s, was = s.pick1; s.pick1 = p.i; window.glitchTrack(`cover: ${p.title}`);
-  if (HALL_ON){ if (was != null && was !== p.i) HALL.mark(s.steps[was].id, 'seen'); HALL.mark(p.id, 'picked'); HALL.deskOpen(hallPicked() === SERIES.length); }
-  hallScopeClose(); if (HFLAT) return; toast(`${p.title} is your ${s.name} cover.`);
-  if (hallPicked() === SERIES.length && !HT.told){ HT.told = true; lumiSay([['Both covers chosen. You can still change them. When you are sure, send them to print at the desk at the end of the hall.']]); } }
-
-/* ----- the cards after the hall: the Archive's question, the labels coming back, and the last choice ----- */
-function hallCard(...nodes){ $('#hCardIn').replaceChildren(...nodes); $('#hCard').hidden = false; $('#hCard').scrollTop = 0; }
-/* a row of small pictures of one shoot to click on. tag(i) can add a word under each number */
-function hallThumbs(s, isOn, onPick, tag){ const row = el('div', 'hthumbs'); s.steps.forEach(p => { const b = el('button', isOn(p.i) ? 'on' : ''), im = el('img'); b.type = 'button'; im.src = p.src; im.alt = p.title; im.draggable = false; b.append(im, el('span', null, tag ? `${p.i + 1} · ${tag(p.i)}` : String(p.i + 1)));
-    b.addEventListener('click', () => { onPick(p.i); row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); row.append(b); }); return row; }
-function hallFlatPick(){ const btn = el('button', 'btn', 'Send the covers to print'); btn.type = 'button'; const gate = () => { btn.disabled = hallPicked() < SERIES.length; }; const act = el('div', 'actions'); act.append(el('span'), btn);
-  const rows = SERIES.map(s => { const d = el('div', 'hser'); d.append(el('b', null, `${s.name}: which version goes on the cover?`), hallThumbs(s, i => s.pick1 === i, i => { s.pick1 = i; gate(); })); return d; });
-  btn.addEventListener('click', () => { if (hallPicked() < SERIES.length) return; HT.t1 = Date.now(); $('#hCard').hidden = true; hallAsk(); }); gate();
-  hallCard(el('span', 'eyebrow', 'Inside the Archive'), el('h1', 'silver', 'Pick your covers'), el('p', null, 'Two shoots, their labels lost. In each row the same picture is worked on a little more from left to right. Pick the one version of each you would print on the cover.'), ...rows, act); }
-function hallAsk(){ HT.t2 = Date.now(); const btn = el('button', 'btn', 'Bring the labels back'); btn.type = 'button'; const gate = () => { btn.disabled = SERIES.some(s => s.guess == null); }; const act = el('div', 'actions'); act.append(el('span'), btn);
-  const rows = SERIES.map(s => { const d = el('div', 'hser'), row = hallThumbs(s, i => s.guess === i, i => { s.guess = i; gate(); }), none = el('button', 'txt' + (s.guess === 'none' ? ' on' : ''), 'None of them. They are all photographs.'); none.type = 'button';
-    none.addEventListener('click', () => { s.guess = 'none'; row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === none)); gate(); }); row.append(none); d.append(el('b', null, `${s.name}: click the first picture you think has AI in it`), row); return d; });
-  btn.addEventListener('click', () => { if (SERIES.some(s => s.guess == null)) return; $('#hCard').hidden = true; window.glitchTrack('guesses filed'); hallSend('looks filed'); hallReveal(); }); gate();
-  hallCard(el('span', 'eyebrow', 'The Archive asks'), el('h1', 'silver', 'Where does the AI begin?'), el('p', null, '“Your covers are saved. Before I bring the labels back: on each wall, some pictures are as the camera took them, and some have AI in them. Where do you think it starts?”'), ...rows, act); }
-function hallReveal(){ HT.t3 = Date.now(); const btn = el('button', 'btn', 'Print issue 08'); btn.type = 'button'; const act = el('div', 'actions'); act.append(el('span'), btn);
-  const rows = SERIES.map(s => { s.pick2 = s.pick1; const d = el('div', 'hser'), say = el('p', 'hsay'), ok = s.guess === 1;
-    say.append(`Picture 1 is the photograph. In every picture after it, the chrome was added by AI, a little more each time. `, el('span', ok ? 'ok' : 'no', `You said ${s.guess === 'none' ? 'none of them has AI' : `the AI begins at picture ${s.guess + 1}`} ${ok ? '✓' : '✗'}`), ` Your cover is picture ${s.pick1 + 1}: ${aiTxt(s.pick1)}.`);
-    d.append(el('b', null, s.name), say, el('p', 'hsay', 'Keep your cover or change it:'), hallThumbs(s, i => s.pick2 === i, i => { s.pick2 = i; }, i => i === 0 ? 'photo' : `+${i} AI`)); return d; });
-  btn.addEventListener('click', () => { $('#hCard').hidden = true; HT.t4 = Date.now(); hallReport(); });
-  hallCard(el('span', 'eyebrow', 'The labels are back'), el('h1', 'silver', 'Who made what'), ...rows, el('p', 'hsay', '“The printer has not started yet. Last chance. — M.”'), act); }
-/* the ending: issue 08 with her two covers, and what knowing changed */
-function hallReport(){ $('#report').hidden = false; const S = $('#magSpread'); S.replaceChildren();
-  $('#repLine').textContent = 'Issue 08, as you printed it: two covers, one for each shoot.';
-  SERIES.forEach(s => { const p = s.steps[s.pick2], C = el('div', 'mpage mcover'), im = el('img', 'cv'), L = el('div', 'lines'); im.src = p.src; im.alt = p.title; im.draggable = false;
-    L.append(el('b', null, s.name), el('span', null, `Picture ${s.pick2 + 1} of ${s.n}: ${aiTxt(s.pick2)}`), el('span', 'cred', s.pick2 === s.pick1 ? 'The same one you chose before you knew.' : `Before you knew, you chose picture ${s.pick1 + 1}.`));
-    C.append(im, el('div', 'scrim'), el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'), L); S.append(C); });
-  const G = $('#chg'); G.hidden = false; G.replaceChildren(el('span', 'eyebrow', 'What knowing changed'));
-  SERIES.forEach(s => { const row = el('div', 'row'), im = el('img'), d = el('div'), mv = s.pick2 !== s.pick1, ok = s.guess === 1; im.src = s.steps[s.pick2].src; im.alt = ''; im.draggable = false;
-    d.append(el('b', null, `${s.name} · ${s.n} versions, from the photograph to ${s.n - 1} rounds of AI`), el('span', mv ? 'mv' : 'same', mv ? `Moved: picture ${s.pick1 + 1} → picture ${s.pick2 + 1} (${s.pick1} → ${s.pick2} rounds of AI)` : `Stayed: picture ${s.pick2 + 1} (${aiTxt(s.pick2)})`),
-      el('span', ok ? 'mv' : 'same', `You thought the AI begins ${s.guess === 'none' ? 'nowhere' : `at picture ${s.guess + 1}`}. It begins at picture 2.`)); row.append(im, d); G.append(row); });
-  const up = SERIES.filter(s => s.pick2 > s.pick1).length, down = SERIES.filter(s => s.pick2 < s.pick1).length;
-  $('#repNote').textContent = `Before you knew, you kept ${SERIES.map(s => `${s.pick1} ${s.pick1 === 1 ? 'round' : 'rounds'} of AI on ${s.name}`).join(' and ')}. ${up || down ? `Once you knew, you chose ${down ? `less AI on ${down}` : ''}${down && up ? ' and ' : ''}${up ? `more AI on ${up}` : ''} of ${SERIES.length}.` : 'Knowing did not change your covers.'} The pictures stayed the same.`;
-  hallSend('finished'); }
-/* results go to the same sheet as the first game, marked game: hall, with one row per shoot. Kept on this device first, then sent */
-function hallSend(stage){ const end = stage === 'finished';
-  if (!PLAYER.consent){ if (end) $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
-  if (end) window.glitchTrack('finish'); const sec = (a, b) => a && b ? Math.round((b - a) / 1000) : '', flat = {};
-  SERIES.forEach(s => { flat[`${s.key}AiBlind`] = s.pick1; flat[`${s.key}AiKnowing`] = end ? s.pick2 : ''; });
-  const payload = Object.assign({ type: 'result', game: 'hall', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true }, flat,
-    { moved: end ? SERIES.filter(s => s.pick2 !== s.pick1).length : '', guessesRight: SERIES.filter(s => s.guess === 1).length, walked: !HFLAT, secondsHall: sec(HT.t0, HT.t1), secondsQuestion: sec(HT.t2, HT.t3), secondsAfterKnowing: sec(HT.t3, HT.t4),
-      works: SERIES.map(s => ({ game: 'hall', id: s.key, pictures: s.n, pickBlind: s.pick1 + 1, pickKnowing: end ? s.pick2 + 1 : '', aiRoundsBlind: s.pick1, aiRoundsKnowing: end ? s.pick2 : '', moved: end ? s.pick2 !== s.pick1 : '', guessAiBeginsAt: s.guess === 'none' ? 'none' : s.guess + 1, guessRight: s.guess === 1,
-        picturesOpened: s.steps.filter(p => p.views).map(p => p.i + 1).join(' '), timesOpened: s.opened, toolsUsed: Object.keys(s.tools).join(', '), xraySeconds: +s.xray.toFixed(1) })) });
-  try { let all = JSON.parse(localStorage.getItem('glitch-results') || '[]'); if (end) all = all.filter(p => !(p.id === payload.id && p.stage === 'looks filed' && !p.sent)); all.push(Object.assign({ sent: false }, payload)); localStorage.setItem('glitch-results', JSON.stringify(all)); } catch (e) {}
-  if (end) $('#repSaved').textContent = window.GLITCH_CONFIG && window.GLITCH_CONFIG.SHEET_URL ? 'Saved and sent' : 'Saved on this device';
-  flushResults(); }
+$('#skipBtn').addEventListener('click', () => { OFFICE_OFF = true; if (window.OFFICE3D) OFFICE3D.stop(); $('#bubble').hidden = true; $('#office').hidden = true; goHeadset(); });
 /* after the error and her lines: she rests her eyes, and falls into the issue's 2090 world */
 /* after the message she does not sit back: the camera keeps going, through the glass, into the screen, and straight into 2090 */
 function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
@@ -1556,9 +1372,8 @@ function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
   setTimeout(() => { dive(['going in', 'ARCHIVE memory', 'you are inside'], () => { if (window.OFFICE3D) OFFICE3D.stop(); SCREEN_ON = false; $('#screenLive').hidden = true; o.hidden = true;
     /* the planet is built and its shaders compiled while she falls, so the landing does not stutter */
     /* build once: enterPlanet below may already have built it by the time this runs */
-    if (window.PLANET && !HALL_MODE) setTimeout(() => { if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; } PLANET.prepare(); }, 1000);
-    /* the second game: inside the computer there is one long hall, not the Archive's planet */
-    if (HALL_MODE) enterHall(); else if (window.PLANET) enterPlanet(); else { $('#world').hidden = false; $('#pip').hidden = false; makeDust(); go('/'); parkAvatar(); lumiSay(INTRO); } }); }, 1900); }
+    if (window.PLANET) setTimeout(() => { if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; } PLANET.prepare(); }, 1000);
+    if (window.PLANET) enterPlanet(); else { $('#world').hidden = false; $('#pip').hidden = false; makeDust(); go('/'); parkAvatar(); lumiSay(INTRO); } }); }, 1900); }
 
 /* ---------- the planet: the archive's dream of a future where the machines keep the pictures ---------- */
 /* Lumi is the machine. Whether their help is honest is decided once per game, and the player never gets told until dawn. */
@@ -1611,7 +1426,7 @@ async function callArchive(){
   else if (pick === 'map'){ MINI.ready = true; MINI.on = true; lumiSay([['Top left. You’re the arrow.'], ['Squares are the works. Filled ones are done. M hides it.']], back); }
   else back(); }
 $('#callTab').addEventListener('click', callArchive);
-addEventListener('keydown', e => { if (e.code !== 'KeyQ' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#planet').hidden || HALL_MODE || document.body.classList.contains('nbq')) return; e.preventDefault(); callArchive(); });
+addEventListener('keydown', e => { if (e.code !== 'KeyQ' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#planet').hidden || document.body.classList.contains('nbq')) return; e.preventDefault(); callArchive(); });
 function updateGoal(){ if (!IN_PLANET) return; const S = PLANET.sites;
   if (STATE.restore){ PLANET.setGoal({ x: S.well[0], z: S.well[1], name: 'The core' }); return; }
   if (!TRUST.guide){ PLANET.setGoal(null); return; }
@@ -1704,10 +1519,10 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   let magK = null; const magQ = () => sus ? `You think this is ${lcMk(sus)}. Where does it go in issue 08?` : 'Where does it go in issue 08?';
   ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; if (magK) magK.textContent = magQ(); check(); }, filed, 'who?'));
   ask('How much do you like it now?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
-  /* where it goes in the issue is no longer asked here: she places every look on the layout desk, before the Archive and again at the end */
+  magK = ask(magQ(), sel([['cover', 'on the cover'], ['same', 'a full page'], ['smaller', 'a quarter page'], ['none', 'not in this issue']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one')).querySelector('.k');
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   const ev = () => [];
-  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating'].filter(Boolean);
+  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating', !w.ifAI && 'where it goes'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w);
     /* as soon as the last look is filed her answers are saved and sent, so they are kept even if she stops before the ending */
@@ -1738,7 +1553,7 @@ function openClaims(done){ window.glitchTrack('reached the Archive’s answers')
   btn.onclick = () => { if (split.some(w => w.switched == null)) return;
     WORKS.forEach(w => { if (w.switched == null) w.switched = false; w.verdict = w.switched ? w.archiveSaid : w.filedVerdict; });
     TRUST.accepted = WORKS.filter(w => w.switched).length; $('#claims').hidden = true; if (window.PLANET) PLANET.locked = false; done(); }; }
-$('#actBtn').addEventListener('click', () => { if (HALL_MODE){ if (window.HALL) HALL.act(); return; } if (window.PLANET) PLANET.act(); });
+$('#actBtn').addEventListener('click', () => { if (window.PLANET) PLANET.act(); });
 /* dawn: she judges the future, then learns what Lumi was doing */
 async function openFuture(){ $('#dawn').hidden = true;
   TRUST.future = await choose('The Archive asks', 'Do you want this future?', [{ label: 'I want it', value: 'want' }, { label: 'Not like this', value: 'unsure' }, { label: 'I don’t', value: 'reject' }]);
@@ -2270,8 +2085,6 @@ const _go = go; go = function(p, dir){ _go(p, dir); const key = typeof p === 'st
 
 /* ---------- keys ---------- */
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input:not([type=checkbox]), textarea, select')) return;
-  /* the hall game has its own looking screen: Esc closes it, and none of the first game's keys apply */
-  if (HALL_MODE){ if (HS && e.code === 'Escape'){ e.preventDefault(); hallScopeClose(); } return; }
   if (IN_PLANET && e.code === 'KeyR' && !DOC_FINAL){ e.preventDefault(); if (!$('#inspect').hidden && PAPER_W && !qsOpen()) scopeNotebook(); else if (qsOpen()) closeQs(); else openQs(); return; }
   /* Esc in the scope closes the notebook first, if it is open over the picture */
   if (!$('#inspect').hidden && e.code === 'Escape' && document.body.classList.contains('paperopen') && innerWidth <= 700){ e.preventDefault(); document.body.classList.remove('paperopen'); syncNbBtn(); return; }
@@ -2337,7 +2150,7 @@ function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChil
     if (w.ifAI) ln(el('span', 'k', 'in the magazine → '), IFAI_TXT[w.ifAI]);
     w.notes.forEach(n => ln(el('span', 'k', `${n.about}: `), n.text));
     if (w.verdict || final){ const cp = ln(el('span', 'k', '→ ')); if (w.verdict){ cp.append(`${MAKER_TXT[w.verdict]}`); if (final){ const right = w.verdict === w.maker; cp.append(' ', el('span', right ? 'ok' : 'no', `real: ${MAKER_TXT[w.maker]}`), el('span', 'stamp ' + (right ? 'ok' : 'no'), right ? 'right' : 'wrong')); } } else cp.append('not filed.'); }
-    if (final){ d.append(para(el('span', 'k', 'in my layout: '), w.before ? SLIP_TXT[w.before] : 'not placed'));
+    if (final){ d.append(para(el('span', 'k', 'run it as: '), blank(Object.entries(SLIP_TXT), () => w.after, v => { w.after = v; })));
       const note = el('input', 'fill'); note.type = 'text'; note.maxLength = 160; note.placeholder = 'note (optional)'; note.value = w.note || ''; note.addEventListener('input', () => { w.note = note.value.trim(); }); d.append(para(note)); }
     const clr = el('div', 'pno', `— ${i + 2} —`); clr.style.clear = 'both'; d.append(clr); });
   if (final) d.append(el('h3', null, 'Last words'));
@@ -2377,8 +2190,8 @@ const qsOpen = () => document.body.classList.contains('nbq');
 $('#docClose').addEventListener('click', closeDraft); $('#dawn').addEventListener('click', e => { if (e.target === e.currentTarget && !DOC_FINAL) closeDraft(); }); $('#repBtn').addEventListener('click', openDraft); $('#repBtn2').addEventListener('click', openDraft);
 $('#nbTab').addEventListener('click', () => { if (DOC_FINAL) return; if (qsOpen()) closeQs(); else if (FRAME && PAPER_W && innerWidth <= 700) document.body.classList.toggle('paperopen'); else openQs(); });
 function openDawn(){ let gained = 0; WORKS.forEach(w => { if (w.verdict === w.maker) gained += w.bet * 2; }); INK.v += gained; renderDoc(true); $('#printBtn').hidden = false; $('#docClose').hidden = true; $('#dawn').hidden = false; }
-function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const closing = TRUST.future && TRUST.makers && TRUST.trustNext; $('#dawnCount').textContent = closing ? 'ready' : 'fill the last words'; $('#printBtn').disabled = !closing; }
-$('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; knowingLayout(); });
+function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const n = WORKS.filter(w => w.after).length, closing = TRUST.future && TRUST.makers && TRUST.trustNext; $('#dawnCount').textContent = n < WORKS.length ? `fill the blanks · ${n}/${WORKS.length}` : closing ? 'ready' : 'fill the last words'; $('#printBtn').disabled = n < WORKS.length || !closing; }
+$('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; openRevelation(); });
 /* the last thing she sees is the magazine itself, not a table: a cover and an inside page laid out from her own "run it as" choices.
    The look she ran as the cover fills the cover; full and quarter pages sit inside at those sizes; what she did not run is listed, greyed, as left out.
    Every look carries its real maker, what she said, and how much she liked it before and after knowing */
@@ -2408,21 +2221,14 @@ function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   $('#repLine').textContent = `Issue 08, as you ran it. You credited ${right} of ${WORKS.length} looks to the right maker.`;
   renderMag(right);
   const fell = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 < w.rate1).length, rose = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 > w.rate1).length;
-  /* under the magazine: per look, where it was before she knew and where it ended up, and her stars before and after */
-  const laid = WORKS.filter(w => w.before && w.after), moved = laid.filter(w => w.before !== w.after).length, G = $('#chg'); G.hidden = !laid.length;
-  if (laid.length){ const WHO = { ai: 'AI', human: 'a human', both: 'a human and AI' }, PL = { cover: 'the cover', full: 'a full page', quarter: 'a quarter page', none: 'not in this issue' }, st = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-    G.replaceChildren(el('span', 'eyebrow', 'What knowing changed'));
-    laid.forEach(w => { const row = el('div', 'row'), im = el('img'), d = el('div'), mv = w.before !== w.after; im.src = w.src; im.alt = ''; im.draggable = false;
-      d.append(el('b', null, `${w.title} · made by ${WHO[w.maker] || lcMk(w.maker)}`), el('span', mv ? 'mv' : 'same', mv ? `Moved: ${PL[w.before]} → ${PL[w.after]}` : `Stayed: ${PL[w.after]}`));
-      if (w.rate1 && w.rate3) d.append(el('span', w.rate3 !== w.rate1 ? 'mv' : 'same', `Liked: ${st(w.rate1)} → ${st(w.rate3)}`)); row.append(im, d); G.append(row); }); }
-  $('#repNote').textContent = `${laid.length ? (moved ? `Knowing who made them moved ${moved} of ${WORKS.length} looks in your layout. ` : 'Knowing who made them moved none of the looks in your layout. ') : ''}${fell || rose ? `It changed how much you liked ${fell + rose} of ${WORKS.length}.` : 'It didn’t change how much you liked them.'} The pictures stayed the same.`;
-  sendResults({ right, moved: laid.length ? moved : '', shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
+  $('#repNote').textContent = `Liked it: at first glance → once you knew who made it. ${fell || rose ? `Knowing changed how much you liked ${fell + rose} of ${WORKS.length}.` : 'Knowing didn’t change how much you liked them.'} The pictures stayed the same.`;
+  sendResults({ right, shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
 /* stage: 'looks filed' goes out when the third look is filed, 'finished' at the very end with the last ratings; the sheet gets a row for each, told apart by the stage column */
 function sendResults(sum, stage){ stage = stage || 'finished'; const end = stage === 'finished';
   if (!PLAYER.consent){ if (end) $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   if (end) window.glitchTrack('finish');
-  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, game: HALL_MODE ? 'hall' : 'gallery', layoutSeconds: LAYT.blind, relayoutSeconds: LAYT.knowing, secondsHall: HT.t0 && HT.t1 ? Math.round((HT.t1 - HT.t0) / 1000) : '', secondsCredits: HT.t2 && HT.t3 ? Math.round((HT.t3 - HT.t2) / 1000) : '', ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
-    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, placedBlind: w.before ? SLIP_TXT[w.before] : '', placedKnowing: w.after ? SLIP_TXT[w.after] : '', moved: w.before && w.after ? w.before !== w.after : '', timesPlaced: (w.beforeMoves || 0) + (w.afterMoves || 0), note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
+  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
+    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
       /* new: how she read each mark, what she doubted, her cross-checks and what the comparison showed her */
       marksRead: w.clues.filter(c => c.got).map(c => ({ text: c.text, tool: c.tool, side: c.ang ? 'back' : 'front', pointsTo: c.to, fake: !!c.dream, read: c.read || '', doubted: !!c.doubt })),
       filesDoubted: w.frags.filter(f => f.doubt).map(f => ({ name: f.name, fake: !!f.dream })), crossChecks: (w.xchecks || []).length, crossChecksDisagree: (w.xchecks || []).filter(x => x.differ).length,

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Perception Paradox · the layout desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,900;1,700&display=swap">
+<script>
+/* The second game: the same Glitch interface, but the whole game is picking and choosing.
+   The player lays out issue 08 without knowing who made the looks, credits each look, learns the truth, and may change the layout.
+   What is measured: where each look goes before and after knowing, how much it is liked before and after, and who the player thinks made it. */
+window.GLITCH_CONFIG = { SHEET_URL: "https://script.google.com/macros/s/AKfycbw5sH3ZYuimr2FI2Ppk-UTWEf_HGjr9bbj__YW_qDjIgHDWEvtoeFXTO-3UwYhL-X0j/exec" };
+window.GLITCH_SESSION = Math.random().toString(36).slice(2, 10);
+/* test mode, for the maker: add ?test to the link. It skips the form and nothing is counted or saved */
+window.GLITCH_TEST = /[?&]test\b/.test(location.search);
+window.glitchTrack = function(event){ const url = window.GLITCH_CONFIG.SHEET_URL; if (!url || window.GLITCH_TEST) return;
+  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: 'the layout game', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
+  try { if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
+  fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {}); };
+window.glitchTrack('open');
+</script>
+<style>
+:root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
+  --silver:#e6eaf0; --steel:#8a919e; --display:"Montserrat","Helvetica Neue",Arial,sans-serif; --mono:var(--display); color-scheme:dark; }
+button,input,textarea,select{font-family:inherit}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--fg);font-family:var(--display);font-size:14px;line-height:1.5;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.silver{background:linear-gradient(180deg,#ffffff 0%,#d8dde5 45%,#9aa2ae 55%,#eef1f5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--ice)}
+.btn{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#07070c;background:linear-gradient(180deg,#fff,#cfd5df 45%,#8c94a3 52%,#e9edf3);border:0;border-radius:4px;padding:12px 20px}
+.btn:disabled{opacity:.4;cursor:default}
+#bg{position:fixed;inset:0;z-index:0;background:
+  linear-gradient(rgba(143,240,255,.045) 1px,transparent 1px) 0 0/48px 48px,
+  linear-gradient(90deg,rgba(143,240,255,.045) 1px,transparent 1px) 0 0/48px 48px,
+  radial-gradient(120% 80% at 50% 110%,#1a1030 0%,var(--void) 60%);animation:drift 40s linear infinite}
+@keyframes drift{to{background-position:0 48px,48px 0,0 0}}
+#bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);pointer-events:none}
+.wrap{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;overflow:auto;background:rgba(6,5,12,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.card{width:min(100%,520px);display:grid;gap:16px;padding:26px 26px 24px;border-radius:8px;border:1px solid rgba(214,220,230,.3);background:linear-gradient(160deg,rgba(28,30,38,.74),rgba(8,9,13,.86));box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.card .logo{height:clamp(60px,14vw,90px);width:auto;justify-self:start;filter:drop-shadow(0 0 18px rgba(143,240,255,.2))}
+.card h1{font-size:clamp(26px,5.5vw,40px)}
+#intro h1{font-size:clamp(18px,3.4vw,24px);letter-spacing:.06em;white-space:nowrap}
+.card p{margin:0;font-size:13.5px;line-height:1.65;color:#c9ced8}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.who{display:grid;gap:10px;padding-top:12px;border-top:1px solid rgba(214,220,230,.14)}
+.who label{display:grid;gap:5px;font:600 10px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.who input[type=text],.who input[type=email],.who select{font:500 13px var(--display);letter-spacing:0;text-transform:none;color:var(--fg);background:rgba(255,255,255,.05);border:1px solid rgba(214,220,230,.22);border-radius:4px;padding:8px 10px;width:100%;min-width:0}
+.who input:focus,.who select:focus{outline:none;border-color:rgba(214,220,230,.6)}.who input.bad{border-color:#ff8a95}
+.who input::placeholder{color:rgba(238,241,246,.38);opacity:1}.who select:invalid{color:rgba(238,241,246,.38)}.who select option{background:#111318;color:#eef1f6}
+.who .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.who .row2{grid-template-columns:1fr}}
+.who .consent{display:flex;gap:10px;align-items:flex-start;font:500 11.5px/1.5 var(--display);letter-spacing:0;text-transform:none;color:var(--fg);cursor:pointer}
+.who .consent input{margin-top:2px;accent-color:#ff4d5e;flex:none;width:16px;height:16px}
+.whoNeed{font:500 11px var(--display);color:var(--muted)}
+
+/* the layout program: the same Glitch Layout screen as on Lumi's monitor, now the whole game. Drawn at 1120 x 640 and scaled to the window */
+#stage{position:fixed;inset:0;z-index:5;overflow:hidden;background:#0b0b10}
+#app{position:absolute;left:0;top:0;width:1120px;height:640px;transform-origin:0 0;background:#1b1c22;color:#d8dce6;font-family:var(--display);font-size:12px;display:grid;grid-template-rows:30px 42px 1fr 24px;overflow:hidden;user-select:none;-webkit-user-select:none}
+#app .mb{display:flex;align-items:center;gap:18px;padding:0 14px;background:#121318;border-bottom:1px solid #2a2d38;font-size:12px;color:#c3c8d4}
+#app .mb .lg{font-weight:900;letter-spacing:.06em;color:#eef1f5;margin-right:8px}#app .mb .lg b{font-weight:400;color:#8ff0ff;margin-left:4px}
+#app .mb .docn{margin-left:auto;font-size:11px;color:#8a8f9c}#app .mb #appClock{font-size:11px;color:#8a8f9c}
+/* the instruction strip: which step, what to do, what is still missing, and the one button that moves on */
+#app .strip{display:flex;gap:12px;align-items:center;padding:0 10px 0 14px;background:#17181e;border-bottom:1px solid #2a2d38}
+#app .stepn{flex:none;font-weight:700;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#06121a;background:#8ff0ff;border-radius:2px;padding:3px 7px}
+#app .stept{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:#eef1f5;line-height:1.3}
+#app .need{flex:none;font-size:10.5px;color:#9aa0b0}
+#app .go{flex:none;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#07070c;background:linear-gradient(180deg,#fff,#cfd5df 45%,#8c94a3 52%,#e9edf3);border:0;border-radius:3px;padding:8px 14px}
+#app .go:disabled{opacity:.35;cursor:default}#app .go:not(:disabled){animation:goPulse 1.4s ease-in-out infinite}
+@keyframes goPulse{50%{box-shadow:0 0 0 4px rgba(143,240,255,.35)}}
+#app .cols{display:grid;grid-template-columns:210px 1fr 232px;min-height:0}
+#app .pages{padding:10px 12px;border-right:1px solid #2a2d38;background:#17181e;display:grid;gap:6px;align-content:start;overflow:hidden}
+#app .ph{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#6f7484;margin-top:6px}
+#app .looks{display:grid;gap:6px}
+#app .lk{display:grid;grid-template-columns:52px 1fr;gap:9px;align-items:center;padding:5px;border:1px solid #2a2d38;border-radius:3px;background:#1d1e26;cursor:grab;touch-action:none}
+#app .lk.on{border-color:#8ff0ff;background:#1f2a33}
+#app .lk img{width:52px;height:70px;object-fit:cover;object-position:50% 10%;display:block;background:#1a1c25;border-radius:1px;pointer-events:none}
+#app .lt{display:grid;gap:2px;min-width:0}#app .lt b{font-size:12px;color:#eef1f5}
+#app .where{font-size:10px;color:#9aa0b0}#app .lk.todo .where{color:#ffb07a}
+#app .mini{font-size:10px;color:#8ff0ff;letter-spacing:.04em}#app .mini.no{color:#7a7f8e}
+#app .chip{display:inline-block;justify-self:start;padding:2px 6px;border-radius:2px;border:1px solid #3a3e4c;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#d8dce6;white-space:nowrap}
+#app .chip[data-m=human]{border-color:#ffb07a;color:#ffb07a}#app .chip[data-m=ai]{border-color:#8ad6ff;color:#8ad6ff}#app .chip[data-m=both]{border-color:#c9a9ff;color:#c9a9ff}
+#app .canvas{background:#2a2b33;display:grid;place-items:center;padding:14px;min-height:0}
+#app .spread{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:100%;height:100%;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+#app .page{position:relative;background:#fff;overflow:hidden;color:#1b1b1f}
+#app .page .kick{position:absolute;left:34px;top:30px;font-size:8px;letter-spacing:.24em;text-transform:uppercase;color:#777}
+#app .page .hdl{position:absolute;left:34px;top:46px;right:34px;font-weight:900;font-size:33px;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}
+#app .page .sf{position:absolute;left:34px;top:122px;right:60px;font-size:10px;line-height:1.45;color:#333;font-weight:500}
+#app .page .cols2{position:absolute;left:34px;right:34px;bottom:26px;height:62px;overflow:hidden;column-count:2;column-gap:14px;font-size:6.6px;line-height:1.5;color:#2a2a2e;text-align:justify}
+#app .page .cols2 p{margin:0 0 6px}
+#app .page .pn{position:absolute;right:10px;bottom:8px;font-size:9px;color:#777;z-index:5}
+/* the places a look can go: the cover, a full page, a quarter page, or the tray for what stays out */
+#app .slot{outline:1.5px dashed #a9aebb;outline-offset:-1.5px;background-color:#f0f0f3;cursor:pointer}
+#app .slot .sl{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;text-align:center;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6d7280;pointer-events:none}
+#app .slot .sl small{font-weight:500;font-size:9px;letter-spacing:.04em;text-transform:none;color:#8a8f9c}
+#app .slot.has{outline-color:transparent}#app .slot.has>.sl{display:none}
+#app.dragging .slot{outline:2px dashed #19b5cf;background-color:#dff5f9}
+#app.dragging .slot.out{background-color:#14262b}
+#app .slot.over{outline:3px solid #19b5cf!important}
+#app[data-step="2"] .slot{cursor:default}#app[data-step="2"] .slot .sl small,#app[data-step="2"] .slot.out .sl{visibility:hidden}
+#app .slot.full{position:absolute;left:34px;top:160px;width:150px;height:250px}
+#app .slot.quarter{position:absolute;left:198px;top:160px;width:93px;height:155px}
+#app .in{position:absolute;inset:0;background:#ddd 50% 10%/cover no-repeat;cursor:grab;touch-action:none;z-index:1}
+#app[data-step="2"] .in,#app[data-step="2"] .lk{cursor:pointer}
+#app .in.on{box-shadow:inset 0 0 0 3px #19b5cf}
+#app .in i{position:absolute;left:0;right:0;bottom:0;padding:3px 5px;background:#fff;font:600 7px/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase;color:#444;font-style:normal;pointer-events:none}
+#app .cover{background:#fff}
+#app .cover .scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82));z-index:2;pointer-events:none;display:none}
+#app .cover .mast{position:absolute;left:0;right:0;top:14px;text-align:center;font-weight:900;font-size:80px;line-height:.9;letter-spacing:-.05em;color:#17171b;z-index:3;pointer-events:none}
+#app .cover .iss{position:absolute;left:0;right:0;top:92px;text-align:center;font-size:7.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:#17171b;z-index:3;pointer-events:none}
+#app .cover .lines{position:absolute;left:22px;right:22px;bottom:22px;display:none;gap:5px;z-index:3;color:#fff;pointer-events:none}
+#app .cover .lines b{font-weight:900;font-size:27px;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}#app .cover .lines span{font-size:9px;font-weight:500;color:#d9dde6}
+#app .cover.has .scrim{display:block}#app .cover.has .lines{display:grid}#app .cover.has .mast,#app .cover.has .iss{color:#fff;mix-blend-mode:difference}
+#app .cover .in i{display:none}
+#app .cover>.sl{inset:130px 26px 60px;border:1.5px dashed #a9aebb}
+#app .slot.cover{outline:none}#app.dragging .slot.cover>.sl{border-color:#19b5cf}
+#app .slot.out{position:relative;min-height:112px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:8px;background-color:#111217;outline-color:#3a3e4c;border-radius:3px}
+#app .slot.out .sl{font-size:9px;font-weight:500;letter-spacing:.04em;text-transform:none;color:#7a7f8e;padding:0 14px}
+#app .slot.out .in{position:relative;inset:auto;width:54px;height:72px;filter:grayscale(1);opacity:.75;border-radius:1px}
+#app .slot.out .in i{font-size:6px;padding:2px 3px}
+/* the right panel: the selected look, big, and the one question of this step */
+#app .props{padding:10px 12px 12px;border-left:1px solid #2a2d38;background:#17181e;display:grid;gap:5px;align-content:start;font-size:11px;overflow:hidden}
+#app .pv{position:relative;display:block;width:100%;height:250px;padding:0;border:1px solid #2a2d38;border-radius:2px;background:#0e0f13;overflow:hidden;cursor:zoom-in}
+#app .pv img{width:100%;height:100%;object-fit:cover;object-position:50% 10%;display:block}
+#app .pv span{position:absolute;right:6px;bottom:6px;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.6);padding:3px 6px;border-radius:2px}
+#app .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:#eef1f5}#app .nm span{font-size:10px;font-weight:500;color:#9aa0b0}
+#app .q{font-size:12.5px;font-weight:700;color:#eef1f5;margin-top:8px;line-height:1.3}
+#app .stars{display:flex;gap:2px}#app .stars button{background:none;border:0;padding:0 2px;font-size:27px;line-height:1.1;color:#3d4150}#app .stars button.on{color:#8ff0ff}#app .stars button:hover{color:#c9f7ff}
+#app .mk{display:grid;gap:5px}#app .mk button{text-align:left;padding:8px 10px;border:1px solid #3a3e4c;border-radius:3px;background:#1d1e26;font-size:12px;font-weight:600;color:#d8dce6}
+#app .mk button:hover{border-color:#8ff0ff}#app .mk button.on{background:#8ff0ff;border-color:#8ff0ff;color:#06121a}
+#app .v{font-size:11px;color:#c3c8d4;line-height:1.4}#app .v.ok{color:#62f5b4}#app .v.no{color:#ff8fa0}
+#app .st{display:flex;align-items:center;padding:0 14px;background:#121318;border-top:1px solid #2a2d38;font-size:10.5px;color:#8a8f9c;white-space:nowrap;overflow:hidden}
+/* M.'s messages between the steps */
+#app .memo{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(8,9,13,.74)}
+#app .mc{width:540px;background:#17181e;border:1px solid rgba(143,240,255,.5);box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 40px rgba(143,240,255,.15);animation:msgin .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes msgin{0%{transform:translateY(10px) scale(.95);opacity:0}}
+#app .mc .mh{padding:9px 16px;background:#8ff0ff;color:#06121a;font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+#app .mc .mbd{padding:16px 18px 6px;display:grid;gap:10px;font-size:14px;line-height:1.6;color:#e6eaf0}#app .mc .mbd p{margin:0}#app .mc .mbd .dim{font-size:12.5px;color:#9aa0b0}
+#app .mc .mf{display:flex;justify-content:flex-end;padding:12px 18px 16px}
+#app .rv{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;padding:6px 0;border-top:1px solid #2a2d38}#app .rv:first-of-type{border-top:0}
+#app .rv img{width:46px;height:60px;object-fit:cover;object-position:50% 10%;display:block}
+#app .rv div{display:grid;gap:2px;font-size:13px;line-height:1.35}#app .rv b{font-size:13px}#app .rv .ok{color:#62f5b4}#app .rv .no{color:#ff8fa0}
+#ghost{position:fixed;z-index:60;width:72px;height:98px;margin:-49px 0 0 -36px;background:#ddd 50% 10%/cover no-repeat;border:2px solid #8ff0ff;border-radius:2px;box-shadow:0 14px 30px rgba(0,0,0,.6);pointer-events:none;transform:rotate(-3deg)}
+#zoom{position:fixed;inset:0;z-index:50;display:grid;place-items:center;gap:10px;align-content:center;padding:20px;background:rgba(4,4,8,.93);cursor:zoom-out}
+#zoom img{max-width:100%;max-height:calc(100vh - 90px);display:block;box-shadow:0 30px 80px rgba(0,0,0,.8)}#zoom span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+#turn{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:30px;text-align:center;background:var(--void);font-size:15px;line-height:1.6}
+@media (max-width:700px) and (orientation:portrait){#stage:not([hidden])~#turn{display:grid}}
+
+/* the ending: the issue as it went to print, and what knowing changed */
+#report{place-items:start center}
+.mag{width:min(100%,940px);margin:auto;display:grid;gap:14px}.maghead{display:grid;gap:4px}.maghead h1{margin:0;font-size:clamp(26px,5.5vw,40px)}.maghead p{margin:0;font-size:14px;color:#c9ced8}.mag #repNote{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.magspread{display:grid;grid-template-columns:1fr 1fr;gap:3px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.mpage{position:relative;aspect-ratio:3/4;overflow:hidden;background:#fff;color:#17171b;font-family:var(--display);container-type:inline-size}
+.mcover{background:#0e0e12;color:#fff}.mcover .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.mcover .scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82))}
+.mcover .mast{position:absolute;left:0;right:0;top:4cqw;text-align:center;font-weight:900;font-size:25cqw;line-height:.9;letter-spacing:-.05em;color:#fff;mix-blend-mode:difference}
+.mcover .iss{position:absolute;left:0;right:0;top:28cqw;text-align:center;font-size:2.3cqw;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:#fff;mix-blend-mode:difference}
+.mcover .lines{position:absolute;left:7cqw;right:7cqw;bottom:7cqw;display:grid;gap:1.6cqw}.mcover .lines b{font-weight:900;font-size:8.4cqw;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}
+.mcover .lines span{font-size:3cqw;font-weight:600;line-height:1.35}.mcover .lines .cred{font-size:2.5cqw;font-weight:500;color:#d9dde6}
+.mcover.bare .mast,.mcover.bare .iss{mix-blend-mode:normal}
+.minside{position:absolute;inset:0;padding:7cqw;display:flex;flex-direction:column;gap:2.4cqw}.minside .kick{font-size:2.1cqw;letter-spacing:.26em;text-transform:uppercase;color:#777;font-weight:600}
+.minside .hdl{font-weight:900;font-size:8.6cqw;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}.minside .sf{font-size:2.7cqw;line-height:1.45;color:#333;font-weight:500}
+.minside .figs{display:flex;gap:2.5cqw;align-items:flex-start;margin-top:1.5cqw}.minside .nonein{font-size:3cqw;color:#777;padding:6cqw 0}
+.mfig{display:grid;gap:1.2cqw;margin:0;min-width:0}.mfig img{display:block;object-fit:cover;object-position:50% 10%;background:#eee}
+.mfig.full img{width:26cqw;height:46cqw}.mfig.quarter img{width:16cqw;height:28cqw}.mfig.cut img{width:11cqw;height:17cqw;filter:grayscale(1);opacity:.5}
+.mfig figcaption{display:grid;gap:.4cqw;font-size:2.3cqw;line-height:1.3;color:#333;max-width:28cqw}.mfig figcaption b{font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#17171b}
+.mfig.quarter figcaption{max-width:18cqw}.mfig.cut{grid-template-columns:auto 1fr;align-items:center;gap:2cqw}.mfig.cut figcaption{max-width:none}
+.msaid{font-weight:700}.msaid.ok{color:#1d6b3a}.msaid.no{color:#a3341f}.mcover .msaid.ok{color:#8ff0b0}.mcover .msaid.no{color:#ffa08c}
+.minside .out{margin-top:auto;border-top:1px solid #d5d5da;padding-top:2.4cqw;display:grid;gap:2cqw}.minside .orow{display:flex;gap:4cqw;flex-wrap:wrap}
+@media(max-width:700px){.magspread{grid-template-columns:1fr}.mfig figcaption{font-size:2.9cqw}.minside .sf{font-size:3.1cqw}.mcover .lines .cred{font-size:3cqw}}
+.chg{display:grid;gap:8px;padding:16px 18px;border-radius:8px;border:1px solid rgba(214,220,230,.22);background:linear-gradient(160deg,rgba(28,30,38,.74),rgba(8,9,13,.86))}
+.chg .row{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding-top:8px;border-top:1px solid rgba(214,220,230,.12)}.chg .row:first-of-type{border-top:0;padding-top:0}
+.chg img{width:44px;height:58px;object-fit:cover;object-position:50% 10%;display:block}
+.chg .row div{display:grid;gap:2px;font-size:13px;line-height:1.45;color:#c9ced8}.chg b{color:var(--fg)}.chg .mv{color:var(--ice);font-weight:600}.chg .same{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){#bg,#app .go,#app .mc{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<div class="wrap" id="intro">
+  <div class="card">
+    <img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false">
+    <h1 class="silver">The Perception Paradox</h1>
+    <p>Lumi is an editor at Glitch Magazine. Issue 08 goes to the printer tonight, and three looks have come in for it.</p>
+    <p>You decide which look gets the cover, which gets a page, and which stays out. You pick with your eyes: nobody has told you yet who made them.</p>
+    <form class="who" id="whoForm" autocomplete="off" onsubmit="return false">
+      <span class="eyebrow">Before you start</span>
+      <label><span>Email</span><input id="pEmail" type="email" maxlength="80" placeholder="you@example.com" required></label>
+      <div class="row2"><label>Age<select id="pAge" required><option value="" disabled selected hidden>choose</option><option value="under 18">under 18</option><option value="18-24">18–24</option><option value="25-34">25–34</option><option value="35-44">35–44</option><option value="45-64">45–64</option><option value="65+">65+</option></select></label>
+        <label>Background<input id="pBg" type="text" maxlength="80" placeholder="e.g. graphic design, student" autocomplete="off" required></label></div>
+      <label class="consent"><input id="pOk" type="checkbox"> I agree that my answers in the game are saved for research purposes.</label>
+    </form>
+    <div class="actions"><span class="whoNeed" id="whoNeed"></span><button class="btn" id="startBtn" type="button" disabled>Start</button></div>
+  </div>
+</div>
+
+<div class="wrap" id="brief" hidden>
+  <div class="card">
+    <span class="eyebrow">Message · M., editor-in-chief · 04:38</span>
+    <h1 class="silver">Issue 08 prints tonight</h1>
+    <p>“Lumi. Three looks came in for The New Couture, and the printer starts at 06:00. One look can take the cover, one a full page, one a quarter page. Anything you don’t want stays out. Your call. — M.”</p>
+    <p style="color:var(--muted)">Three short steps, about three minutes.</p>
+    <div class="actions"><span></span><button class="btn" id="briefBtn" type="button">Open the layout</button></div>
+  </div>
+</div>
+
+<div id="stage" hidden><div id="app" data-step="1">
+  <div class="mb"><span class="lg">GLITCH<b>LAYOUT</b></span><span class="mi">File</span><span class="mi">Edit</span><span class="mi">Layout</span><span class="mi">Type</span><span class="mi">Object</span><span class="mi">View</span><span class="mi">Window</span><span class="mi">Help</span><span class="docn">issue-08_2090.glay · cover + page 7 · 100%</span><span id="appClock"></span></div>
+  <div class="strip"><span class="stepn" id="stepN"></span><span class="stept" id="stepT"></span><span class="need" id="need"></span><button class="go" id="goBtn" type="button" disabled></button></div>
+  <div class="cols">
+    <aside class="pages">
+      <div class="ph">Looks · 3 assets</div><div class="looks" id="looks"></div>
+      <div class="ph">Not in this issue</div><div class="slot out" data-slot="none" tabindex="0"><span class="sl">Drop a look here to leave it out</span></div>
+    </aside>
+    <main class="canvas"><div class="spread">
+      <div class="page cover slot" data-slot="cover" tabindex="0"><div class="scrim"></div><div class="mast">GLITCH</div><div class="iss">Issue 08 · the future issue</div><span class="sl">Cover<small>drop a look here</small></span><div class="lines"><b>The new couture</b><span id="coverCred"></span></div><span class="pn">01</span></div>
+      <div class="page"><div class="kick">Issue 08 · the looks</div><div class="hdl">The new couture</div><div class="sf">Lace, drape and red silk: the looks for the season ahead.</div>
+        <div class="slot full" data-slot="full" tabindex="0"><span class="sl">Full page<small>drop a look here</small></span></div>
+        <div class="slot quarter" data-slot="quarter" tabindex="0"><span class="sl">Quarter page<small>drop here</small></span></div>
+        <div class="cols2"><p>Couture has always been a promise about time: hours of a hand, kept in cloth. This season the promise is harder to read. A seam can be drawn by a person, by a machine, or by both at once, and on the page they sit side by side.</p><p>We asked three ateliers for one finished look each and gave them the same brief. What came back is on these pages. Look first. The credit lines come after.</p></div><span class="pn">07</span></div>
+    </div></main>
+    <aside class="props" id="props"></aside>
+  </div>
+  <div class="st" id="appStatus"></div>
+  <div class="memo" id="memo" hidden><div class="mc"><div class="mh" id="memoH"></div><div class="mbd" id="memoB"></div><div class="mf"><button class="go" id="memoBtn" type="button"></button></div></div></div>
+</div></div>
+<div id="turn">Turn your phone sideways to see the layout,<br>or open this game on a laptop.</div>
+<div id="ghost" hidden></div>
+<div id="zoom" hidden><img id="zoomImg" alt=""><span id="zoomCap"></span></div>
+
+<div class="wrap" id="report" hidden>
+  <div class="mag">
+    <div class="maghead"><span class="eyebrow">06:10 · back from the printer</span><h1 class="silver">Your issue</h1><p id="repLine"></p></div>
+    <div class="magspread" id="magSpread"></div>
+    <div class="chg" id="chg"></div>
+    <p id="repNote"></p>
+    <div class="actions"><span class="eyebrow" id="repSaved"></span><button class="btn" id="againBtn" type="button">Play again</button></div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+/* the three looks, in the same fixed order as the first game: A is AI, B is a human, C is a human working with AI */
+const LOOKS = [['garment-0', 'Atelier A', 'ai'], ['lilac-0', 'Atelier B', 'human'], ['gown-mermaid', 'Atelier C', 'both']]
+  .map(([id, title, maker]) => ({ id, title, maker, src: `art/${id}.jpg?v=2`, place: null, before: null, after: null, rate1: 0, rate3: 0, verdict: null, moves: 0 }));
+const WHO = { ai: 'AI', human: 'a human', both: 'a human and AI' }, MKO = [['human', 'A human'], ['ai', 'AI'], ['both', 'A human and AI together']];
+const PLACE = { cover: 'the cover', full: 'a full page', quarter: 'a quarter page', none: 'not in this issue' }, PLACE_S = { cover: 'on the cover', full: 'full page', quarter: 'quarter page', none: 'left out' };
+const CLOCK = { 1: '04:40', 2: '05:10', 3: '05:35' }, T = {};
+let STEP = 0, SEL = LOOKS[0];
+const byId = id => LOOKS.find(l => l.id === id), starTxt = n => '★'.repeat(n) + '☆'.repeat(5 - n), count = f => LOOKS.filter(f).length;
+
+/* ---------- the start form (the same as the first game) ---------- */
+const PLAYER = { consent: false, email: '', age: '', background: '' };
+const EMAIL_OK = v => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test(v) && !/\.\./.test(v) && v.length <= 80;
+const whoMissing = () => { const em = $('#pEmail'), v = em.value.trim(); return [!v ? 'your email' : !(em.checkValidity() && EMAIL_OK(v)) && 'a valid email', !$('#pAge').value && 'your age', $('#pBg').value.trim().length < 2 && 'your background', !$('#pOk').checked && 'the consent box'].filter(Boolean); };
+const whoReady = () => { const m = whoMissing(); $('#startBtn').disabled = m.length > 0; $('#whoNeed').textContent = m.length ? 'Still needed: ' + m.join(', ') : ''; if (EMAIL_OK($('#pEmail').value.trim())) $('#pEmail').classList.remove('bad'); };
+$('#pEmail').addEventListener('blur', () => { const v = $('#pEmail').value.trim(); $('#pEmail').classList.toggle('bad', !!v && !EMAIL_OK(v)); });
+['#pEmail', '#pAge', '#pBg', '#pOk'].forEach(id => { $(id).addEventListener('input', whoReady); $(id).addEventListener('change', whoReady); }); whoReady();
+$('#startBtn').addEventListener('click', () => { if (!window.GLITCH_TEST){ if (whoMissing().length) return;
+    Object.assign(PLAYER, { consent: true, email: $('#pEmail').value.trim(), age: $('#pAge').value, background: $('#pBg').value.trim() }); window.glitchTrack('start'); }
+  $('#intro').hidden = true; $('#brief').hidden = false; });
+if (window.GLITCH_TEST) addEventListener('load', () => setTimeout(() => { $('#startBtn').disabled = false; $('#startBtn').click(); }, 200));
+$('#briefBtn').addEventListener('click', () => { $('#brief').hidden = true; $('#stage').hidden = false; STEP = 1; T.t0 = Date.now(); fit(); render(); });
+
+/* ---------- the layout screen ---------- */
+function fit(){ const s = Math.min(innerWidth / 1120, innerHeight / 640); $('#app').style.transform = `translate(${(innerWidth - 1120 * s) / 2}px,${(innerHeight - 640 * s) / 2}px) scale(${s})`; }
+addEventListener('resize', fit);
+/* putting a look somewhere. A page holds one look: the look that was there swaps to where the new one came from */
+function put(l, slot){ if (STEP === 2 || l.place === slot){ render(); return; }
+  if (slot !== 'none'){ const o = LOOKS.find(x => x !== l && x.place === slot); if (o) o.place = l.place; }
+  l.place = slot; l.moves++; SEL = l; render(); }
+function starRow(val, set){ const r = el('div', 'stars'); for (let i = 1; i <= 5; i++){ const b = el('button', i <= val ? 'on' : '', '★'); b.type = 'button'; b.setAttribute('aria-label', i + ' of 5'); b.onclick = () => set(i); r.append(b); } return r; }
+/* after answering for one look, move on to the next look that still needs an answer */
+function nextOpen(f){ const n = LOOKS.find(f); if (n) setTimeout(() => { if (LOOKS.find(f) === n){ SEL = n; render(); } }, 420); }
+const ready = () => STEP === 1 ? LOOKS.every(l => l.place && l.rate1) : STEP === 2 ? LOOKS.every(l => l.verdict) : STEP === 3 ? LOOKS.every(l => l.rate3) : false;
+
+function render(){ const app = $('#app'); app.dataset.step = STEP; $('#appClock').textContent = CLOCK[STEP] || '';
+  /* left: the three looks, always listed, with where each one is now */
+  const L = $('#looks'); L.replaceChildren();
+  LOOKS.forEach(l => { const b = el('div', 'lk' + (l === SEL ? ' on' : '') + (l.place ? '' : ' todo')); b.dataset.look = l.id; const im = el('img'); im.src = l.src; im.alt = ''; im.draggable = false;
+    const t = el('div', 'lt'); t.append(el('b', null, l.title), el('span', 'where', l.place ? PLACE_S[l.place] : 'not placed yet'));
+    if (STEP === 1) t.append(el('span', 'mini' + (l.rate1 ? '' : ' no'), l.rate1 ? starTxt(l.rate1) : 'not rated yet'));
+    if (STEP === 2) t.append(el('span', 'mini' + (l.verdict ? '' : ' no'), l.verdict ? 'you said: ' + WHO[l.verdict] : 'no credit yet'));
+    if (STEP === 3){ const c = el('span', 'chip', { ai: 'AI', human: 'human', both: 'human + AI' }[l.maker]); c.dataset.m = l.maker; t.append(c, el('span', 'mini' + (l.rate3 ? '' : ' no'), l.rate3 ? starTxt(l.rate3) : 'rate it again')); }
+    b.append(im, t); L.append(b); });
+  /* the pages and the tray */
+  document.querySelectorAll('#app [data-slot]').forEach(s => { s.querySelectorAll('.in').forEach(n => n.remove()); const ins = LOOKS.filter(l => l.place === s.dataset.slot); s.classList.toggle('has', ins.length > 0);
+    ins.forEach(l => { const d = el('div', 'in' + (l === SEL ? ' on' : '')); d.dataset.look = l.id; d.style.backgroundImage = `url("${l.src}")`; d.append(el('i', null, STEP === 3 ? `${l.title} · ${WHO[l.maker]}` : l.title)); s.prepend(d); }); });
+  const cv = LOOKS.find(l => l.place === 'cover'); $('#coverCred').textContent = cv ? `On the cover: ${cv.title}` + (STEP === 3 ? ` · made by ${WHO[cv.maker]}` : '') : '';
+  /* right: the selected look and this step's question */
+  const P = $('#props'), l = SEL; P.replaceChildren(); P.append(el('div', 'ph', 'Selected look'));
+  const pv = el('button', 'pv'), pim = el('img'); pv.type = 'button'; pim.src = l.src; pim.alt = l.title; pim.draggable = false; pv.append(pim, el('span', null, 'click to enlarge')); pv.onclick = () => zoom(l);
+  const nm = el('div', 'nm', l.title); nm.append(el('span', null, l.place ? PLACE_S[l.place] : 'not placed yet')); P.append(pv, nm);
+  if (STEP === 1){ P.append(el('div', 'q', 'How much do you like this look?'), starRow(l.rate1, v => { l.rate1 = v; render(); })); P.append(el('div', 'v', l.place ? 'Drag it to another place to move it.' : 'Now drag it onto a page, or into “Not in this issue”.')); }
+  if (STEP === 2){ P.append(el('div', 'q', 'Who made this look?')); const g = el('div', 'mk'); MKO.forEach(([k, t]) => { const b = el('button', l.verdict === k ? 'on' : '', t); b.type = 'button'; b.onclick = () => { l.verdict = k; render(); nextOpen(x => !x.verdict); }; g.append(b); }); P.append(g); }
+  if (STEP === 3){ const c = el('span', 'chip', 'made by ' + WHO[l.maker]); c.dataset.m = l.maker; const ok = l.verdict === l.maker; P.append(c, el('div', 'v ' + (ok ? 'ok' : 'no'), `You said ${WHO[l.verdict]} ${ok ? '✓' : '✗'}`));
+    P.append(el('div', 'q', 'Now you know. How much do you like it?'), starRow(l.rate3, v => { l.rate3 = v; render(); nextOpen(x => !x.rate3); }), el('div', 'v', `Before you knew: ${starTxt(l.rate1)}`)); }
+  /* top strip and status line */
+  const placed = count(x => x.place), rated = count(x => x.rate1), cred = count(x => x.verdict), again = count(x => x.rate3);
+  $('#stepN').textContent = `Step ${STEP} of 3`;
+  $('#stepT').textContent = STEP === 1 ? 'Lay out the issue. Drag each look onto a page or leave it out, and rate each look.' : STEP === 2 ? 'Credit the looks. Click each look and say who made it.' : 'Now you know who made them. Keep your layout or change it, and rate each look again.';
+  $('#need').textContent = STEP === 1 ? `placed ${placed}/3 · rated ${rated}/3` : STEP === 2 ? `credited ${cred}/3` : `rated again ${again}/3`;
+  $('#goBtn').textContent = STEP === 1 ? 'Send to M. ▶' : STEP === 2 ? 'Check the credits ▶' : 'Print issue 08 ▶'; $('#goBtn').disabled = !ready();
+  $('#appStatus').textContent = STEP === 1 ? `issue-08 · ${placed} of 3 looks placed · maker forms: not received` : STEP === 2 ? `layout sent to M. · credit lines filled: ${cred} of 3` : `maker forms received · printer waiting · ${count(x => x.place !== x.before)} of 3 looks moved since you knew`; }
+
+function memo(head, body, btn, then){ $('#memoH').textContent = head; const B = $('#memoB'); B.replaceChildren(...body); $('#memoBtn').textContent = btn; $('#memo').hidden = false; $('#memoBtn').onclick = () => { $('#memo').hidden = true; if (then) then(); }; }
+function next(){ if (!ready()) return;
+  if (STEP === 1){ LOOKS.forEach(l => l.before = l.place); T.t1 = Date.now(); STEP = 2; SEL = LOOKS[0]; render();
+    memo('Message · M., editor-in-chief', [el('p', null, '“Layout received. One problem: the credit lines are empty, and the makers’ forms are not in yet.”'), el('p', null, '“Who made each look: a human, AI, or a human and AI together? Fill them in.”'), el('p', 'dim', 'Your layout stays as it is for now.')], 'Credit the looks ▶'); }
+  else if (STEP === 2){ T.t2 = Date.now(); STEP = 3; SEL = LOOKS[0]; render(); sendResults('looks filed');
+    const right = count(l => l.verdict === l.maker), rows = LOOKS.map(l => { const r = el('div', 'rv'), im = el('img'), d = el('div'), ok = l.verdict === l.maker; im.src = l.src; im.alt = '';
+      d.append(el('b', null, `${l.title} · made by ${WHO[l.maker]}`), el('span', ok ? 'ok' : 'no', `You said ${WHO[l.verdict]} ${ok ? '✓' : '✗'}`)); r.append(im, d); return r; });
+    memo('The makers’ forms arrived', [...rows, el('p', null, `You credited ${right} of 3 right.`), el('p', null, '“The printer has not started yet. Keep your layout or change it. Last chance. — M.”')], 'Back to the layout ▶'); }
+  else if (STEP === 3){ LOOKS.forEach(l => l.after = l.place); T.t3 = Date.now(); openReport(); } }
+$('#goBtn').addEventListener('click', next);
+
+/* dragging, with mouse or finger. A press without moving selects the look; a press and move carries it to a page */
+let DRAG = null; const ghost = $('#ghost');
+const slotAt = (x, y) => { const e = document.elementFromPoint(x, y), s = e && e.closest('#app [data-slot]'); return s || null; };
+const dragEnd = () => { ghost.hidden = true; $('#app').classList.remove('dragging'); document.querySelectorAll('#app .slot.over').forEach(s => s.classList.remove('over')); };
+addEventListener('pointerdown', e => { const t = e.target.closest('#app [data-look]'); if (!t || STEP < 1 || !$('#memo').hidden) return; DRAG = { l: byId(t.dataset.look), x: e.clientX, y: e.clientY, on: false, id: e.pointerId }; });
+addEventListener('pointermove', e => { if (!DRAG || e.pointerId !== DRAG.id) return;
+  if (!DRAG.on){ if (STEP === 2 || Math.hypot(e.clientX - DRAG.x, e.clientY - DRAG.y) < 7) return; DRAG.on = true; ghost.style.backgroundImage = `url("${DRAG.l.src}")`; ghost.hidden = false; $('#app').classList.add('dragging'); }
+  ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; const s = slotAt(e.clientX, e.clientY); document.querySelectorAll('#app .slot').forEach(x => x.classList.toggle('over', x === s)); });
+addEventListener('pointerup', e => { if (!DRAG || e.pointerId !== DRAG.id) return; const d = DRAG; DRAG = null;
+  if (d.on){ const s = slotAt(e.clientX, e.clientY); dragEnd(); if (s) put(d.l, s.dataset.slot); else render(); } else { SEL = d.l; render(); } });
+addEventListener('pointercancel', () => { DRAG = null; dragEnd(); });
+/* without dragging: select a look, then click (or press Enter on) the place it should go */
+const slotPick = s => { if (STEP === 2 || !SEL || !$('#memo').hidden) return; put(SEL, s.dataset.slot); };
+document.querySelectorAll('#app [data-slot]').forEach(s => { s.addEventListener('click', e => { if (!e.target.closest('[data-look]')) slotPick(s); });
+  s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); slotPick(s); } }); });
+function zoom(l){ $('#zoomImg').src = l.src; $('#zoomCap').textContent = l.title + (STEP === 3 ? ' · made by ' + WHO[l.maker] : '') + ' · click to close'; $('#zoom').hidden = false; }
+$('#zoom').addEventListener('click', () => { $('#zoom').hidden = true; });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#zoom').hidden = true; });
+
+/* ---------- the ending: the printed issue, and what knowing changed ---------- */
+function renderMag(right){ const S = $('#magSpread'); S.replaceChildren();
+  const cover = LOOKS.find(w => w.after === 'cover'), inside = LOOKS.filter(w => w !== cover && w.after !== 'none'), out = LOOKS.filter(w => w.after === 'none');
+  const by = w => `made by ${WHO[w.maker]}`, said = w => { const ok = w.verdict === w.maker; return el('span', 'msaid ' + (ok ? 'ok' : 'no'), `you said ${WHO[w.verdict]} ${ok ? '✓' : '✗'}`); };
+  const fig = (w, cls) => { const f = el('figure', 'mfig ' + cls), im = el('img'), c = el('figcaption'); im.src = w.src; im.alt = w.title; im.draggable = false;
+    c.append(el('b', null, w.title), el('span', null, by(w)), said(w), el('span', null, `liked ${'★'.repeat(w.rate1)} → ${'★'.repeat(w.rate3)}`)); f.append(im, c); return f; };
+  const C = el('div', 'mpage mcover' + (cover ? '' : ' bare'));
+  if (cover){ const im = el('img', 'cv'); im.src = cover.src; im.alt = cover.title; im.draggable = false; C.append(im, el('div', 'scrim')); }
+  C.append(el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'));
+  const Ln = el('div', 'lines'); Ln.append(el('b', null, 'The new couture'), el('span', null, `Who made what: ${right} of ${LOOKS.length} credited right`));
+  if (cover){ const c = el('span', 'cred'); c.append(`On the cover: ${cover.title} · ${by(cover)} · `, said(cover), ` · liked ${'★'.repeat(cover.rate1)} → ${'★'.repeat(cover.rate3)}`); Ln.append(c); }
+  else Ln.append(el('span', 'cred', 'You put no look on the cover.'));
+  C.append(Ln);
+  const IP = el('div', 'mpage'), I = el('div', 'minside'); IP.append(I); I.append(el('div', 'kick', 'Issue 08 · the looks'), el('div', 'hdl', 'The new couture'), el('div', 'sf', 'Each look where you put it, credited to who really made it.'));
+  const F = el('div', 'figs'); inside.forEach(w => F.append(fig(w, w.after === 'quarter' ? 'quarter' : 'full'))); if (!inside.length) F.append(el('div', 'nonein', 'No looks on the inside pages.')); I.append(F);
+  if (out.length){ const O = el('div', 'out'), row = el('div', 'orow'); O.append(el('div', 'kick', 'Left out of this issue')); out.forEach(w => row.append(fig(w, 'cut'))); O.append(row); I.append(O); }
+  S.append(C, IP); }
+const summary = () => { const shift = m => { const ws = LOOKS.filter(w => w.maker === m); return ws.reduce((a, w) => a + w.rate3 - w.rate1, 0) / ws.length; };
+  return { right: count(l => l.verdict === l.maker), moved: count(l => l.after && l.after !== l.before), likedLess: count(l => l.rate3 && l.rate3 < l.rate1), likedMore: count(l => l.rate3 > l.rate1), shiftAi: shift('ai'), shiftHuman: shift('human'), shiftBoth: shift('both') }; };
+function openReport(){ $('#stage').hidden = true; $('#report').hidden = false; const s = summary();
+  $('#repLine').textContent = `Issue 08, as you printed it. You credited ${s.right} of ${LOOKS.length} looks to the right maker.`;
+  renderMag(s.right);
+  const G = $('#chg'); G.replaceChildren(el('span', 'eyebrow', 'What knowing changed'));
+  LOOKS.forEach(l => { const r = el('div', 'row'), im = el('img'), d = el('div'), mv = l.before !== l.after; im.src = l.src; im.alt = '';
+    d.append(el('b', null, `${l.title} · made by ${WHO[l.maker]}`), el('span', mv ? 'mv' : 'same', mv ? `Moved: ${PLACE[l.before]} → ${PLACE[l.after]}` : `Stayed: ${PLACE[l.after]}`),
+      el('span', l.rate3 !== l.rate1 ? 'mv' : 'same', `Liked: ${starTxt(l.rate1)} → ${starTxt(l.rate3)}`)); r.append(im, d); G.append(r); });
+  const ch = s.likedLess + s.likedMore;
+  $('#repNote').textContent = `${s.moved ? `Knowing who made them moved ${s.moved} of ${LOOKS.length} looks` : 'Knowing who made them moved none of the looks'}, and ${ch ? `changed how much you liked ${ch} of ${LOOKS.length}` : 'did not change how much you liked them'}. The pictures stayed the same.`;
+  sendResults('finished'); }
+$('#againBtn').addEventListener('click', () => location.reload());
+
+/* results go to the same sheet as the first game, marked game: layout. Kept on this device first, then sent */
+function sendResults(stage){ const end = stage === 'finished';
+  if (!PLAYER.consent){ if (end) $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
+  if (end) window.glitchTrack('finish');
+  const s = summary(), sec = (a, b) => a && b ? Math.round((b - a) / 1000) : '';
+  const payload = { type: 'result', game: 'layout', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true,
+    right: s.right, moved: end ? s.moved : '', likedLess: end ? s.likedLess : '', likedMore: end ? s.likedMore : '', shiftAi: end ? +s.shiftAi.toFixed(2) : '', shiftHuman: end ? +s.shiftHuman.toFixed(2) : '', shiftBoth: end ? +s.shiftBoth.toFixed(2) : '',
+    secondsLayout: sec(T.t0, T.t1), secondsCredits: sec(T.t1, T.t2), secondsAfterKnowing: sec(T.t2, T.t3),
+    works: LOOKS.map(l => ({ game: 'layout', id: l.id, truth: l.maker, verdict: l.verdict, right: l.verdict === l.maker, before: l.before, after: l.after || '', placedBlind: PLACE[l.before], placedKnowing: l.after ? PLACE[l.after] : '', moved: l.after ? l.after !== l.before : '', ratePictureOnly: l.rate1, rateAfterKnowing: l.rate3 || '', timesPlaced: l.moves })) };
+  let n = 0; try { let all = JSON.parse(localStorage.getItem('glitch-results') || '[]'); if (end) all = all.filter(p => !(p.id === payload.id && p.stage === 'looks filed' && !p.sent));
+    all.push(Object.assign({ sent: false }, payload)); localStorage.setItem('glitch-results', JSON.stringify(all)); n = all.length; } catch (e) {}
+  if (end) $('#repSaved').textContent = window.GLITCH_CONFIG.SHEET_URL ? 'Saved and sent' : `Saved on this device · ${n}`;
+  flushResults(); }
+function flushResults(){ const url = window.GLITCH_CONFIG.SHEET_URL; if (!url || window.GLITCH_TEST) return; let all; try { all = JSON.parse(localStorage.getItem('glitch-results') || '[]'); } catch (e) { return; }
+  all.filter(p => !p.sent).forEach(p => { const body = Object.assign({}, p); delete body.sent;
+    fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body) }).then(() => { try { const a = JSON.parse(localStorage.getItem('glitch-results') || '[]'), q = a.find(x => x.id === p.id && x.at === p.at); if (q){ q.sent = true; localStorage.setItem('glitch-results', JSON.stringify(a)); } } catch (e) {} }).catch(() => {}); }); }
+setTimeout(flushResults, 4000);
+/* for testing by hand in the console */
+window.PICK = { LOOKS, put, next, render, get step(){ return STEP; } };
+</script>
+</body>
+</html>

@@ -3,11 +3,12 @@
    The page decides what happens when she presses E on a circle; this file only draws the hall, moves her, and says what she is standing at.
 
    HALL.start({ canvas, looks: [{ id, title, src }], onNear(target | null), onAct(target) })   target = { kind: 'look' | 'desk', id, title, locked }
-   HALL.setSeen(id) marks a look as seen (its circle turns green); when all are seen the desk unlocks.  HALL.paused = true freezes her. */
+   looks may also carry side (-1 left wall, 1 right wall), z, ar and sub (the small line on the plate); end is where the end wall stands.
+   HALL.mark(id, 'seen' | 'picked') changes a picture's circle and frame; HALL.deskOpen(true) wakes the desk.  HALL.paused = true freezes her. */
 import * as THREE from 'three';
 import { makeRose } from './rose.js?v=10';
 
-const W = 8, H = 5.6, ZS = 3, ZE = -45, LEN = ZS - ZE, MID = (ZS + ZE) / 2;
+const W = 8, H = 5.6, ZS = 3; let ZE = -45, LEN = ZS - ZE, MID = (ZS + ZE) / 2, DESK_TXT = { locked: 'SEE ALL THREE LOOKS FIRST', open: 'LAY OUT ISSUE 08 HERE' };
 const AR = { 'garment-0': 0.563, 'lilac-0': 0.5625, 'gown-mermaid': 1 };
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), dampAng = (a, b, k, dt) => a + wrap(b - a) * (1 - Math.exp(-k * dt));
@@ -26,10 +27,12 @@ function drawDesk(open){ const x = deskCv.getContext('2d'), w = deskCv.width, h 
   const px = w / 2 - 250, py = 96; x.fillStyle = open ? '#ffffff' : '#5a5c66'; x.fillRect(px, py, 245, 330); x.fillRect(px + 255, py, 245, 330);
   x.strokeStyle = open ? '#19b5cf' : '#3a3c46'; x.lineWidth = 3; x.setLineDash([10, 8]); x.strokeRect(px + 26, py + 86, 193, 214); x.strokeRect(px + 281, py + 96, 110, 190); x.strokeRect(px + 401, py + 96, 74, 122); x.setLineDash([]);
   x.fillStyle = open ? '#17171b' : '#2a2b33'; x.font = `900 54px ${FONT}`; x.textAlign = 'center'; x.fillText('GLITCH', px + 122, py + 46); x.textAlign = 'left';
-  x.textAlign = 'center'; x.font = `700 30px ${FONT}`; x.fillStyle = open ? '#8ff0ff' : '#7a7f8e'; x.fillText(open ? 'LAY OUT ISSUE 08 HERE' : 'SEE ALL THREE LOOKS FIRST', w / 2, h - 58); x.textAlign = 'left'; deskTex.needsUpdate = true; }
+  x.textAlign = 'center'; x.font = `700 30px ${FONT}`; x.fillStyle = open ? '#8ff0ff' : '#7a7f8e'; x.fillText(open ? DESK_TXT.open : DESK_TXT.locked, w / 2, h - 58); x.textAlign = 'left'; deskTex.needsUpdate = true; }
 
-function build(looks){
-  scene = new THREE.Scene(); scene.background = new THREE.Color(0x07060d); scene.fog = new THREE.Fog(0x07060d, 18, 70);
+function build(o){ const looks = o.looks;
+  /* the page may say how long the hall is (where its end wall stands) and what the desk screen says */
+  if (o.end){ ZE = o.end; LEN = ZS - ZE; MID = (ZS + ZE) / 2; } if (o.desk) DESK_TXT = o.desk;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x07060d); scene.fog = new THREE.Fog(0x07060d, 18, LEN + 24);
   camera = new THREE.PerspectiveCamera(56, 1, 0.1, 140);
   scene.add(new THREE.HemisphereLight(0xb3bccb, 0x14121c, 1.0)); const sun = new THREE.DirectionalLight(0xe6ecf5, 0.7); sun.position.set(2, 6, 4); scene.add(sun);
   keyLight = new THREE.PointLight(0xe6f2ff, 14, 12, 1.4); scene.add(keyLight);
@@ -54,15 +57,16 @@ function build(looks){
   chev.wrapT = THREE.RepeatWrapping; chev.repeat.set(1, LEN / 2.4); flat(0.9, LEN - 4, new THREE.MeshBasicMaterial({ map: chev, transparent: true, depthWrite: false }), 0, 0.012, MID, -Math.PI / 2);
   /* the looks: left, right, left */
   const loader = new THREE.TextureLoader();
-  looks.forEach((l, i) => { const s = i % 2 ? 1 : -1, z = -9 - i * 12, h = 3.3, w = h * (AR[l.id] || 0.6), g = new THREE.Group(); g.position.set(s * (W / 2 - 0.02), 2.55, z); g.rotation.y = -s * Math.PI / 2; scene.add(g);
+  looks.forEach((l, i) => { const s = l.side || (i % 2 ? 1 : -1), z = l.z != null ? l.z : -9 - i * 12, h = 3.3, w = h * (l.ar || AR[l.id] || 0.6), g = new THREE.Group(); g.position.set(s * (W / 2 - 0.02), 2.55, z); g.rotation.y = -s * Math.PI / 2; scene.add(g);
     const add = (geo, mat, x, y, zz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, zz); g.add(m); return m; };
-    add(new THREE.BoxGeometry(w + 0.5, h + 0.5, 0.08), darkM, 0, 0, 0.04); add(new THREE.PlaneGeometry(w + 0.12, h + 0.12), iceM, 0, 0, 0.085);
+    /* each frame has its own border, so the one she picks can turn green */
+    add(new THREE.BoxGeometry(w + 0.5, h + 0.5, 0.08), darkM, 0, 0, 0.04); const border = add(new THREE.PlaneGeometry(w + 0.12, h + 0.12), new THREE.MeshBasicMaterial({ color: ICE }), 0, 0, 0.085);
+    add(new THREE.BoxGeometry(w * 0.7, 0.05, 0.05), panelM, 0, h / 2 + 0.42, 0.3);
     const tex = loader.load(l.src); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     add(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false }), 0, 0, 0.09);
-    const plate = canvasTex(512, 112, (x, cw, ch) => { x.fillStyle = '#0c0d12'; x.fillRect(0, 0, cw, ch); x.strokeStyle = '#8ff0ff'; x.lineWidth = 3; x.strokeRect(2, 2, cw - 4, ch - 4); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#eef1f5'; x.font = `900 44px ${FONT}`; x.fillText(l.title.toUpperCase(), cw / 2, 44); x.fillStyle = '#8ff0ff'; x.font = `600 20px ${FONT}`; x.fillText(`LOOK ${i + 1} OF ${looks.length}`, cw / 2, 88); });
+    const plate = canvasTex(512, 112, (x, cw, ch) => { x.fillStyle = '#0c0d12'; x.fillRect(0, 0, cw, ch); x.strokeStyle = '#8ff0ff'; x.lineWidth = 3; x.strokeRect(2, 2, cw - 4, ch - 4); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#eef1f5'; x.font = `900 44px ${FONT}`; x.fillText(l.title.toUpperCase(), cw / 2, 44); x.fillStyle = '#8ff0ff'; x.font = `600 20px ${FONT}`; x.fillText(l.sub || `LOOK ${i + 1} OF ${looks.length}`, cw / 2, 88); });
     add(new THREE.PlaneGeometry(1.5, 0.33), new THREE.MeshBasicMaterial({ map: plate, toneMapped: false }), 0, -h / 2 - 0.5, 0.06);
-    const sp = new THREE.SpotLight(0xffffff, 90, 12, 0.6, 0.7, 1.4); sp.position.set(s * (W / 2 - 2.6), H - 0.3, z); sp.target.position.set(s * (W / 2), 2.4, z); scene.add(sp, sp.target);
-    TARGETS.push(ringAt({ kind: 'look', id: l.id, title: l.title, seen: false, face: s < 0 ? Math.PI / 2 : -Math.PI / 2 }, s * (W / 2 - 2.5), z)); });
+    TARGETS.push(ringAt({ kind: 'look', id: l.id, title: l.title, state: 'new', border, face: s < 0 ? Math.PI / 2 : -Math.PI / 2 }, s * (W / 2 - 2.5), z)); });
   /* the layout desk: the screen on the end wall. It wakes up when all three looks have been seen */
   deskCv = document.createElement('canvas'); deskCv.width = 1024; deskCv.height = 560; deskTex = new THREE.CanvasTexture(deskCv); deskTex.colorSpace = THREE.SRGBColorSpace; drawDesk(false);
   box(5.5, 3.2, 0.1, darkM, 0, 2.55, ZE + 0.05); flat(5.2, 2.85, new THREE.MeshBasicMaterial({ map: deskTex, toneMapped: false, fog: false }), 0, 2.55, ZE + 0.11);
@@ -70,7 +74,7 @@ function build(looks){
   rose = makeRose(); scene.add(rose.g); }
 function ringAt(t, x, z){ const mat = new THREE.MeshBasicMaterial({ color: ICE, transparent: true, opacity: 0.9, depthWrite: false }), ring = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.92, 56), mat), disc = new THREE.Mesh(new THREE.CircleGeometry(0.78, 40), new THREE.MeshBasicMaterial({ color: ICE, transparent: true, opacity: 0.1, depthWrite: false }));
   [ring, disc].forEach(m => { m.rotation.x = -Math.PI / 2; m.position.set(x, 0.02, z); scene.add(m); }); t.pos = new THREE.Vector3(x, 0, z); t.ring = ring; t.disc = disc; return t; }
-const pub = t => t && ({ kind: t.kind, id: t.id, title: t.title, locked: !!t.locked, seen: !!t.seen });
+const pub = t => t && ({ kind: t.kind, id: t.id, title: t.title, locked: !!t.locked, state: t.state || '' });
 
 function resize(){ const c = renderer.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 function act(){ if (S.paused || !NEAR || !CB.onAct) return; CB.onAct(pub(NEAR)); }
@@ -95,7 +99,7 @@ function tick(now){ raf = requestAnimationFrame(tick); const dt = Math.min(0.05,
   if (n !== NEAR){ NEAR = n; if (CB.onNear) CB.onNear(pub(n)); }
   /* standing still on a circle, the camera turns to what the circle is for */
   if (NEAR && hs < 0.3 && LOOK.id == null && !turn) CAM.yaw = dampAng(CAM.yaw, NEAR.face, 2.6, dt);
-  TARGETS.forEach(t => { const dim = t.kind === 'desk' && t.locked; t.ring.material.opacity = dim ? 0.22 : t.seen ? 0.7 : 0.6 + 0.35 * Math.sin(T * 3.2); t.ring.scale.setScalar(t === NEAR ? 1.08 : 1); });
+  TARGETS.forEach(t => { const dim = t.kind === 'desk' && t.locked; t.ring.material.opacity = dim ? 0.22 : t.state === 'picked' ? 0.95 : t.state === 'seen' ? 0.38 : 0.6 + 0.35 * Math.sin(T * 3.2); t.ring.scale.setScalar(t === NEAR ? 1.08 : 1); });
   /* camera: behind her, over her right shoulder, kept inside the hall */
   /* on a circle she steps further to the side of the view, so she does not stand in front of what she came to see */
   CAM.side = damp(CAM.side == null ? 0.55 : CAM.side, NEAR ? 1.25 : 0.55, 3, dt);
@@ -117,10 +121,11 @@ function listen(canvas){
 
 window.HALL = {
   start(o){ if (started) return; started = true; CB = o; renderer = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-    build(o.looks); listen(o.canvas); resize(); last = performance.now(); raf = requestAnimationFrame(tick); },
+    build(o); listen(o.canvas); resize(); last = performance.now(); raf = requestAnimationFrame(tick); },
   stop(){ cancelAnimationFrame(raf); S.paused = true; },
-  act, setSeen(id){ const t = TARGETS.find(x => x.id === id); if (!t) return; t.seen = true; t.ring.material.color.set(OK); t.disc.material.color.set(OK);
-    if (TARGETS.filter(x => x.kind === 'look').every(x => x.seen)){ const d = TARGETS.find(x => x.kind === 'desk'); d.locked = false; drawDesk(true); } if (NEAR && CB.onNear) CB.onNear(pub(NEAR)); },
+  /* a picture is new (its circle pulses), seen (dim), or picked (green circle and green frame) */
+  act, mark(id, state){ const t = TARGETS.find(x => x.id === id); if (!t) return; t.state = state; const c = state === 'picked' ? OK : ICE; t.ring.material.color.set(c); t.disc.material.color.set(c); t.disc.material.opacity = state === 'picked' ? 0.3 : 0.1; if (t.border) t.border.material.color.set(c); if (NEAR && CB.onNear) CB.onNear(pub(NEAR)); },
+  deskOpen(v){ const d = TARGETS.find(x => x.kind === 'desk'); d.locked = !v; drawDesk(!!v); if (NEAR && CB.onNear) CB.onNear(pub(NEAR)); },
   get paused(){ return S.paused; }, set paused(v){ S.paused = !!v; if (v){ Object.keys(K).forEach(k => delete K[k]); JOY.x = JOY.y = 0; } else last = performance.now(); },
   /* for testing by hand in the console */
   /* for the page's Go to label: where she is, which way the camera looks, and where the circles are */

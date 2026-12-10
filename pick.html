@@ -148,8 +148,9 @@ h1,h2,h3{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:.02em;
 #ghost{position:fixed;z-index:60;width:72px;height:98px;margin:-49px 0 0 -36px;background:#ddd 50% 10%/cover no-repeat;border:2px solid #8ff0ff;border-radius:2px;box-shadow:0 14px 30px rgba(0,0,0,.6);pointer-events:none;transform:rotate(-3deg)}
 #zoom{position:fixed;inset:0;z-index:50;display:grid;place-items:center;gap:10px;align-content:center;padding:20px;background:rgba(4,4,8,.93);cursor:zoom-out}
 #zoom img{max-width:100%;max-height:calc(100vh - 90px);display:block;box-shadow:0 30px 80px rgba(0,0,0,.8)}#zoom span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-#turn{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:30px;text-align:center;background:var(--void);font-size:15px;line-height:1.6}
-@media (max-width:700px) and (orientation:portrait){#stage:not([hidden])~#turn{display:grid}}
+/* a small note when the layout is drawn small. It never covers the game and it can be closed */
+#turn{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px 10px 14px;border-radius:6px;border:1px solid rgba(143,240,255,.4);background:rgba(12,13,18,.95);font-size:13px;line-height:1.45;color:var(--fg)}
+#turn button{flex:none;background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;font-size:12px;color:var(--fg)}
 
 /* the ending: the issue as it went to print, and what knowing changed */
 #report{place-items:start center}
@@ -230,7 +231,7 @@ h1,h2,h3{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:.02em;
   <div class="st" id="appStatus"></div>
   <div class="memo" id="memo" hidden><div class="mc"><div class="mh" id="memoH"></div><div class="mbd" id="memoB"></div><div class="mf"><button class="go" id="memoBtn" type="button"></button></div></div></div>
 </div></div>
-<div id="turn">Turn your phone sideways to see the layout,<br>or open this game on a laptop.</div>
+<div id="turn" hidden><span>The layout is small on this screen. Make the window wider, or turn your phone sideways.</span><button type="button" id="turnOff">Close</button></div>
 <div id="ghost" hidden></div>
 <div id="zoom" hidden><img id="zoomImg" alt=""><span id="zoomCap"></span></div>
 
@@ -269,7 +270,11 @@ if (window.GLITCH_TEST) addEventListener('load', () => setTimeout(() => { $('#st
 $('#briefBtn').addEventListener('click', () => { $('#brief').hidden = true; $('#stage').hidden = false; STEP = 1; T.t0 = Date.now(); fit(); render(); });
 
 /* ---------- the layout screen ---------- */
-function fit(){ const s = Math.min(innerWidth / 1120, innerHeight / 640); $('#app').style.transform = `translate(${(innerWidth - 1120 * s) / 2}px,${(innerHeight - 640 * s) / 2}px) scale(${s})`; }
+let TURN_OFF = false;
+/* in a tall, narrow window the layout sits at the top, and a small note below it says how to get it bigger */
+function fit(){ const s = Math.min(innerWidth / 1120, innerHeight / 640), tall = innerHeight > innerWidth; $('#app').style.transform = `translate(${(innerWidth - 1120 * s) / 2}px,${tall ? 0 : (innerHeight - 640 * s) / 2}px) scale(${s})`;
+  $('#turn').hidden = TURN_OFF || $('#stage').hidden || s >= .7; }
+$('#turnOff').addEventListener('click', () => { TURN_OFF = true; fit(); });
 addEventListener('resize', fit);
 /* putting a look somewhere. A page holds one look: the look that was there swaps to where the new one came from */
 function put(l, slot){ if (STEP === 2 || l.place === slot){ render(); return; }
@@ -358,7 +363,7 @@ function renderMag(right){ const S = $('#magSpread'); S.replaceChildren();
   S.append(C, IP); }
 const summary = () => { const shift = m => { const ws = LOOKS.filter(w => w.maker === m); return ws.reduce((a, w) => a + w.rate3 - w.rate1, 0) / ws.length; };
   return { right: count(l => l.verdict === l.maker), moved: count(l => l.after && l.after !== l.before), likedLess: count(l => l.rate3 && l.rate3 < l.rate1), likedMore: count(l => l.rate3 > l.rate1), shiftAi: shift('ai'), shiftHuman: shift('human'), shiftBoth: shift('both') }; };
-function openReport(){ $('#stage').hidden = true; $('#report').hidden = false; const s = summary();
+function openReport(){ $('#stage').hidden = true; $('#turn').hidden = true; $('#report').hidden = false; const s = summary();
   $('#repLine').textContent = `Issue 08, as you printed it. You credited ${s.right} of ${LOOKS.length} looks to the right maker.`;
   renderMag(s.right);
   const G = $('#chg'); G.replaceChildren(el('span', 'eyebrow', 'What knowing changed'));

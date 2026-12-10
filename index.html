@@ -26,6 +26,7 @@ window.glitchTrack('open');
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
 <script type="module" src="planet3d.js?v=74"></script>
+<script src="layoutdesk.js?v=1"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -194,6 +195,10 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .mfig.quarter figcaption{max-width:18cqw}.mfig.cut{grid-template-columns:auto 1fr;align-items:center;gap:2cqw}.mfig.cut figcaption{max-width:none}
 .msaid{font-weight:700}.msaid.ok{color:#1d6b3a}.msaid.no{color:#a3341f}.mcover .msaid.ok{color:#8ff0b0}.mcover .msaid.no{color:#ffa08c}
 .minside .out{margin-top:auto;border-top:1px solid #d5d5da;padding-top:2.4cqw;display:grid;gap:2cqw}.minside .orow{display:flex;gap:4cqw;flex-wrap:wrap}
+.chg{display:grid;gap:8px;padding:16px 18px;border-radius:8px;border:1px solid rgba(214,220,230,.22);background:linear-gradient(160deg,rgba(28,30,38,.74),rgba(8,9,13,.86))}
+.chg .row{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding-top:8px;border-top:1px solid rgba(214,220,230,.12)}.chg .row:first-of-type{border-top:0;padding-top:0}
+.chg img{width:44px;height:58px;object-fit:cover;object-position:50% 10%;display:block}
+.chg .row div{display:grid;gap:2px;font-size:13px;line-height:1.45;color:#c9ced8}.chg b{color:var(--fg)}.chg .mv{color:var(--ice);font-weight:600}.chg .same{color:var(--muted)}
 @media(max-width:700px){.magspread{grid-template-columns:1fr}.mfig figcaption{font-size:2.9cqw}.minside .sf{font-size:3.1cqw}.mcover .lines .cred{font-size:3cqw}}
 .rep{width:100%;border-collapse:collapse;font-size:12px}.rep td,.rep th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rep th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dk img{height:110px}}
@@ -813,7 +818,8 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div class="mag">
     <div class="maghead"><span class="eyebrow">06:10 · back from the printer</span><h1 class="silver">Your issue</h1><p class="big" id="repLine"></p></div>
     <div class="magspread" id="magSpread"></div>
-    <p id="repNote"></p>
+    <div class="chg" id="chg" hidden></div>
+  <p id="repNote"></p>
     <div class="actions"><span class="eyebrow" id="repSaved"></span><button class="btn" id="againBtn" type="button">Play again</button></div>
   </div>
 </div>
@@ -1356,13 +1362,29 @@ $('#startBtn').addEventListener('click', () => { $('#intro').hidden = true; $('#
       /* first the error on its own, long enough to read; it closes; then a second window opens with the Archive's message and OK */
       /* the camera comes in on the clean white pages first, so she sees the issue as it was, then it breaks */
       /* the screen breaks, then one message: the Archive's, with OK. Nothing else happens until she presses it */
-      setTimeout(() => { if (OFFICE_OFF) return; appGlitch(() => setTimeout(() => { if (OFFICE_OFF) return;
-        $('#appErr').hidden = false; archiveMessage(() => { if (OFFICE_OFF) return; goHeadset(); }); }, 700)); }, 2200); }, 2400); };
+      /* before anything breaks she lays out the issue herself, on this screen. The glitch comes right after she saves it */
+      setTimeout(() => { if (OFFICE_OFF) return; blindLayout(() => setTimeout(() => { if (OFFICE_OFF) return; appGlitch(() => setTimeout(() => { if (OFFICE_OFF) return;
+        $('#appErr').hidden = false; archiveMessage(() => { if (OFFICE_OFF) return; goHeadset(); }); }, 700)); }, 900)); }, 2000); }, 2400); };
   /* she starts at her desk: the camera swoops in and she is already sitting when the room is ready */
   OFFICE3D.start(); const sitDown = () => { OFFICE3D.sitNow(); $('#deskBtn').hidden = true; }; if (OFFICE3D.ready) sitDown(); else addEventListener('officeready', sitDown, { once: true }); });
 $('#deskBtn').addEventListener('click', () => { $('#bubble').hidden = true; OFFICE3D.goToDesk(); });
 let OFFICE_OFF = false;
-$('#skipBtn').addEventListener('click', () => { OFFICE_OFF = true; if (window.OFFICE3D) OFFICE3D.stop(); $('#bubble').hidden = true; $('#office').hidden = true; goHeadset(); });
+$('#skipBtn').addEventListener('click', () => { OFFICE_OFF = true; if (window.OFFICE3D) OFFICE3D.stop(); $('#bubble').hidden = true; $('#office').hidden = true; blindLayout(goHeadset); });
+/* the layout desk (layoutdesk.js). Twice in a night:
+   before the Archive she places each look with her eyes only (kept as w.before),
+   and once the labels are back she sees who made what, keeps or changes the layout (w.after) and rates each look again (w.rate3).
+   The same four places both times, so the two layouts can be compared directly */
+let LAID = false; const LAYT = { blind: '', knowing: '' };
+const deskLooks = more => WORKS.map(w => Object.assign({ id: w.id, title: w.title, src: w.src, maker: w.maker }, more(w)));
+function blindLayout(then){ if (LAID || !window.LAYDESK) return then();
+  LAYDESK.open({ mode: 'blind', clock: '04:40', looks: deskLooks(() => ({ place: null })),
+    memo: { head: 'Message · M., editor-in-chief', lines: ['“Lumi. Three looks came in for The New Couture, and the printer starts at 06:00.”', '“One can take the cover, one a full page, one a quarter page. Anything you don’t want stays out. Your call. — M.”'], btn: 'Lay out the issue ▶' },
+    done: (ls, sec) => { LAID = true; LAYT.blind = sec; ls.forEach(l => { const w = WORKS.find(x => x.id === l.id); w.before = l.place; w.beforeMoves = l.moves; }); window.glitchTrack('layout saved'); then(); } }); }
+function knowingLayout(){ if (!window.LAYDESK) return openRevelation(); const right = WORKS.filter(w => w.verdict === w.maker).length;
+  window.glitchTrack('reached the last layout');
+  LAYDESK.open({ mode: 'knowing', clock: '05:50', looks: deskLooks(w => ({ verdict: w.verdict, place: w.before || null, rate0: w.rate1 || 0 })),
+    memo: { head: 'The labels are back', rows: true, lines: [`You credited ${right} of ${WORKS.length} right.`, '“The printer has not started yet. Keep your layout or change it. Last chance. — M.”'], btn: 'Back to the layout ▶' },
+    done: (ls, sec) => { LAYT.knowing = sec; ls.forEach(l => { const w = WORKS.find(x => x.id === l.id); w.after = l.place; w.rate3 = l.rate; w.afterMoves = l.moves; }); openReport(); } }); }
 /* after the error and her lines: she rests her eyes, and falls into the issue's 2090 world */
 /* after the message she does not sit back: the camera keeps going, through the glass, into the screen, and straight into 2090 */
 function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
@@ -1519,10 +1541,10 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   let magK = null; const magQ = () => sus ? `You think this is ${lcMk(sus)}. Where does it go in issue 08?` : 'Where does it go in issue 08?';
   ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; if (magK) magK.textContent = magQ(); check(); }, filed, 'who?'));
   ask('How much do you like it now?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
-  magK = ask(magQ(), sel([['cover', 'on the cover'], ['same', 'a full page'], ['smaller', 'a quarter page'], ['none', 'not in this issue']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one')).querySelector('.k');
+  /* where it goes in the issue is no longer asked here: she places every look on the layout desk, before the Archive and again at the end */
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   const ev = () => [];
-  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating', !w.ifAI && 'where it goes'].filter(Boolean);
+  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w);
     /* as soon as the last look is filed her answers are saved and sent, so they are kept even if she stops before the ending */
@@ -2150,7 +2172,7 @@ function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChil
     if (w.ifAI) ln(el('span', 'k', 'in the magazine → '), IFAI_TXT[w.ifAI]);
     w.notes.forEach(n => ln(el('span', 'k', `${n.about}: `), n.text));
     if (w.verdict || final){ const cp = ln(el('span', 'k', '→ ')); if (w.verdict){ cp.append(`${MAKER_TXT[w.verdict]}`); if (final){ const right = w.verdict === w.maker; cp.append(' ', el('span', right ? 'ok' : 'no', `real: ${MAKER_TXT[w.maker]}`), el('span', 'stamp ' + (right ? 'ok' : 'no'), right ? 'right' : 'wrong')); } } else cp.append('not filed.'); }
-    if (final){ d.append(para(el('span', 'k', 'run it as: '), blank(Object.entries(SLIP_TXT), () => w.after, v => { w.after = v; })));
+    if (final){ d.append(para(el('span', 'k', 'in my layout: '), w.before ? SLIP_TXT[w.before] : 'not placed'));
       const note = el('input', 'fill'); note.type = 'text'; note.maxLength = 160; note.placeholder = 'note (optional)'; note.value = w.note || ''; note.addEventListener('input', () => { w.note = note.value.trim(); }); d.append(para(note)); }
     const clr = el('div', 'pno', `— ${i + 2} —`); clr.style.clear = 'both'; d.append(clr); });
   if (final) d.append(el('h3', null, 'Last words'));
@@ -2190,8 +2212,8 @@ const qsOpen = () => document.body.classList.contains('nbq');
 $('#docClose').addEventListener('click', closeDraft); $('#dawn').addEventListener('click', e => { if (e.target === e.currentTarget && !DOC_FINAL) closeDraft(); }); $('#repBtn').addEventListener('click', openDraft); $('#repBtn2').addEventListener('click', openDraft);
 $('#nbTab').addEventListener('click', () => { if (DOC_FINAL) return; if (qsOpen()) closeQs(); else if (FRAME && PAPER_W && innerWidth <= 700) document.body.classList.toggle('paperopen'); else openQs(); });
 function openDawn(){ let gained = 0; WORKS.forEach(w => { if (w.verdict === w.maker) gained += w.bet * 2; }); INK.v += gained; renderDoc(true); $('#printBtn').hidden = false; $('#docClose').hidden = true; $('#dawn').hidden = false; }
-function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const n = WORKS.filter(w => w.after).length, closing = TRUST.future && TRUST.makers && TRUST.trustNext; $('#dawnCount').textContent = n < WORKS.length ? `fill the blanks · ${n}/${WORKS.length}` : closing ? 'ready' : 'fill the last words'; $('#printBtn').disabled = n < WORKS.length || !closing; }
-$('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; openRevelation(); });
+function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const closing = TRUST.future && TRUST.makers && TRUST.trustNext; $('#dawnCount').textContent = closing ? 'ready' : 'fill the last words'; $('#printBtn').disabled = !closing; }
+$('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; knowingLayout(); });
 /* the last thing she sees is the magazine itself, not a table: a cover and an inside page laid out from her own "run it as" choices.
    The look she ran as the cover fills the cover; full and quarter pages sit inside at those sizes; what she did not run is listed, greyed, as left out.
    Every look carries its real maker, what she said, and how much she liked it before and after knowing */
@@ -2221,14 +2243,21 @@ function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   $('#repLine').textContent = `Issue 08, as you ran it. You credited ${right} of ${WORKS.length} looks to the right maker.`;
   renderMag(right);
   const fell = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 < w.rate1).length, rose = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 > w.rate1).length;
-  $('#repNote').textContent = `Liked it: at first glance → once you knew who made it. ${fell || rose ? `Knowing changed how much you liked ${fell + rose} of ${WORKS.length}.` : 'Knowing didn’t change how much you liked them.'} The pictures stayed the same.`;
-  sendResults({ right, shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
+  /* under the magazine: per look, where it was before she knew and where it ended up, and her stars before and after */
+  const laid = WORKS.filter(w => w.before && w.after), moved = laid.filter(w => w.before !== w.after).length, G = $('#chg'); G.hidden = !laid.length;
+  if (laid.length){ const WHO = { ai: 'AI', human: 'a human', both: 'a human and AI' }, PL = { cover: 'the cover', full: 'a full page', quarter: 'a quarter page', none: 'not in this issue' }, st = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+    G.replaceChildren(el('span', 'eyebrow', 'What knowing changed'));
+    laid.forEach(w => { const row = el('div', 'row'), im = el('img'), d = el('div'), mv = w.before !== w.after; im.src = w.src; im.alt = ''; im.draggable = false;
+      d.append(el('b', null, `${w.title} · made by ${WHO[w.maker] || lcMk(w.maker)}`), el('span', mv ? 'mv' : 'same', mv ? `Moved: ${PL[w.before]} → ${PL[w.after]}` : `Stayed: ${PL[w.after]}`));
+      if (w.rate1 && w.rate3) d.append(el('span', w.rate3 !== w.rate1 ? 'mv' : 'same', `Liked: ${st(w.rate1)} → ${st(w.rate3)}`)); row.append(im, d); G.append(row); }); }
+  $('#repNote').textContent = `${laid.length ? (moved ? `Knowing who made them moved ${moved} of ${WORKS.length} looks in your layout. ` : 'Knowing who made them moved none of the looks in your layout. ') : ''}${fell || rose ? `It changed how much you liked ${fell + rose} of ${WORKS.length}.` : 'It didn’t change how much you liked them.'} The pictures stayed the same.`;
+  sendResults({ right, moved: laid.length ? moved : '', shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
 /* stage: 'looks filed' goes out when the third look is filed, 'finished' at the very end with the last ratings; the sheet gets a row for each, told apart by the stage column */
 function sendResults(sum, stage){ stage = stage || 'finished'; const end = stage === 'finished';
   if (!PLAYER.consent){ if (end) $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   if (end) window.glitchTrack('finish');
-  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
-    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
+  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, game: 'gallery', layoutSeconds: LAYT.blind, relayoutSeconds: LAYT.knowing, ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
+    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, placedBlind: w.before ? SLIP_TXT[w.before] : '', placedKnowing: w.after ? SLIP_TXT[w.after] : '', moved: w.before && w.after ? w.before !== w.after : '', timesPlaced: (w.beforeMoves || 0) + (w.afterMoves || 0), note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
       /* new: how she read each mark, what she doubted, her cross-checks and what the comparison showed her */
       marksRead: w.clues.filter(c => c.got).map(c => ({ text: c.text, tool: c.tool, side: c.ang ? 'back' : 'front', pointsTo: c.to, fake: !!c.dream, read: c.read || '', doubted: !!c.doubt })),
       filesDoubted: w.frags.filter(f => f.doubt).map(f => ({ name: f.name, fake: !!f.dream })), crossChecks: (w.xchecks || []).length, crossChecksDisagree: (w.xchecks || []).filter(x => x.differ).length,

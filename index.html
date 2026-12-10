@@ -12,12 +12,16 @@
 window.GLITCH_CONFIG = { SHEET_URL: "https://script.google.com/macros/s/AKfycbw5sH3ZYuimr2FI2Ppk-UTWEf_HGjr9bbj__YW_qDjIgHDWEvtoeFXTO-3UwYhL-X0j/exec" };
 /* visits: one anonymous line in the sheet when the page opens, when someone presses Start, and when they finish.
    No cookies and nothing stored on the device: the id only lives for this one page load. */
+/* two games in this one file. "gallery" is the first game: inside the computer she walks the Archive and investigates each look.
+   "hall" is the second: the same opening, but inside the computer she finds one long hall with the three looks, and picks.
+   pick.html is this same file with the mode fixed to hall (the deploy step makes it), so both games always share the opening */
+window.GLITCH_MODE = /[?&]hall\b/.test(location.search) ? 'hall' : 'gallery';
 window.GLITCH_SESSION = Math.random().toString(36).slice(2, 10);
 /* test mode, for the maker: open the game with ?test at the end of the link (or press Ctrl+Shift+Enter on the start screen).
    It skips the form, and nothing is counted or saved, so test runs stay out of the research sheet */
 window.GLITCH_TEST = /[?&]test\b/.test(location.search);
 window.glitchTrack = function(event){ const url = window.GLITCH_CONFIG.SHEET_URL; if (!url || window.GLITCH_TEST) return;
-  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: 'the game', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
+  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: window.GLITCH_MODE === 'hall' ? 'the hall game' : 'the game', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
   try { if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
   fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {}); };
 window.glitchTrack('open');
@@ -27,6 +31,7 @@ window.glitchTrack('open');
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
 <script type="module" src="planet3d.js?v=74"></script>
 <script src="layoutdesk.js?v=2"></script>
+<script type="module" src="hall3d.js?v=2"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -199,6 +204,25 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .chg .row{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding-top:8px;border-top:1px solid rgba(214,220,230,.12)}.chg .row:first-of-type{border-top:0;padding-top:0}
 .chg img{width:44px;height:58px;object-fit:cover;object-position:50% 10%;display:block}
 .chg .row div{display:grid;gap:2px;font-size:13px;line-height:1.45;color:#c9ced8}.chg b{color:var(--fg)}.chg .mv{color:var(--ice);font-weight:600}.chg .same{color:var(--muted)}
+/* the second game: the long hall inside the computer. The 3D view fills the window, with a few words on top of it */
+#hallWrap{position:fixed;inset:0;z-index:6;background:#07060d}
+#hallCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#hHud{position:absolute;left:16px;top:14px;display:grid;gap:6px;pointer-events:none}#hHud b{font-size:13px;font-weight:700;letter-spacing:.04em}
+#hSeen{display:flex;gap:6px}#hSeen span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:3px;border:1px solid var(--line);color:var(--muted);background:rgba(8,9,13,.7)}#hSeen span.on{border-color:var(--ok);color:var(--ok)}
+#hGoal{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:min(560px,calc(100% - 340px));padding:8px 14px;border-radius:4px;border:1px solid rgba(143,240,255,.4);background:rgba(8,9,13,.8);font-size:13px;font-weight:600;text-align:center;pointer-events:none}
+#hKeys{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:7px 12px;border-radius:4px;background:rgba(8,9,13,.7);border:1px solid var(--line);font-size:11px;color:var(--muted);white-space:nowrap;pointer-events:none}#hKeys kbd{margin-right:2px}
+#hAct{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);padding:11px 18px;border-radius:4px;border:1px solid var(--ice);background:rgba(10,24,30,.92);color:#eafcff;font-weight:700;font-size:13px;letter-spacing:.04em;box-shadow:0 0 24px rgba(143,240,255,.25);white-space:nowrap}
+#hAct.no{border-color:var(--line);color:var(--muted);box-shadow:none;cursor:default}
+@media(max-width:700px){#hGoal{top:64px;max-width:calc(100% - 32px)}#hKeys{display:none}#hAct{bottom:26px}}
+#hView .card,#hCredit .card{width:min(100%,860px)}
+#hView .card{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:24px}
+#hView img{width:100%;max-height:calc(100vh - 110px);object-fit:contain;display:block;background:#0e0f13;border:1px solid rgba(214,220,230,.2)}
+#hView .side{display:grid;gap:14px;align-content:center}
+.hstars{display:flex;gap:4px}.hstars button{background:none;border:0;padding:0 3px;font-size:38px;line-height:1;color:#3d4150}.hstars button.on{color:var(--ice)}.hstars button:hover{color:#c9f7ff}
+@media(max-width:700px){#hView .card{grid-template-columns:1fr}#hView img{max-height:48vh}}
+.hcrow{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid rgba(214,220,230,.12)}
+.hcrow img{width:64px;height:86px;object-fit:cover;object-position:50% 10%;display:block}.hcrow b{display:block;font-size:14px;margin-bottom:8px}
+.hmk{display:flex;gap:8px;flex-wrap:wrap}.hmk button{padding:8px 12px;border:1px solid #3a3e4c;border-radius:3px;background:#1d1e26;font-size:12.5px;font-weight:600;color:#d8dce6}.hmk button:hover{border-color:var(--ice)}.hmk button.on{background:var(--ice);border-color:var(--ice);color:#06121a}
 @media(max-width:700px){.magspread{grid-template-columns:1fr}.mfig figcaption{font-size:2.9cqw}.minside .sf{font-size:3.1cqw}.mcover .lines .cred{font-size:3cqw}}
 .rep{width:100%;border-collapse:collapse;font-size:12px}.rep td,.rep th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rep th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dk img{height:110px}}
@@ -755,6 +779,25 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div id="zz" hidden>z z z</div>
 </div>
 <div class="bubble" id="bubble" hidden><div class="who">Lumi</div><div id="bubbleText"></div><div class="go">click to continue ▶</div></div>
+<!-- the second game: the long hall she finds inside the computer, the closer look at one picture, and the credit lines -->
+<div id="hallWrap" hidden>
+  <canvas id="hallCanvas" aria-label="The long hall inside the Archive, with the three looks"></canvas>
+  <div id="hHud"><b>Inside the Archive · the long hall</b><div id="hSeen"></div></div>
+  <div id="hGoal"></div>
+  <button id="hAct" type="button" hidden></button>
+  <div id="hKeys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span><span><kbd>Drag</kbd> look around</span><span><kbd>Shift</kbd> run</span><span><kbd>E</kbd> on a circle</span></div>
+</div>
+<div class="wrap" id="hView" hidden>
+  <div class="card"><img id="hViewImg" alt="">
+    <div class="side"><span class="eyebrow" id="hViewN"></span><h1 class="silver" id="hViewT"></h1><p>How much do you like this look?</p><div class="hstars" id="hStars"></div><p style="color:var(--muted);font-size:12.5px">Its label is lost. Nobody can tell you yet who made it.</p>
+      <div class="actions"><span></span><button class="btn" id="hViewBtn" type="button" disabled>Back to the hall</button></div></div></div>
+</div>
+<div class="wrap" id="hCredit" hidden>
+  <div class="card"><span class="eyebrow">The Archive asks</span><h1 class="silver">Who made them?</h1>
+    <p>“Your layout is saved. The labels are still lost, so the credit lines are empty. Before I bring the labels back: who do you think made each look?”</p>
+    <div id="hCreditRows"></div>
+    <div class="actions"><span class="whoNeed" id="hCreditNeed"></span><button class="btn" id="hCreditBtn" type="button" disabled>Bring the labels back</button></div></div>
+</div>
 <div id="dive" hidden><div class="tunnel" id="tunnel"></div><div class="bar"></div><div class="t" id="diveText">signal lost</div></div>
 
 <div id="planet" hidden>
@@ -1377,7 +1420,7 @@ $('#skipBtn').addEventListener('click', () => { OFFICE_OFF = true; if (window.OF
    The same four places both times, so the two layouts can be compared directly */
 let LAID = false; const LAYT = { blind: '', knowing: '' };
 const deskLooks = more => WORKS.map(w => Object.assign({ id: w.id, title: w.title, src: w.src, maker: w.maker }, more(w)));
-function blindLayout(then){ if (LAID || !window.LAYDESK) return then();
+function blindLayout(then){ /* in the hall game she lays the issue out inside, at the desk at the end of the hall, not here */ if (LAID || !window.LAYDESK || HALL_MODE) return then();
   LAYDESK.open({ mode: 'blind', clock: '04:40', looks: deskLooks(() => ({ place: null })),
     memo: { head: 'Message · M., editor-in-chief', lines: ['“Lumi. Three looks came in for The New Couture, and the printer starts at 06:00.”', '“One can take the cover, one a full page, one a quarter page. Anything you don’t want stays out. Your call. — M.”'], btn: 'Lay out the issue ▶' },
     done: (ls, sec) => { LAID = true; LAYT.blind = sec; ls.forEach(l => { const w = WORKS.find(x => x.id === l.id); w.before = l.place; w.beforeMoves = l.moves; }); window.glitchTrack('layout saved'); then(); } }); }
@@ -1386,6 +1429,38 @@ function knowingLayout(){ if (!window.LAYDESK) return openRevelation(); const ri
   LAYDESK.open({ mode: 'knowing', clock: '05:50', looks: deskLooks(w => ({ verdict: w.verdict, place: w.before || null, rate0: w.rate1 || 0 })),
     memo: { head: 'The labels are back', rows: true, lines: [`You credited ${right} of ${WORKS.length} right.`, '“The printer has not started yet. Keep your layout or change it. Last chance. — M.”'], btn: 'Back to the layout ▶' },
     done: (ls, sec) => { LAYT.knowing = sec; ls.forEach(l => { const w = WORKS.find(x => x.id === l.id); w.after = l.place; w.rate3 = l.rate; w.afterMoves = l.moves; }); openReport(); } }); }
+/* ---------- the second game (mode "hall"): the same opening, then one long hall inside the computer (hall3d.js) ----------
+   She walks the hall, looks closely at each look and rates it (w.rate1), lays out the issue at the desk at the end (w.before),
+   says who made each one (w.verdict), and then the labels come back: the same desk again (w.after, w.rate3) and the magazine */
+const HALL_MODE = window.GLITCH_MODE === 'hall'; if (HALL_MODE) document.title = 'The Perception Paradox · the long hall';
+let HALL_ON = false, HFLAT = false, HVIEW = null; const HT = { t0: 0, t1: 0, t2: 0, t3: 0 }, hallLook = id => WORKS.find(w => w.id === id);
+function hallHud(near){ $('#hSeen').replaceChildren(...WORKS.map(w => el('span', w.rate1 ? 'on' : '', `${w.title.replace('Atelier ', '')} ${w.rate1 ? '✓' : '·'}`)));
+  const left = WORKS.filter(w => !w.rate1).length; $('#hGoal').textContent = left === WORKS.length ? 'The lost looks hang in this hall. Stand on the circle in front of one to see it up close.' : left ? `${left} more ${left === 1 ? 'look' : 'looks'} to see. Stand on its circle.` : 'You have seen all three. Go to the layout desk at the end of the hall.';
+  const b = $('#hAct'); if (near === undefined) near = window.HALL && HALL.near; b.hidden = !near; if (!near) return; const key = COARSE_T ? 'Tap' : 'E';
+  b.classList.toggle('no', near.kind === 'desk' && near.locked);
+  b.textContent = near.kind === 'look' ? `${key} · ${hallLook(near.id).rate1 ? 'look again at' : 'look closer at'} ${near.title}` : near.locked ? 'See all three looks first' : `${key} · open the layout`; }
+function hallAct(t){ if (t.kind === 'look') return hallView(hallLook(t.id)); if (t.locked) return toast('See all three looks first. Their circles are along the hall.'); hallDesk(); }
+function enterHall(){ $('#hallWrap').hidden = false; HT.t0 = Date.now(); window.glitchTrack('entered the hall'); hallHud(null);
+  const go = () => { if (HALL_ON || HFLAT) return; HALL_ON = true; HALL.start({ canvas: $('#hallCanvas'), looks: WORKS.map(w => ({ id: w.id, title: w.title, src: w.src })), onNear: hallHud, onAct: hallAct }); hallHud(null); };
+  if (window.HALL) go(); else addEventListener('hallready', go, { once: true });
+  /* if the 3D hall cannot load on this device, the looks are shown one after the other instead, and the game goes on */
+  setTimeout(() => { if (!HALL_ON){ HFLAT = true; $('#hallWrap').hidden = true; hallFlat(); } }, 9000); }
+$('#hAct').addEventListener('click', () => { if (window.HALL) HALL.act(); });
+function hallFlat(){ const n = WORKS.find(w => !w.rate1); if (n) hallView(n); else hallDesk(); }
+function hallView(w){ HVIEW = w; w.views = (w.views || 0) + 1; if (!w.entered){ w.entered = true; window.glitchTrack(`looked at ${w.title}`); } if (HALL_ON) HALL.paused = true;
+  $('#hViewImg').src = w.src; $('#hViewImg').alt = w.title; $('#hViewT').textContent = w.title; $('#hViewN').textContent = `Look ${WORKS.indexOf(w) + 1} of ${WORKS.length}`; $('#hViewBtn').textContent = HFLAT ? 'Next' : 'Back to the hall'; hallStars(); $('#hView').hidden = false; }
+function hallStars(){ const S = $('#hStars'); S.replaceChildren(); for (let i = 1; i <= 5; i++){ const b = el('button', i <= (HVIEW.rate1 || 0) ? 'on' : '', '★'); b.type = 'button'; b.setAttribute('aria-label', `${i} of 5`); b.addEventListener('click', () => { HVIEW.rate1 = i; hallStars(); }); S.append(b); } $('#hViewBtn').disabled = !HVIEW.rate1; }
+$('#hViewBtn').addEventListener('click', () => { if (!HVIEW || !HVIEW.rate1) return; $('#hView').hidden = true; const w = HVIEW; HVIEW = null; if (HFLAT) return hallFlat(); HALL.setSeen(w.id); HALL.paused = false; hallHud(); });
+function hallDesk(){ if (HALL_ON) HALL.paused = true; HT.t1 = Date.now(); window.glitchTrack('reached the layout desk');
+  LAYDESK.open({ mode: 'blind', clock: '05:05', looks: deskLooks(() => ({ place: null })),
+    done: (ls, sec) => { LAID = true; LAYT.blind = sec; ls.forEach(l => { const w = hallLook(l.id); w.before = l.place; w.beforeMoves = l.moves; }); window.glitchTrack('layout saved'); if (HALL_ON) HALL.stop(); $('#hallWrap').hidden = true; hallCredit(); } }); }
+function hallCredit(){ HT.t2 = Date.now(); const R = $('#hCreditRows'); R.replaceChildren();
+  const gate = () => { const n = WORKS.filter(w => w.verdict).length; $('#hCreditBtn').disabled = n < WORKS.length; $('#hCreditNeed').textContent = n < WORKS.length ? `credited ${n} of ${WORKS.length}` : ''; };
+  WORKS.forEach(w => { const row = el('div', 'hcrow'), im = el('img'), d = el('div'), g = el('div', 'hmk'); im.src = w.src; im.alt = w.title; im.draggable = false; d.append(el('b', null, w.title));
+    [['human', 'A human'], ['ai', 'AI'], ['both', 'A human and AI together']].forEach(([k, t]) => { const b = el('button', '', t); b.type = 'button'; b.addEventListener('click', () => { w.verdict = k; w.filedVerdict = k; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); gate(); }); g.append(b); }); d.append(g); row.append(im, d); R.append(row); });
+  gate(); $('#hCredit').hidden = false; }
+$('#hCreditBtn').addEventListener('click', () => { if (WORKS.some(w => !w.verdict)) return; $('#hCredit').hidden = true; HT.t3 = Date.now(); window.glitchTrack('credits filed');
+  sendResults({ right: WORKS.filter(w => w.verdict === w.maker).length }, 'looks filed'); knowingLayout(); });
 /* after the error and her lines: she rests her eyes, and falls into the issue's 2090 world */
 /* after the message she does not sit back: the camera keeps going, through the glass, into the screen, and straight into 2090 */
 function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
@@ -1395,8 +1470,9 @@ function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
   setTimeout(() => { dive(['going in', 'ARCHIVE memory', 'you are inside'], () => { if (window.OFFICE3D) OFFICE3D.stop(); SCREEN_ON = false; $('#screenLive').hidden = true; o.hidden = true;
     /* the planet is built and its shaders compiled while she falls, so the landing does not stutter */
     /* build once: enterPlanet below may already have built it by the time this runs */
-    if (window.PLANET) setTimeout(() => { if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; } PLANET.prepare(); }, 1000);
-    if (window.PLANET) enterPlanet(); else { $('#world').hidden = false; $('#pip').hidden = false; makeDust(); go('/'); parkAvatar(); lumiSay(INTRO); } }); }, 1900); }
+    if (window.PLANET && !HALL_MODE) setTimeout(() => { if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; } PLANET.prepare(); }, 1000);
+    /* the second game: inside the computer there is one long hall, not the Archive's planet */
+    if (HALL_MODE) enterHall(); else if (window.PLANET) enterPlanet(); else { $('#world').hidden = false; $('#pip').hidden = false; makeDust(); go('/'); parkAvatar(); lumiSay(INTRO); } }); }, 1900); }
 
 /* ---------- the planet: the archive's dream of a future where the machines keep the pictures ---------- */
 /* Lumi is the machine. Whether their help is honest is decided once per game, and the player never gets told until dawn. */
@@ -2257,7 +2333,7 @@ function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
 function sendResults(sum, stage){ stage = stage || 'finished'; const end = stage === 'finished';
   if (!PLAYER.consent){ if (end) $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   if (end) window.glitchTrack('finish');
-  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, game: 'gallery', layoutSeconds: LAYT.blind, relayoutSeconds: LAYT.knowing, ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
+  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, game: HALL_MODE ? 'hall' : 'gallery', layoutSeconds: LAYT.blind, relayoutSeconds: LAYT.knowing, secondsHall: HT.t0 && HT.t1 ? Math.round((HT.t1 - HT.t0) / 1000) : '', secondsCredits: HT.t2 && HT.t3 ? Math.round((HT.t3 - HT.t2) / 1000) : '', ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
     works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, placedBlind: w.before ? SLIP_TXT[w.before] : '', placedKnowing: w.after ? SLIP_TXT[w.after] : '', moved: w.before && w.after ? w.before !== w.after : '', timesPlaced: (w.beforeMoves || 0) + (w.afterMoves || 0), note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
       /* new: how she read each mark, what she doubted, her cross-checks and what the comparison showed her */
       marksRead: w.clues.filter(c => c.got).map(c => ({ text: c.text, tool: c.tool, side: c.ang ? 'back' : 'front', pointsTo: c.to, fake: !!c.dream, read: c.read || '', doubted: !!c.doubt })),

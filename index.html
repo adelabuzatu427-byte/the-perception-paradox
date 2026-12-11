@@ -420,6 +420,8 @@ body.paper .binlook{padding-right:calc(min(420px,42vw) + 24px)}
 #lumi .who{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ice)}
 #lumi p{margin:0;font-size:14px;line-height:1.5;min-height:2.9em}
 #lumi .go{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--steel);text-align:right}
+/* no Pip any more: there are no files left to sniff */
+#pip{display:none!important}
 #pip{position:fixed;right:18px;bottom:18px;z-index:8;display:grid;gap:4px;justify-items:center;background:var(--spanel);border:1px solid var(--sline);border-radius:6px;padding:10px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel);cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 /* fewer buttons: the notebook tab is the only notebook button, the "step out" tile and Esc replace the up button, the backdrop closes the notebook */
 #repBtn,#repBtn2,#upBtn,#docClose{display:none!important}
@@ -1828,7 +1830,7 @@ window.keyHint = (box, items, near) => { const sig = JSON.stringify(items); box.
 const plainHint = (box, text) => { box.classList.remove('keys', 'near'); box.dataset.sig = ''; box.textContent = text; };
 const PLANET_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Space'], 'jump'], [['Drag'], 'look'], [['V'], 'view'], [['M'], 'map']];
 /* a line can bring something with it: the map opens while the Archive talks about it, and closes again on the next line */
-const INTRO_P = [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['I’m sending you some help. This is Pip. In a look’s folder, press F and he sniffs out the forged files, once per look.', () => { PLANET.givePip(); }],['If you need help, press Help (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Follow the glowing arrows on the floor to the Atelier Bank.'], ['Good luck. I hope you can find the truth.']];
+const INTRO_P = [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['If you need help, press Help (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Follow the glowing arrows on the floor to the Atelier Bank.'], ['Good luck. I hope you can find the truth.']];
 const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. Three finished looks for the issue. Their process files are in each picture’s folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };
 function choose(who, text, options){ return new Promise(res => { $('#chWho').textContent = who; $('#chText').textContent = text; const b = $('#chBtns'); b.replaceChildren();
   options.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn' + (i ? ' ghost' : ''); bt.textContent = o.label; bt.addEventListener('click', () => { $('#choice').hidden = true; res(o.value); }); b.appendChild(bt); }); $('#choice').hidden = false; }); }
@@ -1923,7 +1925,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
     P.append(aBtn, el('p', 'pl plock', 'Answer both, then the tools open.')); check(); return; }
   /* B · what she found: her snapshots and the files, then her conclusion */
   sec('B · What I found');
-  if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice. Check the paperwork folder too.'));
+  if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice.'));
   marks.forEach(c => { const db = c.doubt && !c.exposed, p = el('p', 'pl ev'), t = el('span', (c.exposed ? 'dim' : c.lensed ? 'ok' : '') + (db ? ' doubt' : ''), `“${c.text}”${db ? ' ?' : ''}`);
     if (db && !filed){ t.title = 'trust it again'; t.style.cursor = 'pointer'; t.addEventListener('click', () => { c.doubt = false; note(w, `trust again: “${c.text}”`); renderPaper(w); }); }
     p.append(el('span', 'k', 'mark: '), t); P.append(p);
@@ -2102,7 +2104,7 @@ function listing(p){
   /* in 2090 there are no sub folders: the picture, its tag and the files from its making all sit on one screen */
   /* only the files she has found get a tile; the ones still out in the bank share one tile: the Archive's fragments of what it remembers */
   /* just two things on the screen: the art itself, and what the Archive recovered of the files from its making */
-  if (p.length === 2 && IN_PLANET) return [{ kind: 'img', name: `${w.id}.jpg`, w }, { kind: 'recovered', name: 'recovered_info', w }];
+  /* one folder only: the artwork. The paperwork folder (and the bin before it) is gone */ if (p.length === 2 && IN_PLANET) return [{ kind: 'img', name: `${w.id}.jpg`, w }];
   if (p.length === 2) return [{ kind: 'img', name: `${w.id}.jpg`, w }, { kind: 'tag', name: 'tag.txt', w }, { kind: 'folder', name: 'process', sub: w.entered ? '5 files' : 'locked', w }, { kind: 'verdict', name: 'verdict.txt', w }];
   if (p[2] === 'process') return w.frags.map((f, i) => ({ kind: 'frag', name: f.name, f, w, i }));
   return [];
@@ -2575,7 +2577,7 @@ const NEXT_LINE = { CHROME: 'Next: GARMENT/.', GARMENT: 'Next: GOWN/.', GOWN: 'A
 /* where the files of a work are on screen: its process folder, or in 2090 the work's own screen */
 /* the keys that do something right now, at the foot of the screen she is looking into: nothing is shown until it can be used */
 function renderKeys(){ const k = $('#frameKeys'); if (!k) return; const w = PATH.length >= 2 ? WORKS.find(x => x.id === PATH[1]) : null, parts = [];
-  if (w && inFiles() && !w.verdict){ if (!PIP.used[PATH[1]] && !PIP.busy) parts.push(['F', 'Pip sniffs out forgeries · once per look']); if (KEYS.v > 0 && !w.lensed) parts.push(['L', 'use a lens key · proves what’s real']); }
+  if (w && inFiles() && !w.verdict){ /* no Pip: there are no files to sniff any more */ if (KEYS.v > 0 && !w.lensed) parts.push(['L', 'use a lens key · proves what’s real']); }
   if (IN_PLANET && FRAME) parts.push(['Esc', 'close']);
   k.replaceChildren(...parts.map(([key, t]) => { const s = el('span'); s.append(el('kbd', null, key), ' ' + t); return s; })); k.hidden = !parts.length; }
 const inFiles = () => (PATH.length === 3 && PATH[2] === 'process') || (IN_PLANET && PATH.length === 2 && PATH[0] !== 'system');

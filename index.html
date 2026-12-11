@@ -183,6 +183,12 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 #report{place-items:start center}
 .mag{width:min(100%,940px);margin:auto;display:grid;gap:14px}.maghead{display:grid;gap:4px}.maghead h1{margin:0}.mag #repNote{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 .magspread{display:grid;grid-template-columns:1fr 1fr;gap:3px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+/* the ending is only the magazine: no heading, no score, no notes. The spread fills the screen, with Play again small underneath */
+#report{place-items:center}#report .mag{width:min(100%,1120px,calc((100vh - 90px) * 1.5))}#report .maghead,#report .chg,#report #repNote{display:none!important}
+#report .actions{justify-content:flex-end;gap:16px}#report #repSaved{color:var(--muted)}#report #againBtn{padding:9px 14px;font-size:11px}
+.minside .mletter{margin-top:auto;display:grid;gap:1.2cqw;padding-top:2.6cqw;border-top:1px solid #d5d5da}.minside .mletter b{font-size:2.1cqw;letter-spacing:.26em;text-transform:uppercase;color:#777;font-weight:600}
+.minside .mletter p{margin:0;font-size:3.6cqw;line-height:1.4;font-weight:700;font-style:italic;color:#17171b}.minside .mletter i{font-size:2.4cqw;color:#555;font-style:normal}
+@media(max-width:700px){#report .mag{width:100%}}
 .mpage{position:relative;aspect-ratio:3/4;overflow:hidden;background:#fff;color:#17171b;font-family:var(--display);container-type:inline-size}
 .mcover{background:#0e0e12;color:#fff}.mcover .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .mcover .scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82))}
@@ -2749,22 +2755,23 @@ $('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; place
 /* the last thing she sees is the magazine itself, not a table: a cover and an inside page laid out from her own "run it as" choices.
    The look she ran as the cover fills the cover; full and quarter pages sit inside at those sizes; what she did not run is listed, greyed, as left out.
    Every look carries its real maker, what she said, and how much she liked it before and after knowing */
-function renderMag(right){ const S = $('#magSpread'); S.replaceChildren();
-  const cover = WORKS.find(w => w.after === 'cover'), inside = WORKS.filter(w => w !== cover && w.after !== 'none'), out = WORKS.filter(w => w !== cover && w.after === 'none');
-  const WHO = { ai: 'AI', human: 'a human', both: 'a human and AI' }, by = w => `made by ${WHO[w.maker] || lcMk(w.maker)}`;
-  const said = w => { const ok = w.verdict === w.maker; return el('span', 'msaid ' + (ok ? 'ok' : 'no'), `you said ${w.verdict ? WHO[w.verdict] || lcMk(w.verdict) : 'nothing'} ${ok ? '✓' : '✗'}`); };
+/* the ending is only her magazine: issue 08 as it comes off the printer. The look she liked most on the cover, the other kept looks inside,
+   each credited to who really made it, the way a magazine prints credits. Her last words become the editor's letter on the inside page.
+   No score, no ticks, no stars: just the issue she made. (What she got right is in the sheet, and on the Who made what page before this) */
+const LETTER_P = { future: { want: 'I want this future.', unsure: 'This future? Not like this.', reject: 'I don’t want this future.' },
+  makers: { people: 'Pictures should be made by people.', machines: 'Pictures should be made by machines.', both: 'Pictures should be made by people and machines together.' },
+  trustNext: { yes: 'Next time the Archive helps, I’ll trust it.', lens: 'Next time the Archive helps, I’ll check it first.', no: 'Next time the Archive helps, I’ll refuse.' } };
+function renderMag(){ const S = $('#magSpread'); S.replaceChildren();
+  const cover = WORKS.find(w => w.after === 'cover'), inside = WORKS.filter(w => w !== cover && w.after && w.after !== 'none');
   const fig = (w, cls) => { const f = el('figure', 'mfig ' + cls), im = el('img'), c = el('figcaption'); im.src = w.src; im.alt = w.title; im.draggable = false;
-    c.append(el('b', null, w.title), el('span', null, by(w)), said(w)); if (w.rate1 && w.rate3) c.append(el('span', null, `liked ${'★'.repeat(w.rate1)} → ${'★'.repeat(w.rate3)}`)); f.append(im, c); return f; };
+    c.append(el('b', null, w.title), el('span', null, CREDIT_TXT[w.maker])); f.append(im, c); return f; };
   const C = el('div', 'mpage mcover' + (cover ? '' : ' bare'));
   if (cover){ const im = el('img', 'cv'); im.src = cover.src; im.alt = cover.title; im.draggable = false; C.append(im, el('div', 'scrim')); }
   C.append(el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'));
-  const L = el('div', 'lines'); L.append(el('b', null, 'The new couture'), el('span', null, `Who made what: ${right} of ${WORKS.length} credited right`));
-  if (cover){ const c = el('span', 'cred'); c.append(`On the cover: ${cover.title} · ${by(cover)} · `, said(cover)); if (cover.rate1 && cover.rate3) c.append(` · liked ${'★'.repeat(cover.rate1)} → ${'★'.repeat(cover.rate3)}`); L.append(c); }
-  else L.append(el('span', 'cred', 'You put no look on the cover.'));
-  C.append(L);
-  const IP = el('div', 'mpage'), I = el('div', 'minside'); IP.append(I); I.append(el('div', 'kick', 'Issue 08 · the looks'), el('div', 'hdl', 'The new couture'), el('div', 'sf', 'Each look where you put it, credited to who really made it.'));
-  const F = el('div', 'figs'); inside.forEach(w => F.append(fig(w, w.after === 'quarter' ? 'quarter' : 'full'))); if (!inside.length) F.append(el('div', 'nonein', 'No looks on the inside pages.')); I.append(F);
-  if (out.length){ const O = el('div', 'out'), row = el('div', 'orow'); O.append(el('div', 'kick', 'Left out of this issue')); out.forEach(w => row.append(fig(w, 'cut'))); O.append(row); I.append(O); }
+  const L = el('div', 'lines'); L.append(el('b', null, 'The new couture'), el('span', 'cred', cover ? `On the cover: ${cover.title}, ${CREDIT_TXT[cover.maker]}` : 'Chrome, flowers and bare skin.')); C.append(L);
+  const IP = el('div', 'mpage'), I = el('div', 'minside'); IP.append(I); I.append(el('div', 'kick', 'Issue 08 · the looks'), el('div', 'hdl', 'The new couture'), el('div', 'sf', 'Chrome, flowers and bare skin: the looks for the season ahead.'));
+  if (inside.length){ const F = el('div', 'figs'); inside.forEach(w => F.append(fig(w, w.after === 'quarter' ? 'quarter' : 'full'))); I.append(F); }
+  if (TRUST.future && TRUST.makers && TRUST.trustNext){ const lt = el('div', 'mletter'); lt.append(el('b', null, 'Editor’s letter'), el('p', null, `${LETTER_P.future[TRUST.future]} ${LETTER_P.makers[TRUST.makers]} ${LETTER_P.trustNext[TRUST.trustNext]}`), el('i', null, 'Lumi, editor')); I.append(lt); }
   S.append(C, IP); }
 function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   const right = WORKS.filter(w => w.verdict === w.maker).length;

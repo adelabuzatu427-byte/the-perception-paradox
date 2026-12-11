@@ -1923,7 +1923,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
     P.append(aBtn, el('p', 'pl plock', 'Answer both, then the tools open.')); check(); return; }
   /* B · what she found: her snapshots and the files, then her conclusion */
   sec('B · What I found');
-  if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice. Look in the bin too: it shows what was thrown away to make this look.'));
+  if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice. Check the paperwork folder too.'));
   marks.forEach(c => { const db = c.doubt && !c.exposed, p = el('p', 'pl ev'), t = el('span', (c.exposed ? 'dim' : c.lensed ? 'ok' : '') + (db ? ' doubt' : ''), `“${c.text}”${db ? ' ?' : ''}`);
     if (db && !filed){ t.title = 'trust it again'; t.style.cursor = 'pointer'; t.addEventListener('click', () => { c.doubt = false; note(w, `trust again: “${c.text}”`); renderPaper(w); }); }
     p.append(el('span', 'k', 'mark: '), t); P.append(p);
@@ -2145,21 +2145,14 @@ function tile(it){
   else if (it.kind === 'folder'){ ico.innerHTML = `<div class="folder ${it.work ? 'work' : it.sys ? 'sys' : ''}"></div>`; nm.textContent = it.name + '/'; meta.textContent = it.sub || ''; b.addEventListener('click', () => walkTo(b, () => go(PATH.concat(it.name)))); }
   /* in 2090 a work's screen holds two medium folders: the artwork, with the picture sticking out of it, and what the Archive recovered */
   else if (it.kind === 'img' && IN_PLANET){ const got = it.w.clues.filter(c => c.got).length; b.classList.add('k-fold'); ico.innerHTML = `<div class="bigfold"><div class="peek" style="background-image:url('${it.w.src}')"></div><div class="front"></div></div>`; nm.textContent = 'artwork'; meta.textContent = 'examine'; b.addEventListener('click', () => walkTo(b, () => openImage(it.w))); }
-  /* the second folder is the bin, drawn as a bin: a silver waste basket with crumpled paper and a thrown-away copy of the look sticking out */
-  else if (it.kind === 'recovered' && IN_PLANET){ b.classList.add('k-fold');
-      ico.innerHTML = `<svg class="binico" viewBox="0 0 220 180" aria-hidden="true"><defs><linearGradient id="binG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dae3"/><stop offset="1" stop-color="#666c79"/></linearGradient></defs>
-        <g transform="rotate(-13 82 44)"><rect x="62" y="12" width="40" height="52" rx="2" fill="#11131a" stroke="#e6eaf0" stroke-width="1.5"/><image href="${it.w.src}" x="64" y="14" width="36" height="48" preserveAspectRatio="xMidYMin slice" opacity=".8"/></g>
-        <path d="M104 58 l10 -30 24 6 8 -18 24 16 -8 20 16 8 -22 14 z" fill="#f1eee4" stroke="#b9b4a4" stroke-width="1.5" stroke-linejoin="round"/><path d="M122 40 l10 -8 M140 40 l10 6 M132 52 l12 2" stroke="#b9b4a4" stroke-width="1.2" fill="none"/>
-        <path d="M84 60 l6 -20 18 4 6 -12 16 12 -6 18 z" fill="#e4dfd1" stroke="#b9b4a4" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M48 62 h124 l-12 104 a8 8 0 0 1 -8 7 h-84 a8 8 0 0 1 -8 -7 z" fill="url(#binG)" stroke="#eef1f5" stroke-width="1.5"/>
-        <path d="M78 76 l6 88 M110 76 v88 M142 76 l-6 88" stroke="rgba(20,22,28,.32)" stroke-width="3.5" stroke-linecap="round"/>
-        <rect x="40" y="54" width="140" height="14" rx="6" fill="#eef1f5" stroke="#8c94a3" stroke-width="1.5"/></svg>`; nm.textContent = 'the bin'; meta.textContent = scopeLocked(it.w) ? 'after your first look' : it.w.binSeen ? 'looked in' : 'what was thrown away'; b.addEventListener('click', () => { if (scopeLocked(it.w)){ toast('First look first: answer A on your page, then the bin opens.', 2600); return; } openRecovered(it.w); }); }
+  /* the second folder is the paperwork again (the bin is gone): the files Glitch holds on the look, one of them forged */
+  else if (it.kind === 'recovered' && IN_PLANET){ const fs = it.w.frags, read = fs.filter(f => f.read).length; b.classList.add('k-fold'); ico.innerHTML = '<div class="bigfold rec"><div class="sheets"></div><div class="front"></div></div>'; nm.textContent = 'paperwork'; meta.textContent = scopeLocked(it.w) ? 'after your first look' : read ? `${read}/${fs.length} files read` : `${fs.length} files · some forged`; b.addEventListener('click', () => { if (scopeLocked(it.w)){ toast('First look first: answer A on your page, then the files open.', 2600); return; } openFiles(it.w); }); }
   else if (it.kind === 'img'){ const got = it.w.clues.filter(c => c.got).length; ico.innerHTML = `<div class="thumb" style="background-image:url('${it.w.src}')"></div>`; nm.textContent = it.name; meta.textContent = 'examine'; b.addEventListener('click', () => walkTo(b, () => openImage(it.w))); }
   else if (it.kind === 'tag'){ ico.innerHTML = '<div class="file txt"></div>'; nm.textContent = it.name; meta.textContent = it.w.shown ? MAKER_TXT[it.w.shown] : 'missing'; b.addEventListener('click', () => openTag(it.w)); }
   else if (it.kind === 'txt'){ ico.innerHTML = '<div class="file txt"></div>'; nm.textContent = it.name; meta.textContent = 'text'; b.addEventListener('click', () => openText(it.name, it.text)); }
   else if (it.kind === 'key'){ const got = KEYS.got && KEYS.got[it.id]; ico.innerHTML = `<div class="file key"></div>`; nm.textContent = it.name; meta.textContent = got ? 'taken' : 'a lens key'; if (got) b.classList.add('locked'); b.addEventListener('click', () => takeKey(it.id)); }
   else if (it.kind === 'verdict'){ ico.innerHTML = '<div class="file verdict"></div>'; nm.textContent = IN_PLANET ? 'entry' : it.name; meta.textContent = it.w.verdict ? `filed: ${MAKER_TXT[it.w.verdict]}` : IN_PLANET ? 'on the paper →' : it.w.entered ? 'write it' : 'read the files first'; b.addEventListener('click', () => { if (IN_PLANET){ document.body.classList.add('paperopen'); $('#paper').scrollTop = 99999; toast('File it on the paper'); } else openVerdict(it.w); }); }
-  else if (it.kind === 'recovered'){ ico.innerHTML = '<div class="file dreamy"></div>'; nm.textContent = 'the bin'; meta.textContent = it.w.binSeen ? 'looked in' : 'what was thrown away'; b.classList.add('memfrag');
+  else if (it.kind === 'recovered'){ ico.innerHTML = '<div class="file dreamy"></div>'; nm.textContent = 'paperwork'; meta.textContent = it.w.binSeen ? 'looked in' : 'what was thrown away'; b.classList.add('memfrag');
     b.addEventListener('click', () => openRecovered(it.w)); }
   else if (it.kind === 'memory'){ ico.innerHTML = '<div class="file dreamy"></div>'; nm.textContent = 'memory fragments'; meta.textContent = `${it.lost.length} file${it.lost.length > 1 ? 's' : ''} still out there`; b.classList.add('memfrag');
     b.addEventListener('click', () => openMemory(it.w, it.lost)); }
@@ -2482,7 +2475,7 @@ function binLook(it){ binLookClose(); const ov = el('div', 'binlook'), card = el
   ov.append(card); ov.addEventListener('click', binLookClose); card.addEventListener('click', e => { if (e.target !== x) e.stopPropagation(); }); $('#viewer').append(ov); }
 function binLookClose(){ document.querySelectorAll('.binlook').forEach(n => n.remove()); }
 addEventListener('keydown', e => { if (e.code === 'Escape' && document.querySelector('.binlook')){ e.preventDefault(); e.stopPropagation(); binLookClose(); } }, true);
-function openRecovered(w){ const B = BIN[w.id]; if (!B) return openFiles(w); if (!w.binSeen){ w.binSeen = true; note(w, `looked in the bin: ${B.line}`); window.glitchTrack(`bin: ${w.title}`); }
+function openRecovered(w){ /* the bin is switched off: the second folder opens the paperwork */ return openFiles(w); const B = BIN[w.id]; if (!B) return openFiles(w); if (!w.binSeen){ w.binSeen = true; note(w, `looked in the bin: ${B.line}`); window.glitchTrack(`bin: ${w.title}`); }
   const root = `ARCHIVE:/${w.cat}/${w.id}`, box = el('div', 'bin'), tool = el('div', 'bintool'), info = el('div', 'bininfo'), grid = el('div', 'bingrid'), status = el('div', 'binstatus'), stL = el('span', 'bsl'), stR = el('span', 'bsr');
   /* the toolbar: back and forward (nothing to go back to) and where this bin is. No Restore or Empty buttons */
   const nav = el('div', 'bnav'); ['‹', '›'].forEach(a => { const b = el('button', null, a); b.type = 'button'; b.disabled = true; nav.append(b); });

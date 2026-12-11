@@ -187,16 +187,16 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 #report{place-items:center}#report .mag{width:min(100%,1120px,calc((100vh - 90px) * 1.5))}#report .maghead,#report .chg,#report #repNote{display:none!important}
 #report .actions{justify-content:flex-end;gap:16px}#report #repSaved{color:var(--muted)}#report #againBtn{padding:9px 14px;font-size:11px}
 .minside .mletter{margin-top:auto;display:grid;gap:1.2cqw;padding-top:2.6cqw;border-top:1px solid #d5d5da}.minside .mletter b{font-size:2.1cqw;letter-spacing:.26em;text-transform:uppercase;color:#777;font-weight:600}
-.minside .mletter p{margin:0;font-size:3.6cqw;line-height:1.4;font-weight:700;font-style:italic;color:#17171b}.minside .mletter i{font-size:2.4cqw;color:#555;font-style:normal}
+.minside .mletter p{margin:0;font-size:3.2cqw;line-height:1.45;font-weight:500;font-style:italic;color:#17171b}.minside .mletter i{font-size:2.4cqw;color:#555;font-style:normal}
 @media(max-width:700px){#report .mag{width:100%}}
 .mpage{position:relative;aspect-ratio:3/4;overflow:hidden;background:#fff;color:#17171b;font-family:var(--display);container-type:inline-size}
 .mcover{background:#0e0e12;color:#fff}.mcover .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .mcover .scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82))}
-.mcover .mast{position:absolute;left:0;right:0;top:4cqw;text-align:center;font-weight:900;font-size:25cqw;line-height:.9;letter-spacing:-.05em;color:#fff;mix-blend-mode:difference}
-.mcover .iss{position:absolute;left:0;right:0;top:28cqw;text-align:center;font-size:2.3cqw;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:#fff;mix-blend-mode:difference}
+.mcover .mast{position:absolute;left:0;right:0;top:3cqw;display:flex;justify-content:center}.mcover .mast img{width:88%;height:auto;filter:drop-shadow(0 .6cqw 1.4cqw rgba(0,0,0,.45))}
+.mcover .topscrim{position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0))}
+.mcover .iss{position:absolute;left:0;right:0;top:33cqw;text-align:center;font-size:2.3cqw;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:#fff;text-shadow:0 0 1.2cqw rgba(0,0,0,.6)}
 .mcover .lines{position:absolute;left:7cqw;right:7cqw;bottom:7cqw;display:grid;gap:1.6cqw}.mcover .lines b{font-weight:900;font-size:8.4cqw;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}
 .mcover .lines span{font-size:3cqw;font-weight:600;line-height:1.35}.mcover .lines .cred{font-size:2.5cqw;font-weight:500;color:#d9dde6}
-.mcover.bare .mast{mix-blend-mode:normal}.mcover.bare .iss{mix-blend-mode:normal}
 .minside{position:absolute;inset:0;padding:7cqw;display:flex;flex-direction:column;gap:2.4cqw}.minside .kick{font-size:2.1cqw;letter-spacing:.26em;text-transform:uppercase;color:#777;font-weight:600}
 .minside .hdl{font-weight:900;font-size:8.6cqw;line-height:.95;letter-spacing:-.02em;text-transform:uppercase}.minside .sf{font-size:2.7cqw;line-height:1.45;color:#333;font-weight:500}
 .minside .figs{display:flex;gap:2.5cqw;align-items:flex-start;justify-content:flex-start;margin-top:1.5cqw}.minside .nonein{font-size:3cqw;color:#777;padding:6cqw 0}
@@ -1889,7 +1889,7 @@ function planetEvent(type, data){
 let PAPER_W = null;
 function openFrame(w){ if (w && !w.tracked){ w.tracked = true; window.glitchTrack(`opened ${w.title}`); } PLANET.paused = true; FRAME = true; $('#actBtn').hidden = true; $('#world').hidden = false; $('#world').classList.add('over'); go(w ? [w.cat, w.id] : ['system']);
   /* stepping into a work shows its two folders first: she opens the artwork herself */
-  PAPER_W = w || null; if (w){ if (!w.at) w.at = gameClock(); w.entered = true; renderPaper(w); $('#paper').hidden = false; document.body.classList.add('paper'); } }
+  PAPER_W = w || null; if (w){ if (!w.at) w.at = gameClock(); w.entered = true; /* the notebook page waits: it opens once she opens the artwork folder (openImage) */ } }
 function closeFrame(){ closeViewer(); closeInspect(); $('#world').hidden = true; $('#pip').hidden = true; $('#paper').hidden = true; document.body.classList.remove('paper', 'paperopen'); PAPER_W = null; FRAME = false; PLANET.paused = false; }
 /* her report page for the work she is in: she answers on the paper while she looks at the picture and the files */
 /* the questions on her page. A gut call from the picture alone, what she notices, the evidence as it comes in, what weighs most,
@@ -2178,7 +2178,7 @@ $('#vClose').addEventListener('click', closeViewer);
 /* the examination: the picture fills the room under her scope. Four tools; each mark shows under only one of them.
    The signal bars say how close she is to something. Hold the scope still on it with the right tool and it is hers, circled in red pen. */
 let INS = null;
-function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !== w) PREV_W = LAST_OPEN; LAST_OPEN = w; const pic = $('#iPic'); pic.replaceChildren(); if (INS) cancelAnimationFrame(INS.raf);
+function openImage(w){ w.opened++; closeViewer(); if (PAPER_W === w && $('#paper').hidden){ renderPaper(w); $('#paper').hidden = false; document.body.classList.add('paper'); } if (LAST_OPEN && LAST_OPEN !== w) PREV_W = LAST_OPEN; LAST_OPEN = w; const pic = $('#iPic'); pic.replaceChildren(); if (INS) cancelAnimationFrame(INS.raf);
   const img = document.createElement('img'); img.src = w.src; img.alt = w.title; img.draggable = false;
   const scope = el('div', 'scope'), sin = el('div', 'sin'), a = document.createElement('img'), b = document.createElement('img'); a.src = b.src = w.src; a.alt = b.alt = ''; a.draggable = b.draggable = false; b.className = 'flip';
   const gr = document.createElement('canvas'); gr.className = 'gr'; sin.append(a, b, xrayLayer(w), gr);
@@ -2731,7 +2731,7 @@ function closeDraft(){ $('#dawn').hidden = true; if (window.PLANET && IN_PLANET 
 /* the notebook during the night is only the questions for each look: the same page that sits beside a picture, opened on its own.
    Inside a frame that page is already open beside the picture, so the notebook just brings it forward */
 let NBQ_W = null;
-function openQs(w){ if (FRAME && PAPER_W && !document.body.classList.contains('nbq')){ document.body.classList.add('paperopen'); $('#paper').scrollTop = 0; noteSeen(); return; }
+function openQs(w){ if (FRAME && PAPER_W && !document.body.classList.contains('nbq')){ if ($('#paper').hidden){ renderPaper(PAPER_W); $('#paper').hidden = false; document.body.classList.add('paper'); } document.body.classList.add('paperopen'); $('#paper').scrollTop = 0; noteSeen(); return; }
   const opened = WORKS.filter(x => x.entered), sel = w || (NBQ_W && opened.includes(NBQ_W) ? NBQ_W : opened.find(x => !x.verdict) || opened[0]);
   if (!sel){ /* nothing opened yet: the notebook has no pages to fill in */ document.body.classList.add('nbq'); PAPER_W = null; const P = $('#paper'); P.replaceChildren();
     const c = el('button', 'pclose', 'close'); c.type = 'button'; c.addEventListener('click', closeQs); P.append(c, el('div', 'ph', 'notebook'), el('h4', null, 'No pages yet'), el('p', 'pl', 'Step into a look in the Atelier Bank (stand on its circle and press E). Its page opens here, and you fill it in as you go.'));
@@ -2755,20 +2755,21 @@ $('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; place
 /* the ending is only her magazine: issue 08 as it comes off the printer. The look she liked most on the cover, the other kept looks inside,
    each credited to who really made it, the way a magazine prints credits. Her last words become the editor's letter on the inside page.
    No score, no ticks, no stars: just the issue she made. (What she got right is in the sheet, and on the Who made what page before this) */
-const LETTER_P = { future: { want: 'I want this future.', unsure: 'This future? Not like this.', reject: 'I don’t want this future.' },
-  makers: { people: 'Pictures should be made by people.', machines: 'Pictures should be made by machines.', both: 'Pictures should be made by people and machines together.' },
-  trustNext: { yes: 'Next time the Archive helps, I’ll trust it.', lens: 'Next time the Archive helps, I’ll check it first.', no: 'Next time the Archive helps, I’ll refuse.' } };
+const LETTER_P = { future: { want: 'I made this issue for the future I want.', unsure: 'I made this issue, but I’m not sure about the future it shows.', reject: 'I made this issue, and I don’t want the future it shows.' },
+  makers: { people: 'A picture should start with a person’s hand.', machines: 'Let the machines make the pictures; I’ll choose what gets printed.', both: 'The best pages came from people and machines working together.' },
+  trustNext: { yes: 'Next time the Archive offers to help, I’ll say yes.', lens: 'Next time the Archive offers to help, I’ll look twice first.', no: 'Next time the Archive offers to help, I’ll say no.' } };
 function renderMag(){ const S = $('#magSpread'); S.replaceChildren();
   const cover = WORKS.find(w => w.after === 'cover'), inside = WORKS.filter(w => w !== cover && w.after && w.after !== 'none');
   const fig = (w, cls) => { const f = el('figure', 'mfig ' + cls), im = el('img'), c = el('figcaption'); im.src = w.src; im.alt = w.title; im.draggable = false;
-    c.append(el('b', null, w.title), el('span', null, CREDIT_TXT[w.maker])); f.append(im, c); return f; };
+    const ct = CREDIT_TXT[w.maker] || ''; c.append(el('b', null, w.title), el('span', null, ct.charAt(0).toUpperCase() + ct.slice(1))); f.append(im, c); return f; };
   const C = el('div', 'mpage mcover' + (cover ? '' : ' bare'));
   if (cover){ const im = el('img', 'cv'); im.src = cover.src; im.alt = cover.title; im.draggable = false; C.append(im, el('div', 'scrim')); }
-  C.append(el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'));
-  const L = el('div', 'lines'); L.append(el('b', null, 'The new couture'), el('span', 'cred', cover ? `On the cover: ${cover.title}, ${CREDIT_TXT[cover.maker]}` : 'Chrome, flowers and bare skin.')); C.append(L);
-  const IP = el('div', 'mpage'), I = el('div', 'minside'); IP.append(I); I.append(el('div', 'kick', 'Issue 08 · the looks'), el('div', 'hdl', 'The new couture'), el('div', 'sf', 'Chrome, flowers and bare skin: the looks for the season ahead.'));
+  /* the real Glitch logo as the masthead */ const mast = el('div', 'mast'), lg = el('img'); lg.src = 'art/glitch-logo.png'; lg.alt = 'Glitch'; lg.draggable = false; mast.append(lg);
+  C.append(el('div', 'topscrim'), mast, el('div', 'iss', 'Issue 08 · The future issue'));
+  const L = el('div', 'lines'); L.append(el('b', null, 'Who made the new couture?'), el('span', 'cred', cover ? `On the cover: ${cover.title}, ${CREDIT_TXT[cover.maker]}` : 'Hand, machine, or both.')); C.append(L);
+  const IP = el('div', 'mpage'), I = el('div', 'minside'); IP.append(I); I.append(el('div', 'kick', 'Inside · The looks'), el('div', 'hdl', 'The new couture'), el('div', 'sf', 'The looks I kept for the season ahead. Each one is printed with an honest credit: made by a person, by AI, or by both.'));
   if (inside.length){ const F = el('div', 'figs'); inside.forEach(w => F.append(fig(w, w.after === 'quarter' ? 'quarter' : 'full'))); I.append(F); }
-  if (TRUST.future && TRUST.makers && TRUST.trustNext){ const lt = el('div', 'mletter'); lt.append(el('b', null, 'Editor’s letter'), el('p', null, `${LETTER_P.future[TRUST.future]} ${LETTER_P.makers[TRUST.makers]} ${LETTER_P.trustNext[TRUST.trustNext]}`), el('i', null, 'Lumi, editor')); I.append(lt); }
+  if (TRUST.future && TRUST.makers && TRUST.trustNext){ const lt = el('div', 'mletter'); lt.append(el('b', null, 'Editor’s letter'), el('p', null, `Dear reader, ${LETTER_P.future[TRUST.future]} ${LETTER_P.makers[TRUST.makers]} ${LETTER_P.trustNext[TRUST.trustNext]}`), el('i', null, 'Lumi, editor')); I.append(lt); }
   S.append(C, IP); }
 function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   const right = WORKS.filter(w => w.verdict === w.maker).length;

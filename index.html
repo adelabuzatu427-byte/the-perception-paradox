@@ -12,12 +12,16 @@
 window.GLITCH_CONFIG = { SHEET_URL: "https://script.google.com/macros/s/AKfycbw5sH3ZYuimr2FI2Ppk-UTWEf_HGjr9bbj__YW_qDjIgHDWEvtoeFXTO-3UwYhL-X0j/exec" };
 /* visits: one anonymous line in the sheet when the page opens, when someone presses Start, and when they finish.
    No cookies and nothing stored on the device: the id only lives for this one page load. */
+/* two games in this one file. "gallery" is the first game: inside the computer she walks the Archive and investigates each look.
+   "hall" is the second: the same opening, but inside the computer she finds one long hall with the three looks, and picks.
+   pick.html is this same file with the mode fixed to hall (the deploy step makes it), so both games always share the opening */
+window.GLITCH_MODE = /[?&]hall\b/.test(location.search) ? 'hall' : 'gallery';
 window.GLITCH_SESSION = Math.random().toString(36).slice(2, 10);
 /* test mode, for the maker: open the game with ?test at the end of the link (or press Ctrl+Shift+Enter on the start screen).
    It skips the form, and nothing is counted or saved, so test runs stay out of the research sheet */
 window.GLITCH_TEST = /[?&]test\b/.test(location.search);
 window.glitchTrack = function(event){ const url = window.GLITCH_CONFIG.SHEET_URL; if (!url || window.GLITCH_TEST) return;
-  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: 'the game', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
+  const body = JSON.stringify({ type: 'visit', event, session: window.GLITCH_SESSION, at: new Date().toISOString(), site: window.GLITCH_MODE === 'hall' ? 'the hall game' : 'the game', screen: `${screen.width}x${screen.height}`, from: document.referrer ? new URL(document.referrer).host : '' });
   try { if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
   fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {}); };
 window.glitchTrack('open');
@@ -25,7 +29,9 @@ window.glitchTrack('open');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=74"></script>
+<script type="module" src="planet3d.js?v=83"></script>
+<script src="layoutdesk.js?v=10"></script>
+<script type="module" src="hall3d.js?v=4"></script>
 <style>
 /* Layout: one dark screen. The desk and the report are cards. The archive is a space of floating folders you dive into. */
 :root{ --void:#06050c; --panel:rgba(12,11,22,.78); --line:rgba(214,220,235,.18); --chrome:#dfe3ec; --ice:#8ff0ff; --glitch:#ff4fc3; --fg:#f1f3f8; --muted:#9a9db3; --ok:#62f5b4;
@@ -194,6 +200,29 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .mfig.quarter figcaption{max-width:18cqw}.mfig.cut{grid-template-columns:auto 1fr;align-items:center;gap:2cqw}.mfig.cut figcaption{max-width:none}
 .msaid{font-weight:700}.msaid.ok{color:#1d6b3a}.msaid.no{color:#a3341f}.mcover .msaid.ok{color:#8ff0b0}.mcover .msaid.no{color:#ffa08c}
 .minside .out{margin-top:auto;border-top:1px solid #d5d5da;padding-top:2.4cqw;display:grid;gap:2cqw}.minside .orow{display:flex;gap:4cqw;flex-wrap:wrap}
+.chg{display:grid;gap:8px;padding:16px 18px;border-radius:8px;border:1px solid rgba(214,220,230,.22);background:linear-gradient(160deg,rgba(28,30,38,.74),rgba(8,9,13,.86))}
+.chg .row{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding-top:8px;border-top:1px solid rgba(214,220,230,.12)}.chg .row:first-of-type{border-top:0;padding-top:0}
+.chg img{width:44px;height:58px;object-fit:cover;object-position:50% 10%;display:block}
+.chg .row div{display:grid;gap:2px;font-size:13px;line-height:1.45;color:#c9ced8}.chg b{color:var(--fg)}.chg .mv{color:var(--ice);font-weight:600}.chg .same{color:var(--muted)}
+/* the second game: the long hall inside the computer. It is drawn inside #planet, so it wears the same interface as the Archive of the first game */
+#hallCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#hCard{place-items:start center}#hCard .card{width:min(100%,920px);margin:auto}
+.hser{display:grid;gap:8px;padding-top:12px;border-top:1px solid rgba(214,220,230,.12)}.hser>b{font-size:14px}
+.hthumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.hthumbs button{display:grid;gap:4px;justify-items:center;align-content:start;padding:4px 4px 6px;border:1px solid #3a3e4c;border-radius:4px;background:#1d1e26;color:#d8dce6;font-size:11px;font-weight:600}
+.hthumbs button img{width:104px;height:125px;object-fit:cover;object-position:50% 20%;display:block}
+@media(max-width:700px){.hthumbs button img{width:70px;height:84px}}
+.hthumbs button:hover{border-color:var(--ice)}.hthumbs button.on{border-color:var(--ice);box-shadow:0 0 0 2px var(--ice);color:var(--ice)}
+.hthumbs button.txt{align-content:center;max-width:128px;padding:8px 10px;line-height:1.35;font-size:11.5px}
+.card p.hsay{font-size:13px;line-height:1.55;color:#c9ced8}.hsay .ok{color:var(--ok);font-weight:600}.hsay .no{color:#ff8fa0;font-weight:600}
+/* the scope screen when the hall game uses it: true colours, one column of tools, and its own compare line */
+#inspect.hallscope .pic>img{filter:none}#inspect.hallscope .tools{grid-template-columns:auto}
+#inspect.hallscope .pic .hcmp{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;display:none}#inspect.hallscope .pic.plain .hcmp{display:block}
+#inspect.hallscope .pic .hbar{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);display:none;z-index:4}#inspect.hallscope .pic.plain .hbar,#inspect.hallscope .pic.plain .cmplab{display:block}
+#inspect.hallscope .scope[data-t=hgrain] .sin{filter:url(#fxEdge)}#inspect.hallscope .scope[data-t=hxray]{box-shadow:0 0 0 2px #bfeaff,0 0 0 7px rgba(0,0,0,.55),0 0 36px rgba(120,200,255,.5)}
+#inspect.hallscope .ifoot .btn{margin-left:auto}
+/* the X-ray battery: a thin line round the lens that runs down */
+#inspect.hallscope .scope .ring{-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(circle closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
 @media(max-width:700px){.magspread{grid-template-columns:1fr}.mfig figcaption{font-size:2.9cqw}.minside .sf{font-size:3.1cqw}.mcover .lines .cred{font-size:3cqw}}
 .rep{width:100%;border-collapse:collapse;font-size:12px}.rep td,.rep th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rep th{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dk img{height:110px}}
@@ -242,7 +271,98 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .plate.dream .nm{text-decoration:line-through;color:var(--muted)}.plate.real .meta{color:var(--ok)}.plate.pinned{border-color:rgba(230,234,240,.8);box-shadow:0 40px 60px -26px #000,0 0 26px rgba(230,234,240,.35),inset 0 1px 0 rgba(255,255,255,.6)}
 .plate.locked{opacity:.35}
 /* recovered info, simple: one clue per file */
+/* at dawn the notebook becomes a magazine feature (renderMagFinal): white paper, a dark opening, one spread per look */
+#dawn.magmode .notebook{grid-template-columns:1fr;width:min(100%,940px);height:min(calc(100vh - 48px),780px);margin-bottom:0;padding:0;border-radius:3px;background:#0d0d12}
+#dawn.magmode .notebook::before,#dawn.magmode .lpage,#dawn.magmode .ribbons{display:none}
+#dawn.magmode .page{padding:0;gap:0;border-radius:3px;background:#f6f4ef;color:#17171b;box-shadow:none;scrollbar-color:rgba(0,0,0,.3) transparent}
+#dawn.magmode .page::before,#dawn.magmode .page::after{display:none}
+#dawn.magmode .doc{font-size:15px;line-height:1.5;color:#17171b;padding:0}
+#dawn.magmode .doc p{margin:0}
+#dawn.magmode .devfoot{position:sticky;bottom:0;z-index:3;grid-template-columns:1fr auto;align-items:center;padding:12px 40px;background:#f6f4ef;border-top:1px solid #dcd7cc}
+#dawn.magmode .doc .fo{background:#0f0f14;color:#fff;padding:38px 40px 30px;display:grid;gap:10px}
+#dawn.magmode .doc .fmast{font:900 clamp(56px,10vw,112px)/.85 var(--display);letter-spacing:-.05em}
+#dawn.magmode .doc .fkick{font:600 11px var(--display);letter-spacing:.26em;text-transform:uppercase;color:var(--ice)}
+#dawn.magmode .doc .fh{margin:6px 0 0;font:900 clamp(34px,6vw,64px)/.95 var(--display);letter-spacing:-.02em;text-transform:uppercase}
+#dawn.magmode .doc .fsf{max-width:60ch;font-size:17px;line-height:1.55;color:#d9dce4}
+#dawn.magmode .doc .fby{font-size:12px;letter-spacing:.04em;color:#9aa0ad}
+#dawn.magmode .doc .fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;align-items:start;padding:36px 40px;border-bottom:1px solid #e2ded5}
+#dawn.magmode .doc .fl.flip .ffig{order:2}
+#dawn.magmode .doc .ffig{margin:0;display:grid;gap:6px}#dawn.magmode .doc .ffig img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 12%;display:block}
+#dawn.magmode .doc .ffig figcaption{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6b6b75}
+#dawn.magmode .doc .ftx{display:grid;gap:11px;align-content:start}
+#dawn.magmode .doc .fn{font:900 48px/1 var(--display);letter-spacing:-.03em;color:#ddd8cc}
+#dawn.magmode .doc h3{display:block;margin:-10px 0 2px;padding:0;border:0;font:900 30px/1 var(--display);letter-spacing:-.01em;text-transform:uppercase;color:#17171b}
+#dawn.magmode .doc .ffacts{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0;font-size:14px}
+#dawn.magmode .doc .ffacts dt{color:#6b6b75}#dawn.magmode .doc .ffacts dd{margin:0;font-weight:700}#dawn.magmode .doc .ffacts dd.ok{color:#1d7a4f}#dawn.magmode .doc .ffacts dd.no{color:#b4343a}
+#dawn.magmode .doc .fstamp{justify-self:start;font:800 14px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;padding:6px 11px;border:2px solid currentColor;transform:rotate(-3deg)}
+#dawn.magmode .doc .fstamp.ok{color:#1d7a4f}#dawn.magmode .doc .fstamp.no{color:#b4343a}
+#dawn.magmode .doc .fsub{margin-top:4px;font:700 11px var(--display);letter-spacing:.2em;text-transform:uppercase;color:#6b6b75}
+#dawn.magmode .doc .ffound{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+#dawn.magmode .doc .fq{margin:2px 0;padding-left:14px;border-left:3px solid #17171b;font:italic 600 17px/1.45 var(--display)}
+#dawn.magmode .doc .fsnaps{display:flex;flex-wrap:wrap;gap:8px}#dawn.magmode .doc .fsnaps figure{margin:0;width:86px;display:grid;gap:3px;font-size:10.5px;line-height:1.3;color:#6b6b75}#dawn.magmode .doc .fsnaps img{width:86px;height:86px;object-fit:cover}
+#dawn.magmode .doc .frate{font-size:13px;color:#6b6b75;white-space:pre-wrap}#dawn.magmode .doc .frate b{font-size:15px;letter-spacing:.05em;color:#1a3fa0}
+#dawn.magmode .doc .fnote{width:100%;padding:6px 0;border:0;border-bottom:1px solid #bbb;background:transparent;font:500 14px var(--display);color:#17171b}#dawn.magmode .doc .fnote:focus{outline:none;border-bottom-color:#1a3fa0}#dawn.magmode .doc .fnote::placeholder{color:#9a9aa3}
+#dawn.magmode .doc .flast{display:grid;gap:12px;padding:36px 40px 40px;background:#efece4}#dawn.magmode .doc .flast .fkick{color:#6b6b75}
+#dawn.magmode .doc .flast h3{margin:0;font-size:26px}#dawn.magmode .doc .flast p{font-size:17px;line-height:2.1}
+#dawn.magmode .doc .sig{justify-self:start;font:italic 700 30px/1.4 var(--display);color:#1a3fa0;transform:rotate(-3deg)}
+#dawn.magmode .doc .fl{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);align-items:center}
+#dawn.magmode .doc .fsaid{font-size:18px;line-height:1.45}#dawn.magmode .doc .fsaid b{font-weight:800}#dawn.magmode .doc .fsaid b.ok{color:#1d7a4f}#dawn.magmode .doc .fsaid b.no{color:#b4343a}
+#dawn.magmode .doc .fkeep{display:flex;gap:10px;margin-top:8px}
+#dawn.magmode .doc .fk{flex:1;padding:14px 12px;border:2px solid #17171b;border-radius:3px;background:transparent;color:#17171b;font:800 14px var(--display);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+#dawn.magmode .doc .fk:hover{background:#ebe7de}#dawn.magmode .doc .fk.on{background:#17171b;color:#f6f4ef}
+#dawn.magmode .doc .fl.dropped .ffig img{filter:grayscale(1);opacity:.45}#dawn.magmode .doc .fl.dropped h3{text-decoration:line-through;text-decoration-thickness:3px}
+#dawn.magmode .doc .fo{gap:12px}
+@media(max-width:700px){#dawn.magmode .doc .fl{grid-template-columns:1fr;padding:26px 20px}#dawn.magmode .doc .fl.flip .ffig{order:0}#dawn.magmode .doc .fo,#dawn.magmode .doc .flast{padding:26px 20px}#dawn.magmode .devfoot{padding:10px 20px}}
+/* the big button after filing: Next (the next look) or Finish (the ending) */
+#paper .fileBtn.next{background:#1a3fa0;border-color:#1a3fa0;color:#fff;opacity:1;cursor:pointer;margin-top:18px;padding:16px 12px;font-size:17px;letter-spacing:.16em;animation:nextPulse 1.5s ease-in-out infinite}#paper .fileBtn.next:hover{background:#2450c4}
+@keyframes nextPulse{50%{box-shadow:0 0 0 7px rgba(26,63,160,.22)}}
+#paper .nexthint{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:#5f6a85;text-align:center}
+@media (prefers-reduced-motion:reduce){#paper .fileBtn.next{animation:none}}
 .reclist{display:grid;gap:8px}.rechead{margin:0 0 4px;font:500 13px/1.5 var(--display);color:var(--muted)}
+/* the bin: piles of small thrown-away pictures and crossed-out scraps. They wrap, so nothing runs off the side in a narrow window */
+.binico{display:block;position:relative;left:-3px;width:176px;height:144px;margin:0 auto 6px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+/* the bin as a real file window: toolbar with path and buttons, an info strip, a grid of the deleted files grouped by kind, a status bar.
+   The window is wider than the other Archive windows and does not scroll as a whole: only the grid scrolls */
+#viewer .win.binwin{width:min(100%,920px);height:min(640px,calc(100vh - 40px));padding:0;gap:0;overflow:hidden;display:flex;flex-direction:column;background:#15171d;border-color:#2c3039}
+#viewer .win.binwin .bar{padding:9px 12px 9px 14px;background:#1c1f26;border-bottom:1px solid #2c3039}
+#viewer .win.binwin #vBody{flex:1;min-height:0;display:flex}
+.bin{flex:1;min-width:0;display:flex;flex-direction:column;font-family:var(--display);color:#d9dde6}
+.bintool{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#1a1d23;border-bottom:1px solid #2a2d36}
+.bnav{display:flex;gap:2px}.bnav button{width:26px;height:26px;border:0;border-radius:4px;background:transparent;color:#d9dde6;font-size:17px;line-height:1}.bnav button:disabled{opacity:.3}
+.bpath{flex:1;min-width:0;padding:5px 10px;border:1px solid #2f333d;border-radius:5px;background:#101217;font:12px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;color:#aab0bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbtn{flex:none;padding:5px 11px;border:1px solid #343945;border-radius:5px;background:#22262e;color:#e6e9ef;font:600 12px var(--display);cursor:pointer}.bbtn:hover{background:#2a2f39}
+.bininfo{display:flex;align-items:center;gap:9px;padding:7px 14px;background:#1d2a33;border-bottom:1px solid #2a3b46;font-size:13px;font-weight:600;color:#dff6ff}
+.bininfo i{flex:none;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--ice);color:var(--ice);font:700 11px/14px Georgia,serif;text-align:center;font-style:normal}
+.bingrid{flex:1;min-height:0;overflow:auto;padding:6px 14px 18px;scrollbar-color:#3a3f4b #15171d}
+.bingrp{position:sticky;top:-6px;z-index:2;display:flex;align-items:baseline;gap:10px;margin:0 -14px;padding:12px 14px 7px;background:#15171d;border-bottom:1px solid #242831}
+.bingrp b{font-size:13px;font-weight:700;color:#eef1f5}.bingrp span{font-size:12px;color:#8b91a0}
+.bingrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px 6px;padding:10px 0 6px}
+.binf{display:grid;justify-items:center;gap:5px;padding:7px 4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;cursor:default;min-width:0}
+.binf:hover{background:rgba(143,175,255,.07)}.binf:focus-visible{outline:2px solid #6aa7ff;outline-offset:-2px}
+.binf.on{background:rgba(70,130,255,.22);border-color:rgba(110,160,255,.55)}
+.bthumb{position:relative;width:72px;height:72px;display:grid;place-items:center}
+/* the note scribbled on a scanned sketch, in red pencil */
+.bnote{position:absolute;left:8px;right:4px;bottom:6px;font:400 9px/1.1 "Segoe Script","Bradley Hand",cursive;color:#b8322c;transform:rotate(-6deg);pointer-events:none;text-align:center}
+.blframe{position:relative}.blframe .bnote{left:14%;right:8%;bottom:9%;font-size:clamp(20px,3.4vw,30px)}
+.bthumb i{display:block;width:56px;height:72px;background-repeat:no-repeat;background-color:#22252d;border:2px solid #f2f2ef;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.bdoc{position:relative;width:56px;height:72px;margin:0 8px;background:#f4f4f1;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.5);clip-path:polygon(0 0,74% 0,100% 20%,100% 100%,0 100%);overflow:hidden}
+.bdoc::after{content:"";position:absolute;right:0;top:0;width:26%;height:20%;background:linear-gradient(225deg,transparent 50%,#cfd0cb 50%)}
+.bdoc i{position:absolute;left:6px;right:7px;top:16px;bottom:4px;overflow:hidden;font:normal 4.6px/1.4 ui-monospace,Consolas,monospace;color:#555a63;word-break:break-word;text-align:left}
+.bfn{max-width:100%;padding:1px 5px;border-radius:3px;font-size:11.5px;line-height:1.3;color:#d9dde6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.binf.on .bfn{background:#2f6fe8;color:#fff}
+.binstatus{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 14px;background:#1a1d23;border-top:1px solid #2a2d36;font-size:12px;color:#9aa0ad}
+.binstatus .bsl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.binlink{flex:none;background:none;border:0;padding:0;color:#9aa0ad;font-size:12px;text-decoration:underline;white-space:nowrap;cursor:pointer}.binlink:hover{color:#eef1f5}
+/* quick look: the file opened large over the window */
+.binlook{position:fixed;inset:0;z-index:14;display:grid;place-items:center;padding:24px;background:rgba(4,5,8,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+body.paper .binlook{padding-right:calc(min(420px,42vw) + 24px)}
+.blcard{position:relative;display:grid;gap:10px;justify-items:center;max-width:min(560px,100%)}
+.blimg{width:min(420px,72vw);aspect-ratio:3/4;background-repeat:no-repeat;background-color:#22252d;border:4px solid #f2f2ef;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.bltext{width:min(420px,80vw);min-height:220px;padding:22px 24px;background:#f4f4f1;color:#22252b;box-shadow:0 30px 80px rgba(0,0,0,.7);display:grid;align-content:start;gap:14px}
+.bltext .blfn{font:12px ui-monospace,Consolas,monospace;color:#7a7f88}.bltext p{margin:0;font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.blcap{display:grid;gap:2px;text-align:center;font-size:12.5px;color:#aab0bd}.blcap b{font-size:14px;color:#eef1f5}
+.blx{position:absolute;top:8px;right:8px;padding:5px 10px;border:1px solid #343945;border-radius:5px;background:#22262e;color:#e6e9ef;font:600 12px var(--display);cursor:pointer}
+@media(max-width:700px){#viewer .win.binwin{height:calc(100vh - 40px)}body.paper .binlook{padding-right:24px}.bbtn{display:none}.bingrid2{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
 .recrow{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-align:left;padding:8px 10px;border-radius:5px;border:1px solid rgba(230,234,240,.14);background:rgba(230,234,240,.04);color:var(--fg);cursor:pointer;font:inherit}.recrow:hover{border-color:rgba(230,234,240,.4);background:rgba(230,234,240,.08)}
 .rechdr,.recrow.frow{display:grid;grid-template-columns:44px 1fr 132px 52px;gap:12px;align-items:center}.rechdr{padding:0 10px 4px;font:400 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(230,234,240,.14)}
 .recrow.frow .recicon,.recrow.frow img{width:44px;height:44px}.recrow.frow .rectx span{font-size:11px;color:var(--muted)}.recrow.frow.seen .rectx b{color:#9fb2d8}.recmeta{font:400 11px var(--mono);color:var(--muted);white-space:nowrap}.recfoot{margin:2px 0 0;font-size:11px;color:var(--muted)}
@@ -496,6 +616,8 @@ body.paper #inspect{right:min(420px,42vw)}
 /* no ready-made marks: no mark list and no mark counter in the scope */
 #iMarks,#iCount{display:none!important}
 #iMarks{gap:8px;flex-wrap:wrap;margin-left:auto}#iMarks span{font:600 12px/1.1 var(--display);color:#ff8080;border:1px solid rgba(255,90,90,.35);border-radius:3px;padding:4px 8px}#iMarks span.fake{color:var(--muted);border-color:rgba(230,234,240,.2);text-decoration:line-through}#iMarks span.real{color:#7dffc2;border-color:rgba(76,240,165,.4)}
+/* the tools sit in one row above the picture, at every width */
+#inspect{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#inspect .tools{grid-template-columns:none;grid-auto-flow:column;justify-content:center;border-right:0;border-bottom:1px solid rgba(230,234,240,.1);padding:8px 10px;overflow-x:auto}
 @media(max-width:700px){body.paper #inspect{right:0}#inspect{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#inspect .tools{grid-auto-flow:column;justify-content:center;border-right:0;border-bottom:1px solid rgba(230,234,240,.1);padding:8px}#inspect .tool{width:68px;padding:6px 2px}#inspect .tool small{display:none}#inspect .pic>img{max-height:calc(100vh - 250px)}}
 body.paper #pip{right:calc(min(420px,42vw) + 18px)}
 body.paper #lumi{left:calc((100% - min(420px,42vw)) / 2)}
@@ -739,7 +861,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
     <div class="tools"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="cols">
       <aside class="pages"><div class="ph">Pages</div><div class="pgs" id="pgs"></div><div class="ph">Links · 3 assets</div><div class="links" id="links"></div></aside>
-      <main class="canvas"><div class="spread"><div class="page" id="pageL"><div class="kick">Issue 08 · the future issue</div><div class="hdl">The new couture</div><div class="sf">Lace, drape and red silk: the looks for the season ahead.</div><div class="figs" id="figsL"></div><div class="cols2" id="bodyL"></div><span class="pn">06</span></div><div class="page" id="pageR"><div class="art" id="artR"></div><div class="cap" id="capR"></div><span class="hl"></span><span class="pn">07</span></div></div></main>
+      <main class="canvas"><div class="spread"><div class="page" id="pageL"><div class="kick">Issue 08 · the future issue</div><div class="hdl">The new couture</div><div class="sf">Chrome, flowers and bare skin: the looks for the season ahead.</div><div class="figs" id="figsL"></div><div class="cols2" id="bodyL"></div><span class="pn">06</span></div><div class="page" id="pageR"><div class="art" id="artR"></div><div class="cap" id="capR"></div><span class="hl"></span><span class="pn">07</span></div></div></main>
       <aside class="props"><div class="ph">Asset</div><div id="apName" class="v">—</div><div class="ph">Maker · declared on the form</div><div id="apMaker" class="chip" data-m="human">—</div><div class="ph">Process folder</div><div id="apProc" class="v">7 files · sketches, timelog, layers</div><div class="ph">Placed</div><div id="apPlaced" class="v">—</div><div class="ph">Credit line</div><div id="apCred" class="v">—</div><div class="ph">Disclosure</div><div class="v">policy 4.2 · no unverified label in print</div></aside>
     </div>
     <div class="st" id="appStatus">saved · tag table OK · artist folders online</div>
@@ -750,9 +872,13 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div id="zz" hidden>z z z</div>
 </div>
 <div class="bubble" id="bubble" hidden><div class="who">Lumi</div><div id="bubbleText"></div><div class="go">click to continue ▶</div></div>
+<!-- the second game: one card that the hall game fills in turn with the Archive's question, the labels coming back, and the last choice -->
+<div class="wrap" id="hCard" hidden><div class="card" id="hCardIn"></div></div>
 <div id="dive" hidden><div class="tunnel" id="tunnel"></div><div class="bar"></div><div class="t" id="diveText">signal lost</div></div>
 
 <div id="planet" hidden>
+  <!-- the second game draws its long hall here, inside the same interface: the top bar, the Go to label, the key caps and the Archive's speech box are shared -->
+  <canvas id="hallCanvas" aria-label="The long hall inside the Archive, with the three looks" hidden></canvas>
   <canvas id="planetCanvas" aria-label="Planet Glitch at night"></canvas>
   <div id="planetHud"><span><b id="pPlace">Archive memory</b></span><span hidden><b id="pClock">MEMORY</b><b id="pCases">0 / 3</b><b id="pInk">12</b><b id="pKeys">0</b></span><button id="repBtn" type="button">Notebook · R</button></div>
   <canvas id="minimap" width="440" height="300" aria-label="Map of the Archive"></canvas>
@@ -813,7 +939,8 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
   <div class="mag">
     <div class="maghead"><span class="eyebrow">06:10 · back from the printer</span><h1 class="silver">Your issue</h1><p class="big" id="repLine"></p></div>
     <div class="magspread" id="magSpread"></div>
-    <p id="repNote"></p>
+    <div class="chg" id="chg" hidden></div>
+  <p id="repNote"></p>
     <div class="actions"><span class="eyebrow" id="repSaved"></span><button class="btn" id="againBtn" type="button">Play again</button></div>
   </div>
 </div>
@@ -839,7 +966,9 @@ const CATS_ALL = [
     works: [['garment-0', 'Lookbook A · the green dress', 'ai'], ['lilac-0', 'Lookbook B · the lilac set', 'human']] },
   /* Kas's gowns: his three finished looks (level 3: generated, but held to his own hand sketches step by step), the ones with the most process behind them */
   { key: 'GOWN', name: 'The Atelier', tip: 'Three finished looks. Read their files, and see how each one was made.',
-    works: [['garment-0', 'Atelier A', 'ai'], ['lilac-0', 'Atelier B', 'human'], ['gown-mermaid', 'Atelier C', 'both']] },
+    /* the three looks are the team's own artworks: a generated face (visage), a photographed look (bloom-0), and a photograph with AI chrome added (drip-2).
+       Before these, the looks were garment-0, lilac-0 and gown-mermaid; their marks and files are still below, unused */
+    works: [['visage', 'Atelier A', 'ai'], ['bloom-0', 'Atelier B', 'human'], ['drip-2', 'Atelier C', 'both']] },
   { key: 'ENVIRONMENT', name: 'Environment', tip: 'Count the lights. Generated rooms are lit from nowhere.',
     works: [['room-a', 'Environment · Colour & Light', 'human'], ['room-b', 'Environment · Threads & Texture', 'ai'], ['environment-4', 'Environment · the white room', 'both']] },
   { key: 'ILLUSTRATION', name: 'Fashion illustration', tip: 'Look at the hands and the pen lines. A person’s line hesitates and overlaps; a machine’s is smooth everywhere, and the hands go strange.',
@@ -854,7 +983,22 @@ const ORDER = ['GOWN'];
 const CATS = ORDER.map(k => CATS_ALL.find(c => c.key === k));
 /* works that are not the slider's figure get their own marks, written from what is in the picture: [text, x %, y %, tool].
    Three or four for the true maker, two for each of the others (the Archive's fake is drawn from those) */
+/* the team's pictures are .webp files in art/team; every other work is art/<id>.jpg */
+const TEAM_SRC = { 'visage': 'art/team/visage.webp', 'bloom-0': 'art/team/bloom-1.webp', 'drip-2': 'art/team/chrome-3.webp' };
 const SPEC = {
+  /* the team's three looks: marks written from what is really in each picture */
+  /* Atelier A, the front-facing chrome face: generated from start to end */
+  'visage': { ai: [['The skin on the forehead is a maze of tiny lines, not pores.', 50, 17, 'grain'], ['The eyebrows are made of scales, not hairs.', 34, 37, 'loupe'], ['Left and right mirror each other, line for line.', 50, 30, 'loupe'],
+      ['The chrome threads sink into the skin and come out again with no join.', 30, 55, 'loupe'], ['Under the grain, skin and metal are made of the same smooth stuff.', 62, 62, 'grain']],
+    human: [['Metal wire, bent and glued on by hand, stud by stud.', 68, 30, 'loupe'], ['A real hairline, combed back wet.', 50, 5, 'loupe']], both: [['A real portrait, with the chrome drawn over it later.', 50, 76, 'loupe'], ['Real eyes in a face that a machine smoothed.', 62, 43, 'grain']] },
+  /* Atelier B, the floral two-piece: a photograph of a sewn look, nothing added */
+  'bloom-0': { human: [['Stray hairs cross her forehead, each one going its own way.', 78, 12, 'loupe'], ['The print bends and breaks where the fabric is gathered at the strap.', 30, 24, 'loupe'], ['A thin drawstring hangs at the edge of the skirt, knotted by hand.', 4, 62, 'loupe'],
+      ['Skin with freckles and a little shine: no two patches alike.', 62, 28, 'grain'], ['The cloth has a weave under the grain, and the print sits in it.', 38, 82, 'grain']],
+    ai: [['The flowers repeat across the skirt like a stamp.', 30, 86, 'grain'], ['Her arm disappears behind her with no elbow.', 82, 56, 'loupe']], both: [['A photographed body in a print that a machine drew.', 45, 42, 'grain'], ['Real braids, with strands too smooth to be hair.', 90, 30, 'loupe']] },
+  /* Atelier C, the chrome portrait: a photograph (the ear cuffs are real metal) with liquid chrome added on the skin by AI */
+  'drip-2': { both: [['The ear cuffs throw a hard reflection of the studio lights: real metal, photographed.', 18, 34, 'loupe'], ['The chrome on the cheek casts no shadow on the skin under it.', 40, 40, 'loupe'], ['Each drip ends in the same perfect bead, like a rule repeated.', 46, 47, 'loupe'],
+      ['The skin has pores and uneven shine: a real face under the lines.', 62, 50, 'grain'], ['Under the grain the added chrome is smooth as glass, with none of the scratches the ear cuffs have.', 33, 78, 'grain']],
+    human: [['Liquid metal, piped onto the skin by a make-up artist.', 42, 36, 'loupe'], ['A real chain lying on the knit, heavy enough to dent it.', 36, 80, 'grain']], ai: [['A face that never sat in front of a camera.', 60, 38, 'loupe'], ['The knit of the collar repeats like a tile.', 45, 72, 'grain']] },
   /* Kas's gowns: marks written from what is really in each picture */
   'gown-mermaid': { both: [['The seams curve down the skirt along the panel lines of his sketch.', 56, 70, 'grain'], ['The ruching on the bodice melts into itself: generated cloth.', 52, 40, 'loupe'], ['Her fingers rest on fabric that has no edge under them.', 43, 50, 'loupe'], ['The train is one smooth sweep, no seam where it meets the floor.', 24, 86, 'grain'], ['Under the grain the red has no weave at all: one flat, generated surface.', 60, 47, 'grain']],
     human: [['Each fold pinned by hand on a stand.', 52, 42, 'loupe'], ['A real studio floor under the train.', 50, 95, 'grain']], ai: [['A dress made from a sentence alone.', 50, 70, 'grain'], ['A face from nowhere: no sketch behind it.', 50, 9, 'loupe']] },
@@ -919,6 +1063,136 @@ const REALF = {
 /* Each file is a real document she opens and reads: n = file name, kind/date/size for the file list, sum = the one line her notebook
    keeps once she has opened it, body = what is in the file. Emails carry their own header (eml). The game is set in 2090 */
 const REALT = {
+  /* the team's three looks. A: the generated face. B: the photographed floral look. C: the photographed portrait with AI chrome added */
+  'visage': [
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '14.03.2090 02:40', size: '2 KB', sum: 'Submission form: no model on set, no shoot. Made with “GENERA Studio”, time spent 21 minutes.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
+
+Maker                  Atelier A (M.)
+Look                   chrome face, front view
+Model on set           no
+Shoot                  —
+Made with              GENERA Studio 6.2
+Time spent             21 minutes
+Raw files on request   no
+Sent                   14.03.2090 02:40` },
+    { n: 'invoice_A-0314.pdf', kind: 'PDF document', date: '14.03.2090 02:46', size: '1 KB', sum: 'Invoice: 80 generated images and half an hour of direction. No model, no studio. Total € 61.',
+      body: `INVOICE A-0314 · to Glitch Magazine
+
+Image generation, 80 images     € 15
+Upscale, 4K                      €  6
+Direction, 0.5 h                 € 40
+Model                            —
+Studio                           —
+
+Total                            € 61` },
+    { n: 'picture_desk_check.txt', kind: 'Text document', date: '14.03.2090 08:15', size: '1 KB', sum: 'Picture desk check: no camera, no photographer. Software “GENERA Studio”, source “text-to-image”.',
+      body: `PICTURE DESK · file check before print
+look_A_final.jpg
+
+Created        14.03.2090 02:31
+Camera         —
+Photographer   —
+Software       GENERA Studio 6.2
+Source         text-to-image
+Size           3840 × 4410 px
+
+Note: maker says a larger file can be
+regenerated “in a minute”.` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '14.03.2090 02:44', size: '3 KB', sum: 'Email, 02:44 at night: “We ran it with the new tool overnight, so there was no model and no shoot.”',
+      eml: { from: 'M. (Atelier A) <studio@atelier-a.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Chrome face for issue 08', date: '14.03.2090 02:44' },
+      body: `Hi Lumi,
+
+Attached is the chrome face for the future issue. We ran it with the new tool overnight, so there was no model and no shoot. One file only.
+
+Let me know if the metal needs to be warmer. I can regenerate in a minute.
+
+M.` }],
+  'bloom-0': [
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '13.03.2090 16:10', size: '2 KB', sum: 'Submission form: one model on set, half a day in the studio. Sewn sample, shot on camera. Three weeks of work.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
+
+Maker                  Atelier B (I.)
+Look                   floral two-piece, top and skirt
+Model on set           yes, one
+Shoot                  studio, half a day
+Made with              sewing machine, camera, flash
+Time spent             3 weeks, and one day to shoot
+Raw files on request   yes, 212 frames
+Sent                   13.03.2090 16:10` },
+    { n: 'invoice_B-0313.pdf', kind: 'PDF document', date: '13.03.2090 16:22', size: '1 KB', sum: 'Invoice: printed fabric and sewing, a model, a photographer and a studio. Total € 2 310.',
+      body: `INVOICE B-0313 · to Glitch Magazine
+
+Printed fabric and sewing        € 1 240
+Model, half day                  €   420
+Photographer, half day           €   480
+Studio hire                      €   170
+
+Total                            € 2 310` },
+    { n: 'sample_loan_slip.pdf', kind: 'PDF document', date: '12.03.2090 09:30', size: '1 KB', sum: 'Sample loan slip: the top and skirt went out to the studio and came back, with one loose thread at the strap.',
+      body: `SAMPLE LOAN · Glitch fashion desk
+
+Item        top and skirt, printed jersey, size 36
+Out         12.03.2090 09:30 · to studio 4
+Back        12.03.2090 18:05
+Condition   one loose thread at the left strap,
+            make-up mark inside the collar
+
+Signed for by the stylist.` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 16:05', size: '3 KB', sum: 'Email: “The sample is on its way back by courier. We shot 212 frames and this is the one.”',
+      eml: { from: 'I. (Atelier B) <hello@atelier-b.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Floral look, final frame', date: '13.03.2090 16:05' },
+      body: `Dear Lumi,
+
+Here is our frame for issue 08. The sample is on its way back to you by courier. We shot 212 frames in the studio yesterday and this is the one: she leaned over to fix her shoe and we kept it.
+
+Nothing was retouched except the dust on the backdrop.
+
+I.` }],
+  'drip-2': [
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '13.03.2090 21:15', size: '2 KB', sum: 'Submission form: a model on set for two hours, shot on camera. The chrome on the skin was added afterwards with “GENERA Retouch”.',
+      body: `GLITCH · SUBMISSION FORM · issue 08
+
+Maker                  Atelier C (Y.)
+Look                   chrome portrait
+Model on set           yes, one, two hours
+Shoot                  studio
+Made with              camera; then GENERA Retouch
+                       for the chrome on the skin
+Jewellery              ear cuffs, cast steel, worn on set
+Time spent             one day, and two hours of retouch
+Raw files on request   yes, the frame before retouch
+Sent                   13.03.2090 21:15` },
+    { n: 'invoice_C-0313.pdf', kind: 'PDF document', date: '13.03.2090 21:20', size: '1 KB', sum: 'Invoice: a photographer, a model and the loan of the ear cuffs, plus three passes of AI retouch. Total € 750.',
+      body: `INVOICE C-0313 · to Glitch Magazine
+
+Photographer, 2 h                € 300
+Model, 2 h                       € 250
+Ear cuffs, loan                  €  80
+AI retouch, 3 passes             €  20
+Direction, 2 h                   € 100
+
+Total                            € 750` },
+    { n: 'credit_and_rights.pdf', kind: 'PDF document', date: '13.03.2090 21:30', size: '1 KB', sum: 'Credit and rights form: photograph by Y., jewellery cast by hand, chrome on the skin generated. Asks for the credit “photograph with generated elements”.',
+      body: `CREDIT AND RIGHTS · issue 08
+
+Photograph          Y., Atelier C
+Jewellery           ear cuffs, cast by hand
+Chrome on skin      generated, GENERA Retouch 3
+Model release       signed, covers the retouch
+
+Credit line asked for:
+“Atelier C · photograph with generated elements”` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 21:12', size: '3 KB', sum: 'Email: “The ear pieces are steel, she wore them for two hours. The lines on her face were added afterwards with the retouch tool.”',
+      eml: { from: 'Y. (Atelier C) <y@atelier-c.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Chrome portrait, with a note', date: '13.03.2090 21:12' },
+      body: `Hi Lumi,
+
+The portrait is a real shoot. The ear pieces are steel and she wore them for two hours, so they are in the photograph.
+
+The liquid lines on her face and neck were not there on set. I added them afterwards with the retouch tool, three passes, choosing where each one runs. I can send you the frame from before if you want to see the difference.
+
+Please credit it as a photograph with generated elements.
+
+Y.` }],
   'garment-0': [
     { n: 'submission_form.pdf', kind: 'PDF document', date: '14.03.2090 02:40', size: '2 KB', sum: 'Submission form: no sample for the shoot, no fittings. Made with “GENERA Studio”, time spent 33 minutes.',
       body: `GLITCH · SUBMISSION FORM · issue 08
@@ -1145,13 +1419,17 @@ const PATTERN = { 'garment-0': { view: 'art/p/green-flat.jpg', pieces: 'art/p/gr
 const PATTERN_TOOL = { k: 'pattern', name: 'Deconstruct', sub: 'into its pieces', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 6l4-2 2 3h4l2-3 4 2-2 5-2-1v10H8V10l-2 1z"/><path d="M12 7v13" stroke-dasharray="1.6 1.6"/></svg>' };
 const PAT_SAW = [['cut', 'cut and sewn from pieces'], ['gen', 'no real pieces: generated'], ['mixed', 'pieces, with a machine’s surface'], ['unsure', 'can’t tell']];
 /* Deconstruct comes last on the rail, and works as a lens like the others: under it, the garment as it was built in the 3D pattern software */
-const toolsFor = w => TOOLS.filter(t => (!t.hide || (t.k === 'history' && w.verdict && HIST[w.id])) && (t.k !== 'turn' || TURNS[w.id])).concat(PATTERN[w.id] ? [PATTERN_TOOL] : []);
+const toolsFor = w => TOOLS.filter(t => !t.hide && t.k !== 'history' /* no Human–AI slider */ && t.k !== 'xray' /* no X-ray */ && (t.k !== 'turn' || TURNS[w.id])).concat(PATTERN[w.id] ? [PATTERN_TOOL] : []);
 /* every mark shows under the loupe or the grain; marks written for the old tools move to the nearest of the two */
 const MARK_TOOL = { loupe: 'loupe', mirror: 'loupe', light: 'grain', edges: 'grain', grain: 'grain' };
 const TURNS = { 'garment-0': 8, 'garment-4': 8, 'environment-4': 8 }, angleSrc = (w, a) => a ? `art/t/${w.id}-${a + 1}.jpg?v=2` : w.src;
-const HIST = { 'garment-4': ['garment', 4], 'environment-4': ['environment', 4] }, histSrc = (cat, l) => `art/${cat}-${l}.jpg`;
+/* a look that is one step of a series: [series, which step this look is, the last step]. The slider opens once the look is filed, and walks the whole series.
+   The team's two shoots are series: the floral look is step 0 of 4 pictures, the chrome portrait is step 2 of 6. So every picture the team made is in the game */
+const HIST = { 'garment-4': ['garment', 4], 'environment-4': ['environment', 4], 'bloom-0': ['bloom', 0, 3], 'drip-2': ['drip', 2, 5] };
+const HIST_TEAM = { bloom: l => `art/team/bloom-${l + 1}.webp`, drip: l => `art/team/chrome-${l + 1}.webp` };
+const histSrc = (cat, l) => HIST_TEAM[cat] ? HIST_TEAM[cat](l) : `art/${cat}-${l}.jpg`, histMax = w => (HIST[w.id] && HIST[w.id][2]) || 4;
 const BACK = { 'garment-0': ['The straps are sewn into the back panel.', 50, 27, 'loupe'], 'garment-4': ['A hand-tied halter on a generated back.', 50, 19, 'loupe'], 'environment-4': ['She turns. The room does not.', 82, 30, 'edges'] };
-const XR_SAW = [['sketch', 'pencil lines'], ['noise', 'machine noise'], ['mixed', 'both, in patches'], ['unsure', 'couldn’t tell']], XR_TRUE = { human: 'sketch', ai: 'noise', both: 'mixed' };
+const XR_SAW = [['sketch', 'the same photograph, nothing added'], ['noise', 'machine noise, no photograph'], ['mixed', 'a photograph, with parts added on top'], ['unsure', 'couldn’t tell']], XR_TRUE = { human: 'sketch', ai: 'noise', both: 'mixed' };
 const HIST_SAW = [['start', 'where it started'], ['middle', 'somewhere in the middle'], ['end', 'where it ended up'], ['unsure', 'can’t tell']];
 const XR = new Map();
 function xrayLayer(w){ if (XR.has(w.id)) return XR.get(w.id); const W = 480, H = Math.round(W / (AR[w.id] || 0.75)), rr = mulberry([...w.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 3));
@@ -1181,6 +1459,8 @@ function xrayLayer(w){ if (XR.has(w.id)) return XR.get(w.id); const W = 480, H =
   F.className = xi ? 'xr real' : 'xr'; XR.set(w.id, F); return F; }
 /* what X-ray finds under each picture, from Kas's folder: the drawing itself, shown exactly as it is */
 const XRIMG = {
+  /* the team's looks: under the photographed look lies the same photograph; under the chrome portrait lies the photograph before the chrome. The generated face has nothing real under it */
+  'bloom-0': ['art/team/bloom-1.webp', 'A', 'line'], 'drip-2': ['art/team/chrome-1.webp', 'A', 'line'],
   'gown-mermaid': ['art/p/gown-mermaid.jpg', 'A', 'line'], 'gown-slash': ['art/p/gown-notes.jpg', 'A', 'line'], 'gown-cape': ['art/p/gown-v2.jpg', 'A', 'line'],
   'garment-0': ['art/p/green-white.jpg', 'A', 'line'], 'garment-4': ['art/p/gown-v1.jpg', 'A', 'line'], 'lilac-0': ['art/p/lilac-white.jpg', 'A', 'line'], 'fashion-b': ['art/p/gown-mood-l1.jpg', 'B', 'glow'],
 };
@@ -1195,7 +1475,7 @@ const CLUE_SPOT = {
   'Lit from nowhere.': [25, 10, 'light'], 'Curtains hang from nothing.': [14, 22, 'edges'], 'The floor melts into the hem.': [27, 91, 'edges'], 'Left curtain mirrors the right.': [50, 30, 'mirror'],
   'Built figure, generated room.': [64, 40, 'edges'], 'Real shoe shadows, generated glow.': [71, 92, 'light'], 'Built dress, imagined curtains.': [86, 30, 'loupe'], 'A sharp cut-out against an invented room.': [34, 46, 'edges'],
 };
-const WORKS = CATS.flatMap(c => c.works.map(([id, title, maker], j) => ({ id, title, maker, cat: c.key, letter: 'ABC'[j], src: `art/${id}.jpg?v=2`, entered: false, opened: 0, verdict: null, bet: 0, before: null, after: null, lensed: false, sniffed: false, notes: [], log: [] })));
+const WORKS = CATS.flatMap(c => c.works.map(([id, title, maker], j) => ({ id, title, maker, cat: c.key, letter: 'ABC'[j], src: TEAM_SRC[id] || `art/${id}.jpg?v=2`, entered: false, opened: 0, verdict: null, bet: 0, before: null, after: null, lensed: false, sniffed: false, notes: [], log: [] })));
 /* every clue she gains is a dated line in her notebook, written the moment it happens */
 let NB_NEW = 0;
 function note(w, text, cls){ w.log.push({ t: typeof gameClock === 'function' ? gameClock() : '', text, cls: cls || '' }); NB_NEW++; const tab = $('#nbTab'); if (tab){ let b = tab.querySelector('.badge'); if (!b){ b = document.createElement('i'); b.className = 'badge'; tab.appendChild(b); } b.textContent = NB_NEW; b.hidden = false; tab.classList.remove('pulse'); void tab.offsetWidth; tab.classList.add('pulse'); } }
@@ -1307,15 +1587,16 @@ function homography(w, h, pts){ const src = [[0, 0], [w, 0], [w, h], [0, h]], A 
 /* the 3D office reports where the monitor's four corners are on the page, every frame she is seated */
 window.placeScreenPts = pts => { const live = $('#screenLive'), app = $('#app'); if (!SCREEN_ON){ live.hidden = true; return; }
   const tf = homography(1120, 640, pts); app.style.setProperty('--tf', tf); app.style.transform = tf; live.hidden = false; };
-const BODY_TXT = ['This season the gown comes back: long trains, sheer layers, a waist cut close to the body.', 'Green lace that falls from the hips, a red mermaid line, a white column with wide sleeves.', 'Three looks from the designers we follow, shot for the future issue.'];
-function buildApp(){ const w1 = WORKS[1]; $('#apName').textContent = `${w1.id}.jpg`; $('#apMaker').dataset.m = w1.maker; $('#apMaker').textContent = `${MAKER_TXT[w1.maker]} · verified`; $('#apCred').textContent = `${w1.title} · courtesy of the artist`;
+const BODY_TXT = ['This season the face is the garment: metal that runs like water, skin worn bare, colour turned all the way up.', 'A chrome mask drawn in threads, a two-piece in painted flowers, steel at the ears and silver on the cheek.', 'Three looks from the ateliers we follow, made for the future issue.'];
+function buildApp(){ const w1 = WORKS[1]; $('#apName').textContent = `${w1.id}.jpg`; /* the screen never names a maker before the night is over: she lays the issue out without knowing, so the forms stay sealed here */
+  $('#apMaker').dataset.m = 'none'; $('#apMaker').textContent = 'form on file · sealed'; $('#apCred').textContent = `${w1.title} · courtesy of the artist`;
   /* the page thumbnails are white pages with the issue's pictures on them */
   const pgs = $('#pgs'); pgs.replaceChildren(); for (let n = 4; n <= 9; n++){ const d = document.createElement('div'); d.className = 'pg' + (n === 6 || n === 7 ? ' on' : ''); const pw = WORKS[(n + 1) % WORKS.length]; d.style.backgroundImage = `url('${pw.src}')`; d.style.backgroundSize = n % 2 ? 'cover' : '76% 64%'; d.style.backgroundPosition = n % 2 ? 'center' : '50% 62%'; const s = document.createElement('span'); s.textContent = n; d.appendChild(s); pgs.appendChild(d); }
   /* page 6: two pictures from the issue under the headline. One of them will be lost when the drive breaks */
   $('#figsL').replaceChildren(...[WORKS[0], WORKS[2]].filter(Boolean).map((fw, k) => { const f = el('div', 'fig' + (k === 1 ? ' miss' : '')); f.style.backgroundImage = `url('${fw.src}')`; f.append(el('i', null, fw.title)); return f; }));
-  const lk = $('#links'); lk.replaceChildren(); WORKS.slice(0, 3).forEach((w, i) => { const d = document.createElement('div'); d.className = 'lk'; const im = document.createElement('img'); im.src = w.src; im.alt = ''; const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = `${w.id}.jpg`; const ch = document.createElement('span'); ch.className = 'chip'; ch.dataset.m = w.maker; ch.dataset.i = i; ch.textContent = MAKER_TXT[w.maker]; nm.append(document.createElement('br'), ch); const ok = document.createElement('span'); ok.className = 'ok'; ok.textContent = '✓'; d.append(im, nm, ok); lk.appendChild(d); });
+  const lk = $('#links'); lk.replaceChildren(); WORKS.slice(0, 3).forEach((w, i) => { const d = document.createElement('div'); d.className = 'lk'; const im = document.createElement('img'); im.src = w.src; im.alt = ''; const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = `${w.id}.jpg`; const ch = document.createElement('span'); ch.className = 'chip'; ch.dataset.m = 'none'; ch.dataset.i = i; ch.textContent = 'form on file'; nm.append(document.createElement('br'), ch); const ok = document.createElement('span'); ok.className = 'ok'; ok.textContent = '✓'; d.append(im, nm, ok); lk.appendChild(d); });
   $('#bodyL').replaceChildren(...BODY_TXT.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
-  $('#artR').style.backgroundImage = `url('${w1.src}')`; $('#capR').textContent = `${w1.title} · ${MAKER_TXT[w1.maker]} · process folder: 7 files`; }
+  $('#artR').style.backgroundImage = `url('${w1.src}')`; $('#capR').textContent = `${w1.title} · process folder: 7 files`; }
 function appPlace(){ const cur = $('#cursor'); cur.style.left = '90px'; cur.style.top = '330px'; setTimeout(() => { cur.classList.add('drag'); $('#pageR').classList.add('target'); cur.style.left = '700px'; cur.style.top = '300px'; }, 250);
   setTimeout(() => { cur.classList.remove('drag'); $('#pageR').classList.remove('target'); $('#pageR').classList.add('has'); $('#apPlaced').textContent = 'p.07 · full bleed'; $('#appStatus').textContent = `saved · ${WORKS[1].id}.jpg placed on p.07 · tag table OK · ${WORKS.length} of ${WORKS.length} links verified`; $('#appClock').textContent = ''; $('#officeClock').textContent = ''; }, 1000); }
 function appReady(){ const cur = $('#cursor'); cur.style.transition = 'none'; cur.style.left = '70px'; cur.style.top = '470px'; $('#pageR').classList.add('has'); $('#apPlaced').textContent = 'p.07 · full bleed';
@@ -1356,13 +1637,163 @@ $('#startBtn').addEventListener('click', () => { $('#intro').hidden = true; $('#
       /* first the error on its own, long enough to read; it closes; then a second window opens with the Archive's message and OK */
       /* the camera comes in on the clean white pages first, so she sees the issue as it was, then it breaks */
       /* the screen breaks, then one message: the Archive's, with OK. Nothing else happens until she presses it */
+      /* she does not lay anything out before it breaks: she is checking the finished pages, and the glitch hits while she looks at them.
+         She lays out the issue once, at the end, when the labels are back */
       setTimeout(() => { if (OFFICE_OFF) return; appGlitch(() => setTimeout(() => { if (OFFICE_OFF) return;
-        $('#appErr').hidden = false; archiveMessage(() => { if (OFFICE_OFF) return; goHeadset(); }); }, 700)); }, 2200); }, 2400); };
+        $('#appErr').hidden = false; archiveMessage(() => { if (OFFICE_OFF) return; goHeadset(); }); }, 700)); }, 2900); }, 2400); };
   /* she starts at her desk: the camera swoops in and she is already sitting when the room is ready */
   OFFICE3D.start(); const sitDown = () => { OFFICE3D.sitNow(); $('#deskBtn').hidden = true; }; if (OFFICE3D.ready) sitDown(); else addEventListener('officeready', sitDown, { once: true }); });
 $('#deskBtn').addEventListener('click', () => { $('#bubble').hidden = true; OFFICE3D.goToDesk(); });
 let OFFICE_OFF = false;
 $('#skipBtn').addEventListener('click', () => { OFFICE_OFF = true; if (window.OFFICE3D) OFFICE3D.stop(); $('#bubble').hidden = true; $('#office').hidden = true; goHeadset(); });
+/* the layout desk (layoutdesk.js). Twice in a night:
+   before the Archive she places each look with her eyes only (kept as w.before),
+   and once the labels are back she sees who made what, keeps or changes the layout (w.after) and rates each look again (w.rate3).
+   The same four places both times, so the two layouts can be compared directly */
+let LAID = false; const LAYT = { blind: '', knowing: '' };
+const deskLooks = more => WORKS.map(w => Object.assign({ id: w.id, title: w.title, src: w.src, maker: w.maker }, more(w)));
+function blindLayout(then){ /* in the hall game she lays the issue out inside, at the desk at the end of the hall, not here */ if (LAID || !window.LAYDESK || HALL_MODE) return then();
+  LAYDESK.open({ mode: 'blind', clock: '04:40', looks: deskLooks(() => ({ place: null })),
+    memo: { head: 'Message · M., editor-in-chief', lines: ['“Lumi. Three looks came in for The New Couture, and the printer starts at 06:00.”', '“One can take the cover, one a full page, one a quarter page. Anything you don’t want stays out. Your call. — M.”'], btn: 'Lay out the issue ▶' },
+    done: (ls, sec) => { LAID = true; LAYT.blind = sec; ls.forEach(l => { const w = WORKS.find(x => x.id === l.id); w.before = l.place; w.beforeMoves = l.moves; }); window.glitchTrack('layout saved'); then(); } }); }
+function knowingLayout(){ if (!window.LAYDESK) return openRevelation(); const right = WORKS.filter(w => w.verdict === w.maker).length;
+  window.glitchTrack('reached the last layout');
+  LAYDESK.open({ mode: 'knowing', clock: '05:50', looks: deskLooks(w => ({ verdict: w.verdict, place: w.keep === false ? 'none' : (w.before || null), rate0: w.rate1 || 0 })),
+    memo: { head: 'Message · M., editor-in-chief', lines: [WORKS.some(w => w.keep === false) ? '“Lumi. The looks you dropped are out. Lay out the ones you kept: one can take the cover, one a full page, one a quarter page. The printer starts at 06:00. — M.”' : '“Lumi. Lay out the issue: one look can take the cover, one a full page, one a quarter page. The printer starts at 06:00. — M.”'], btn: 'Lay out the issue ▶' },
+    done: (ls, sec) => { LAYT.knowing = sec; ls.forEach(l => { const w = WORKS.find(x => x.id === l.id); w.after = l.place; w.rate3 = l.rate; w.afterMoves = l.moves; }); openReport(); } }); }
+/* ---------- the second game (mode "hall"): the same opening, then one long hall inside the computer (hall3d.js) ----------
+   Two shoots made by the team hang in the hall, one on each wall. In each shoot, picture 1 is the photograph as it was taken,
+   and every later picture has more AI-made chrome added to it. So walking down the hall is walking from no AI to a lot of AI.
+   She looks closely at the pictures (with the looking tools), and picks the one version of each shoot she would print on the cover (pick1).
+   Then the Archive asks where the AI begins (guess), brings the labels back, and she may change her covers (pick2).
+   The number of the picture she picks is the number of rounds of AI she keeps: that is the measure. */
+const HALL_MODE = window.GLITCH_MODE === 'hall'; if (HALL_MODE) document.title = 'The Perception Paradox · the long hall';
+const SERIES = [{ key: 'chrome', name: 'Chrome', side: -1, n: 6 }, { key: 'bloom', name: 'Bloom', side: 1, n: 4 }]
+  .map(s => Object.assign(s, { pick1: null, pick2: null, guess: null, opened: 0, xray: 0, xrayLeft: 6, tools: {} }));
+SERIES.forEach(s => { s.steps = Array.from({ length: s.n }, (_, i) => ({ id: `${s.key}-${i + 1}`, i, s, title: `${s.name} ${i + 1}`, src: `art/team/${s.key}-${i + 1}.webp`, views: 0 })); });
+let HALL_ON = false, HFLAT = false, HALL_OVER = false, HS = null; const HT = { t0: 0, t1: 0, t2: 0, t3: 0, t4: 0 };
+const hallSteps = () => SERIES.flatMap(s => s.steps), hallStep = id => hallSteps().find(p => p.id === id), hallPicked = () => SERIES.filter(s => s.pick1 != null).length;
+const aiTxt = n => n === 0 ? 'the photograph, untouched' : `the photograph plus ${n} ${n === 1 ? 'round' : 'rounds'} of AI`;
+
+/* the hall wears the Archive's interface from the first game: the place in the top bar, the key caps at the bottom
+   (they turn into the E prompt on a circle), the Go to label with its arrow, and the Archive's speech box */
+const HALL_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Shift'], 'run'], [['Drag'], 'look']];
+function hallHud(near){ $('#pPlace').textContent = `Archive memory · the long hall · covers picked ${hallPicked()} / ${SERIES.length}`;
+  if (near === undefined) near = HALL_ON && window.HALL && HALL.near; const box = $('#planetHint'), act = $('#actBtn');
+  const label = !near ? null : near.kind === 'look' ? `look closely at ${near.title}` : near.locked ? '' : 'send the covers to print';
+  if (label == null){ act.hidden = true; if (COARSE_T) plainHint(box, 'left thumb to walk · drag to look'); else keyHint(box, HALL_KEYS); return; }
+  if (!label){ act.hidden = true; plainHint(box, 'pick a cover on each wall first'); return; }
+  if (COARSE_T){ plainHint(box, label); act.textContent = `${label[0].toUpperCase()}${label.slice(1)} ▶`; act.hidden = false; } else { act.hidden = true; keyHint(box, [[['E'], label]], true); } }
+/* the Go to label appears once both covers are picked, and points to the desk at the end. Same words and arrow as in the Archive */
+function hallCompass(){ if (HALL_OVER) return; requestAnimationFrame(hallCompass); const c = $('#compass'); if (!HALL_ON || HALL.paused || hallPicked() < SERIES.length){ c.hidden = true; return; }
+  const t = HALL.targets.find(x => x.kind === 'desk'), [px, pz] = HALL.pos, dx = t.x - px, dz = t.z - pz, d = Math.hypot(dx, dz);
+  if (d < 1.9){ c.hidden = true; return; } const y = HALL.yaw; let ang = Math.atan2(-Math.sin(y), -Math.cos(y)) - Math.atan2(dx, dz); ang = Math.atan2(Math.sin(ang), Math.cos(ang));
+  c.hidden = false; $('#compassArrow').setAttribute('transform', `rotate(${(ang * 180 / Math.PI).toFixed(1)} 12 12)`); $('#compassText').textContent = `Go to: the print desk · ${Math.round(d)} m`; }
+function hallAct(t){ if (t.kind === 'look') return hallScope(hallStep(t.id)); if (t.locked) return toast('Pick one cover on each wall first.'); HT.t1 = Date.now(); window.glitchTrack('covers sent'); hallLeave(); hallAsk(); }
+function hallLeave(){ HALL_OVER = true; if (HALL_ON) HALL.stop(); $('#planet').hidden = true; $('#lumi').hidden = true; $('#compass').hidden = true; document.body.classList.remove('planet'); }
+function enterHall(){ HT.t0 = Date.now(); window.glitchTrack('entered the hall');
+  /* the same screen as the Archive, with the hall drawn in it instead of the planet. The notebook, the map and the help call belong to the first game */
+  document.body.classList.add('planet'); $('#planetCanvas').hidden = true; $('#hallCanvas').hidden = false; $('#callTab').hidden = true; $('#repBtn').hidden = true; $('#minimap').hidden = true; $('#planet').hidden = false; hallHud(null);
+  const go = () => { if (HALL_ON || HFLAT) return; HALL_ON = true;
+    HALL.start({ canvas: $('#hallCanvas'), end: -52, desk: { locked: 'PICK A COVER ON EACH WALL', open: 'SEND THE COVERS TO PRINT' }, onNear: hallHud, onAct: hallAct,
+      looks: hallSteps().map(p => ({ id: p.id, title: p.title, sub: `PICTURE ${p.i + 1} OF ${p.s.n}`, src: p.src, side: p.s.side, z: -8 - p.i * (35 / (p.s.n - 1)), ar: 0.835 })) });
+    hallHud(null); requestAnimationFrame(hallCompass);
+    lumiSay([['Lumi. You’re inside my memory.'], ['Two shoots hang in this hall: Chrome on your left, Bloom on your right. Their labels are lost.'], ['Each wall is one picture, worked on a little more with every step down the hall.'], [`Stand on a circle and ${COARSE_T ? 'tap the button' : 'press E'} to look closely. Pick the one version of each shoot you would print on the cover.`]]); };
+  if (window.HALL) go(); else addEventListener('hallready', go, { once: true });
+  /* if the 3D hall cannot load on this device, she picks from two rows of pictures instead, and the game goes on */
+  setTimeout(() => { if (!HALL_ON){ HFLAT = true; hallLeave(); hallFlatPick(); } }, 9000); }
+
+/* ----- looking closely: the first game's scope screen, with the four tools that work on these pictures ----- */
+const HTOOLS = [
+  ['loupe', 'Loupe', '<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>'],
+  ['grain', 'Grain', '<circle cx="6" cy="7" r="1.2"/><circle cx="12" cy="6" r="1.2"/><circle cx="18" cy="8" r="1.2"/><circle cx="8" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/><circle cx="6" cy="18" r="1.2"/><circle cx="12" cy="19" r="1.2"/><circle cx="18" cy="17" r="1.2"/>'],
+  ['compare', 'Compare', '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 2v20"/>'],
+  ['xray', 'X-ray', '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M12 6v12M8 9h8M8 12h8M9 15h6"/>']];
+const hallStatus = t => { const s = $('#iStatus'); s.textContent = t; s.classList.remove('say'); void s.offsetWidth; s.classList.add('say'); };
+function hallScope(p){ const s = p.s; HS = { p, tool: null, other: s.steps[p.i ? p.i - 1 : 1], over: false, x: 0, y: 0, last: performance.now() }; p.views++; s.opened++; if (HALL_ON){ HALL.paused = true; if (s.pick1 !== p.i) HALL.mark(p.id, 'seen'); }
+  if (p.views === 1) window.glitchTrack(`looked at ${p.title}`);
+  const I = $('#inspect'); I.classList.add('hallscope'); $('#iName').textContent = `${s.name} · picture ${p.i + 1} of ${s.n}`; ['#iTag', '#iSig', '#iCount', '#iNb'].forEach(q => { $(q).hidden = true; }); $('#iClose').textContent = 'back to the hall · Esc'; $('#iMarks').replaceChildren();
+  const T = $('#iTools'); T.className = 'tools'; T.replaceChildren(...HTOOLS.map(([k, name, svg]) => { const b = el('button', 'tool'); b.type = 'button'; b.dataset.k = k; b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${svg}</svg>`; b.append(el('span', null, name)); b.addEventListener('click', () => hallTool(HS.tool === k ? null : k)); return b; }));
+  /* the picture, the second picture for Compare (cut off at the line she drags), and the round lens */
+  const pic = $('#iPic'); pic.className = 'pic'; const im = el('img'), cm = el('img', 'hcmp'), bar = el('div', 'hbar'), ll = el('span', 'cmplab l'), lr = el('span', 'cmplab r'); im.src = p.src; im.alt = p.title; im.draggable = false; cm.alt = ''; cm.draggable = false;
+  const lens = el('div', 'scope'), sin = el('div', 'sin'), li = el('img'), ring = el('div', 'ring'); li.alt = ''; li.draggable = false; sin.append(li); lens.append(sin, ring, el('div', 'xh'), el('div', 'lbl')); pic.replaceChildren(im, cm, bar, ll, lr, lens);
+  const at = e => { if (!HS) return; const r = pic.getBoundingClientRect(); HS.x = Math.max(0, Math.min(r.width, e.clientX - r.left)); HS.y = Math.max(0, Math.min(r.height, e.clientY - r.top)); HS.w = r.width; HS.h = r.height; hallLens(); };
+  pic.onpointerenter = e => { if (HS) HS.over = true; at(e); }; pic.onpointermove = at; pic.onpointerdown = e => { if (HS) HS.over = true; at(e); }; pic.onpointerleave = () => { if (HS) HS.over = false; pic.classList.remove('on'); };
+  $('#iStage .cmppick')?.remove(); $('#hPickBtn')?.remove();
+  const pb = el('button', 'btn', s.pick1 === p.i ? 'On the cover ✓' : 'Put this one on the cover'); pb.id = 'hPickBtn'; pb.type = 'button'; pb.addEventListener('click', () => hallPick(p)); $('#inspect .ifoot').append(pb);
+  I.hidden = false; hallTool(null);
+  const loop = now => { if (!HS || HS.p !== p) return; requestAnimationFrame(loop); const dt = Math.min(0.1, (now - HS.last) / 1000); HS.last = now;
+    if (HS.tool === 'xray' && HS.over && s.xrayLeft > 0){ s.xrayLeft = Math.max(0, s.xrayLeft - dt); s.xray += dt; ring.style.setProperty('--p', s.xrayLeft / 6); lens.querySelector('.lbl').textContent = `x-ray · ${s.xrayLeft.toFixed(1)} s`; if (s.xrayLeft === 0) hallTool('xray'); } }; requestAnimationFrame(loop); }
+function hallTool(k){ if (!HS) return; const p = HS.p, s = p.s, pic = $('#iPic'), lens = pic.querySelector('.scope'), li = lens.querySelector('.sin img'); HS.tool = k; if (k) s.tools[k] = true;
+  $('#iTools').querySelectorAll('.tool').forEach(b => b.classList.toggle('on', b.dataset.k === k)); pic.classList.toggle('plain', k === 'compare'); pic.style.cursor = k ? '' : 'default'; lens.dataset.t = k ? 'h' + k : ''; lens.querySelector('.ring').style.display = k === 'xray' ? '' : 'none';
+  $('#iStage .cmppick')?.remove();
+  if (!k) hallStatus('Pick a tool on the left, then move it over the picture. When you have seen enough, put this one on the cover, or go back to the hall.');
+  else if (k === 'loupe'){ li.src = p.src; li.style.filter = ''; lens.querySelector('.lbl').textContent = 'loupe ×3'; hallStatus('Loupe: makes the picture three times bigger. Move it over the edges, where chrome meets skin or cloth.'); }
+  else if (k === 'grain'){ li.src = p.src; li.style.filter = ''; lens.querySelector('.lbl').textContent = 'grain'; hallStatus('Grain: shows the surface as lines and texture. Move it over the chrome and over the skin, and see whether they are made the same way.'); }
+  else if (k === 'xray'){ const left = s.xrayLeft > 0; li.src = left ? s.steps[0].src : p.src; li.style.filter = left ? '' : 'grayscale(1) brightness(.5)'; lens.querySelector('.ring').style.setProperty('--p', s.xrayLeft / 6); lens.querySelector('.lbl').textContent = left ? `x-ray · ${s.xrayLeft.toFixed(1)} s` : 'battery empty';
+    hallStatus(left ? 'X-ray: shows what lies under the added layers. Move it where you want to look. The battery lasts a few seconds for this whole wall.' : 'X-ray: the battery for this wall is empty.'); }
+  else if (k === 'compare'){ const bar = el('div', 'cmppick'); bar.append(el('span', null, 'beside it'));
+    s.steps.filter(x => x !== p).forEach(x => { const b = el('button', x === HS.other ? 'on' : ''), im = el('img'); b.type = 'button'; im.src = x.src; im.alt = ''; b.append(im, el('span', null, String(x.i + 1))); b.addEventListener('click', () => { HS.other = x; hallTool('compare'); }); bar.append(b); }); $('#iStage').append(bar);
+    pic.querySelector('.hcmp').src = HS.other.src; pic.querySelector('.cmplab.l').textContent = `picture ${p.i + 1}`; pic.querySelector('.cmplab.r').textContent = `picture ${HS.other.i + 1}`; if (!HS.w){ HS.x = pic.clientWidth / 2; HS.w = pic.clientWidth; }
+    hallStatus(`Compare: puts another picture of this wall beside this one. Drag across: left is picture ${p.i + 1}, right is picture ${HS.other.i + 1}. Pick a different one at the top.`); }
+  hallLens(); }
+function hallLens(){ if (!HS) return; const pic = $('#iPic'), k = HS.tool, lens = pic.querySelector('.scope'); if (!k || !HS.w) { pic.classList.remove('on'); return; }
+  if (k === 'compare'){ const pct = (HS.x / HS.w * 100).toFixed(1); pic.querySelector('.hcmp').style.clipPath = `inset(0 0 0 ${pct}%)`; pic.querySelector('.hbar').style.left = pct + '%'; return; }
+  pic.classList.toggle('on', HS.over); const Z = k === 'loupe' ? 3 : k === 'grain' ? 2 : 1, D = 220, sin = lens.querySelector('.sin'); lens.style.left = HS.x + 'px'; lens.style.top = HS.y + 'px';
+  sin.style.width = HS.w * Z + 'px'; sin.style.height = HS.h * Z + 'px'; sin.style.left = D / 2 - HS.x * Z + 'px'; sin.style.top = D / 2 - HS.y * Z + 'px'; }
+function hallScopeClose(){ if (!HS) return; HS = null; const I = $('#inspect'); I.hidden = true; I.classList.remove('hallscope'); $('#hPickBtn')?.remove(); $('#iStage .cmppick')?.remove(); if (HFLAT) return hallFlatPick(); if (HALL_ON){ HALL.paused = false; hallHud(); } }
+/* only in the hall game: the scope's own close button and Esc belong to this screen (the capture listener runs before the first game's) */
+$('#iClose').addEventListener('click', e => { if (!HALL_MODE) return; e.stopImmediatePropagation(); hallScopeClose(); }, true);
+function hallPick(p){ const s = p.s, was = s.pick1; s.pick1 = p.i; window.glitchTrack(`cover: ${p.title}`);
+  if (HALL_ON){ if (was != null && was !== p.i) HALL.mark(s.steps[was].id, 'seen'); HALL.mark(p.id, 'picked'); HALL.deskOpen(hallPicked() === SERIES.length); }
+  hallScopeClose(); if (HFLAT) return; toast(`${p.title} is your ${s.name} cover.`);
+  if (hallPicked() === SERIES.length && !HT.told){ HT.told = true; lumiSay([['Both covers chosen. You can still change them. When you are sure, send them to print at the desk at the end of the hall.']]); } }
+
+/* ----- the cards after the hall: the Archive's question, the labels coming back, and the last choice ----- */
+function hallCard(...nodes){ $('#hCardIn').replaceChildren(...nodes); $('#hCard').hidden = false; $('#hCard').scrollTop = 0; }
+/* a row of small pictures of one shoot to click on. tag(i) can add a word under each number */
+function hallThumbs(s, isOn, onPick, tag){ const row = el('div', 'hthumbs'); s.steps.forEach(p => { const b = el('button', isOn(p.i) ? 'on' : ''), im = el('img'); b.type = 'button'; im.src = p.src; im.alt = p.title; im.draggable = false; b.append(im, el('span', null, tag ? `${p.i + 1} · ${tag(p.i)}` : String(p.i + 1)));
+    b.addEventListener('click', () => { onPick(p.i); row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); row.append(b); }); return row; }
+function hallFlatPick(){ const btn = el('button', 'btn', 'Send the covers to print'); btn.type = 'button'; const gate = () => { btn.disabled = hallPicked() < SERIES.length; }; const act = el('div', 'actions'); act.append(el('span'), btn);
+  const rows = SERIES.map(s => { const d = el('div', 'hser'); d.append(el('b', null, `${s.name}: which version goes on the cover?`), hallThumbs(s, i => s.pick1 === i, i => { s.pick1 = i; gate(); })); return d; });
+  btn.addEventListener('click', () => { if (hallPicked() < SERIES.length) return; HT.t1 = Date.now(); $('#hCard').hidden = true; hallAsk(); }); gate();
+  hallCard(el('span', 'eyebrow', 'Inside the Archive'), el('h1', 'silver', 'Pick your covers'), el('p', null, 'Two shoots, their labels lost. In each row the same picture is worked on a little more from left to right. Pick the one version of each you would print on the cover.'), ...rows, act); }
+function hallAsk(){ HT.t2 = Date.now(); const btn = el('button', 'btn', 'Bring the labels back'); btn.type = 'button'; const gate = () => { btn.disabled = SERIES.some(s => s.guess == null); }; const act = el('div', 'actions'); act.append(el('span'), btn);
+  const rows = SERIES.map(s => { const d = el('div', 'hser'), row = hallThumbs(s, i => s.guess === i, i => { s.guess = i; gate(); }), none = el('button', 'txt' + (s.guess === 'none' ? ' on' : ''), 'None of them. They are all photographs.'); none.type = 'button';
+    none.addEventListener('click', () => { s.guess = 'none'; row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === none)); gate(); }); row.append(none); d.append(el('b', null, `${s.name}: click the first picture you think has AI in it`), row); return d; });
+  btn.addEventListener('click', () => { if (SERIES.some(s => s.guess == null)) return; $('#hCard').hidden = true; window.glitchTrack('guesses filed'); hallSend('looks filed'); hallReveal(); }); gate();
+  hallCard(el('span', 'eyebrow', 'The Archive asks'), el('h1', 'silver', 'Where does the AI begin?'), el('p', null, '“Your covers are saved. Before I bring the labels back: on each wall, some pictures are as the camera took them, and some have AI in them. Where do you think it starts?”'), ...rows, act); }
+function hallReveal(){ HT.t3 = Date.now(); const btn = el('button', 'btn', 'Print issue 08'); btn.type = 'button'; const act = el('div', 'actions'); act.append(el('span'), btn);
+  const rows = SERIES.map(s => { s.pick2 = s.pick1; const d = el('div', 'hser'), say = el('p', 'hsay'), ok = s.guess === 1;
+    say.append(`Picture 1 is the photograph. In every picture after it, the chrome was added by AI, a little more each time. `, el('span', ok ? 'ok' : 'no', `You said ${s.guess === 'none' ? 'none of them has AI' : `the AI begins at picture ${s.guess + 1}`} ${ok ? '✓' : '✗'}`), ` Your cover is picture ${s.pick1 + 1}: ${aiTxt(s.pick1)}.`);
+    d.append(el('b', null, s.name), say, el('p', 'hsay', 'Keep your cover or change it:'), hallThumbs(s, i => s.pick2 === i, i => { s.pick2 = i; }, i => i === 0 ? 'photo' : `+${i} AI`)); return d; });
+  btn.addEventListener('click', () => { $('#hCard').hidden = true; HT.t4 = Date.now(); hallReport(); });
+  hallCard(el('span', 'eyebrow', 'The labels are back'), el('h1', 'silver', 'Who made what'), ...rows, el('p', 'hsay', '“The printer has not started yet. Last chance. — M.”'), act); }
+/* the ending: issue 08 with her two covers, and what knowing changed */
+function hallReport(){ $('#report').hidden = false; const S = $('#magSpread'); S.replaceChildren();
+  $('#repLine').textContent = 'Issue 08, as you printed it: two covers, one for each shoot.';
+  SERIES.forEach(s => { const p = s.steps[s.pick2], C = el('div', 'mpage mcover'), im = el('img', 'cv'), L = el('div', 'lines'); im.src = p.src; im.alt = p.title; im.draggable = false;
+    L.append(el('b', null, s.name), el('span', null, `Picture ${s.pick2 + 1} of ${s.n}: ${aiTxt(s.pick2)}`), el('span', 'cred', s.pick2 === s.pick1 ? 'The same one you chose before you knew.' : `Before you knew, you chose picture ${s.pick1 + 1}.`));
+    C.append(im, el('div', 'scrim'), el('div', 'mast', 'GLITCH'), el('div', 'iss', 'Issue 08 · the future issue'), L); S.append(C); });
+  const G = $('#chg'); G.hidden = false; G.replaceChildren(el('span', 'eyebrow', 'What knowing changed'));
+  SERIES.forEach(s => { const row = el('div', 'row'), im = el('img'), d = el('div'), mv = s.pick2 !== s.pick1, ok = s.guess === 1; im.src = s.steps[s.pick2].src; im.alt = ''; im.draggable = false;
+    d.append(el('b', null, `${s.name} · ${s.n} versions, from the photograph to ${s.n - 1} rounds of AI`), el('span', mv ? 'mv' : 'same', mv ? `Moved: picture ${s.pick1 + 1} → picture ${s.pick2 + 1} (${s.pick1} → ${s.pick2} rounds of AI)` : `Stayed: picture ${s.pick2 + 1} (${aiTxt(s.pick2)})`),
+      el('span', ok ? 'mv' : 'same', `You thought the AI begins ${s.guess === 'none' ? 'nowhere' : `at picture ${s.guess + 1}`}. It begins at picture 2.`)); row.append(im, d); G.append(row); });
+  const up = SERIES.filter(s => s.pick2 > s.pick1).length, down = SERIES.filter(s => s.pick2 < s.pick1).length;
+  $('#repNote').textContent = `Before you knew, you kept ${SERIES.map(s => `${s.pick1} ${s.pick1 === 1 ? 'round' : 'rounds'} of AI on ${s.name}`).join(' and ')}. ${up || down ? `Once you knew, you chose ${down ? `less AI on ${down}` : ''}${down && up ? ' and ' : ''}${up ? `more AI on ${up}` : ''} of ${SERIES.length}.` : 'Knowing did not change your covers.'} The pictures stayed the same.`;
+  hallSend('finished'); }
+/* results go to the same sheet as the first game, marked game: hall, with one row per shoot. Kept on this device first, then sent */
+function hallSend(stage){ const end = stage === 'finished';
+  if (!PLAYER.consent){ if (end) $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
+  if (end) window.glitchTrack('finish'); const sec = (a, b) => a && b ? Math.round((b - a) / 1000) : '', flat = {};
+  SERIES.forEach(s => { flat[`${s.key}AiBlind`] = s.pick1; flat[`${s.key}AiKnowing`] = end ? s.pick2 : ''; });
+  const payload = Object.assign({ type: 'result', game: 'hall', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true }, flat,
+    { moved: end ? SERIES.filter(s => s.pick2 !== s.pick1).length : '', guessesRight: SERIES.filter(s => s.guess === 1).length, walked: !HFLAT, secondsHall: sec(HT.t0, HT.t1), secondsQuestion: sec(HT.t2, HT.t3), secondsAfterKnowing: sec(HT.t3, HT.t4),
+      works: SERIES.map(s => ({ game: 'hall', id: s.key, pictures: s.n, pickBlind: s.pick1 + 1, pickKnowing: end ? s.pick2 + 1 : '', aiRoundsBlind: s.pick1, aiRoundsKnowing: end ? s.pick2 : '', moved: end ? s.pick2 !== s.pick1 : '', guessAiBeginsAt: s.guess === 'none' ? 'none' : s.guess + 1, guessRight: s.guess === 1,
+        picturesOpened: s.steps.filter(p => p.views).map(p => p.i + 1).join(' '), timesOpened: s.opened, toolsUsed: Object.keys(s.tools).join(', '), xraySeconds: +s.xray.toFixed(1) })) });
+  try { let all = JSON.parse(localStorage.getItem('glitch-results') || '[]'); if (end) all = all.filter(p => !(p.id === payload.id && p.stage === 'looks filed' && !p.sent)); all.push(Object.assign({ sent: false }, payload)); localStorage.setItem('glitch-results', JSON.stringify(all)); } catch (e) {}
+  if (end) $('#repSaved').textContent = window.GLITCH_CONFIG && window.GLITCH_CONFIG.SHEET_URL ? 'Saved and sent' : 'Saved on this device';
+  flushResults(); }
 /* after the error and her lines: she rests her eyes, and falls into the issue's 2090 world */
 /* after the message she does not sit back: the camera keeps going, through the glass, into the screen, and straight into 2090 */
 function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
@@ -1372,16 +1803,17 @@ function goHeadset(){ $('#desk').hidden = true; const o = $('#office');
   setTimeout(() => { dive(['going in', 'ARCHIVE memory', 'you are inside'], () => { if (window.OFFICE3D) OFFICE3D.stop(); SCREEN_ON = false; $('#screenLive').hidden = true; o.hidden = true;
     /* the planet is built and its shaders compiled while she falls, so the landing does not stutter */
     /* build once: enterPlanet below may already have built it by the time this runs */
-    if (window.PLANET) setTimeout(() => { if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; } PLANET.prepare(); }, 1000);
-    if (window.PLANET) enterPlanet(); else { $('#world').hidden = false; $('#pip').hidden = false; makeDust(); go('/'); parkAvatar(); lumiSay(INTRO); } }); }, 1900); }
+    if (window.PLANET && !HALL_MODE) setTimeout(() => { if (!PLANET_BUILT){ PLANET.build(planetDefs()); PLANET_BUILT = true; } PLANET.prepare(); }, 1000);
+    /* the second game: inside the computer there is one long hall, not the Archive's planet */
+    if (HALL_MODE) enterHall(); else if (window.PLANET) enterPlanet(); else { $('#world').hidden = false; $('#pip').hidden = false; makeDust(); go('/'); parkAvatar(); lumiSay(INTRO); } }); }, 1900); }
 
 /* ---------- the planet: the archive's dream of a future where the machines keep the pictures ---------- */
 /* Lumi is the machine. Whether their help is honest is decided once per game, and the player never gets told until dawn. */
 const LUMI_TRUE = r() < 0.5;
 const TRUST = { offers: 0, accepted: 0, guide: null, future: null, makers: null, trustNext: null };
-const AR = { 'gown-mermaid': 1, 'gown-slash': 1, 'gown-cape': 1, 'chrome-a': 0.747, 'chrome-b': 0.747, 'chrome-c': 0.8, 'garment-0': 0.563, 'garment-4': 0.563, 'hairstyle-4': 0.563, 'environment-4': 0.563, 'illustration-a': 0.389, 'illustration-b': 0.666, 'illustration-c': 0.527, 'fashion-a': 0.556, 'fashion-b': 0.556, 'lilac-0': 0.5625, 'fashion-c': 0.556, 'room-a': 2.0, 'room-b': 2.0, 'room-c': 2.0 };
+const AR = { 'visage': 0.87, 'bloom-0': 0.84, 'drip-2': 0.83, 'gown-mermaid': 1, 'gown-slash': 1, 'gown-cape': 1, 'chrome-a': 0.747, 'chrome-b': 0.747, 'chrome-c': 0.8, 'garment-0': 0.563, 'garment-4': 0.563, 'hairstyle-4': 0.563, 'environment-4': 0.563, 'illustration-a': 0.389, 'illustration-b': 0.666, 'illustration-c': 0.527, 'fashion-a': 0.556, 'fashion-b': 0.556, 'lilac-0': 0.5625, 'fashion-c': 0.556, 'room-a': 2.0, 'room-b': 2.0, 'room-c': 2.0 };
 const GNAME = { CHROME: 'Chrome Bank', GARMENT: 'Lookbook Bank', GOWN: 'Atelier Bank', ENVIRONMENT: 'Environment Bank', ILLUSTRATION: 'Illustration Hall', DIGITAL_FASHION: 'Fashion Hall', ROOMS: 'Rooms Hall' };
-const planetDefs = () => CATS.map(c => ({ key: c.key, name: GNAME[c.key], works: c.works.map(([id, title]) => { const w = WORKS.find(x => x.id === id); return { id, title, ar: AR[id] || 0.75, files: [] }; }) }));
+const planetDefs = () => CATS.map(c => ({ key: c.key, name: GNAME[c.key], works: c.works.map(([id, title]) => { const w = WORKS.find(x => x.id === id); return { id, title, ar: AR[id] || 0.75, src: w.src, files: [] }; }) }));
 let IN_PLANET = false, PLANET_BUILT = false, FRAME = false;
 const COARSE_T = matchMedia('(pointer:coarse)').matches || !matchMedia('(hover:hover)').matches;
 /* draws a row of key caps with their labels into a hint bar: items = [[['W','A','S','D'], 'walk'], ...]. Redraws only when it changes */
@@ -1426,7 +1858,7 @@ async function callArchive(){
   else if (pick === 'map'){ MINI.ready = true; MINI.on = true; lumiSay([['Top left. You’re the arrow.'], ['Squares are the works. Filled ones are done. M hides it.']], back); }
   else back(); }
 $('#callTab').addEventListener('click', callArchive);
-addEventListener('keydown', e => { if (e.code !== 'KeyQ' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#planet').hidden || document.body.classList.contains('nbq')) return; e.preventDefault(); callArchive(); });
+addEventListener('keydown', e => { if (e.code !== 'KeyQ' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#planet').hidden || HALL_MODE || document.body.classList.contains('nbq')) return; e.preventDefault(); callArchive(); });
 function updateGoal(){ if (!IN_PLANET) return; const S = PLANET.sites;
   if (STATE.restore){ PLANET.setGoal({ x: S.well[0], z: S.well[1], name: 'The core' }); return; }
   if (!TRUST.guide){ PLANET.setGoal(null); return; }
@@ -1485,7 +1917,7 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
     P.append(aBtn, el('p', 'pl plock', 'Answer both, then the tools open.')); check(); return; }
   /* B · what she found: her snapshots and the files, then her conclusion */
   sec('B · What I found');
-  if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice. Check the recovered info folder too.'));
+  if (!filed) P.append(el('p', 'pl howto', 'Look closely with the tools and press P to snap what you notice. Look in the bin too: it shows what was thrown away to make this look.'));
   marks.forEach(c => { const db = c.doubt && !c.exposed, p = el('p', 'pl ev'), t = el('span', (c.exposed ? 'dim' : c.lensed ? 'ok' : '') + (db ? ' doubt' : ''), `“${c.text}”${db ? ' ?' : ''}`);
     if (db && !filed){ t.title = 'trust it again'; t.style.cursor = 'pointer'; t.addEventListener('click', () => { c.doubt = false; note(w, `trust again: “${c.text}”`); renderPaper(w); }); }
     p.append(el('span', 'k', 'mark: '), t); P.append(p);
@@ -1519,16 +1951,24 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   let magK = null; const magQ = () => sus ? `You think this is ${lcMk(sus)}. Where does it go in issue 08?` : 'Where does it go in issue 08?';
   ask('So who made it?', sel(MKO, () => sus, v => { sus = v; w.sus = v; if (magK) magK.textContent = magQ(); check(); }, filed, 'who?'));
   ask('How much do you like it now?', stars(() => w.rate2, v => { w.rate2 = v; }, filed));
-  magK = ask(magQ(), sel([['cover', 'on the cover'], ['same', 'a full page'], ['smaller', 'a quarter page'], ['none', 'not in this issue']], () => w.ifAI, v => { w.ifAI = v; check(); }, filed, 'pick one')).querySelector('.k');
+  /* where it goes in the issue is no longer asked here: she places every look on the layout desk, before the Archive and again at the end */
   fileBtn = el('button', 'fileBtn', filed ? 'filed' : 'file it →'); fileBtn.type = 'button';
   const ev = () => [];
-  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating', !w.ifAI && 'where it goes'].filter(Boolean);
+  const missing = () => [!sus && 'who made it', !w.rate2 && 'your rating'].filter(Boolean);
   function check(){ if (aBtn) aBtn.disabled = !(w.gut && w.rate1); if (bBtn) bBtn.disabled = !bReady(); if (!fileBtn) return; const m = missing(); fileBtn.disabled = filed || m.length > 0; fileBtn.textContent = filed ? 'filed' : m.length ? `missing: ${m.join(', ')}` : 'file it →'; } check();
   fileBtn.addEventListener('click', () => { if (w.verdict || missing().length) return; if (!w.entered) w.entered = true; window.glitchTrack(`filed ${w.title}`); const b = Math.min(bet, INK.v); w.filedVerdict = sus; w.verdict = sus; w.bet = b; w.filedAt = gameClock(); INK.v -= b; note(w, `filed: ${MAKER_TXT[w.verdict]}${w.finalSure ? `, ${SURE_TXT[w.finalSure]}` : ''}`, 'star'); $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); renderPaper(w);
     /* as soon as the last look is filed her answers are saved and sent, so they are kept even if she stops before the ending */
     if (WORKS.every(x => x.verdict)) sendResults({ right: WORKS.filter(x => x.verdict === x.maker).length }, 'looks filed');
     afterVerdict(w); });
-  P.append(fileBtn); if (filed) P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`)); if (filed && HIST[w.id]) sliderLine(w, P); }
+  /* once a look is filed the grey file button goes away: the stamp says it is filed, and one big button says what to do now.
+     "Next" opens the next look that still has to be done; after the last look it reads "Finish" and goes to the ending */
+  if (!filed) P.append(fileBtn); else P.append(el('div', 'stamp', `filed · ${MAKER_TXT[w.verdict]}`));
+  if (filed){ const nx = WORKS.find(x => !x.verdict), nb = el('button', 'fileBtn next', nx ? 'Next →' : 'Finish →'); nb.type = 'button'; nb.addEventListener('click', () => nextLook(nx));
+    P.append(nb, el('p', 'nexthint', nx ? `Opens ${nx.title}, the next look.` : 'All three looks are filed. This takes you to the ending.')); } }
+/* she is put on the next look's circle and its frame opens, so there is no walk between two looks */
+function nextLook(nx){ if (qsOpen()) closeQs(); if (!nx){ window.glitchTrack('next: the ending'); startRestore(); return; } closeFrame(); window.glitchTrack(`next: ${nx.title}`);
+  const G = window.PLANET && PLANET.galleries && PLANET.galleries.find(g => g.works.some(x => x.id === nx.id)), pw = G && G.works.find(x => x.id === nx.id); if (pw && pw.view && PLANET.teleport) PLANET.teleport(pw.view.x, pw.view.z);
+  setTimeout(() => openFrame(nx), 350); }
 function startRestore(){ if (FRAME) closeFrame(); PLANET.openWell(); PLANET.lumiCome();
   /* the Archive's answers now come look by look, in her report, so the end goes straight home */
   lumiSay([['All filed. Let’s bring them home.']], () => { PLANET.stop(); $('#planet').hidden = true; $('#nbTab').hidden = true; document.body.classList.remove('planet'); dive(['bringing them home', 'labels restored', 'she wakes up'], openDawn); }); }
@@ -1553,7 +1993,7 @@ function openClaims(done){ window.glitchTrack('reached the Archive’s answers')
   btn.onclick = () => { if (split.some(w => w.switched == null)) return;
     WORKS.forEach(w => { if (w.switched == null) w.switched = false; w.verdict = w.switched ? w.archiveSaid : w.filedVerdict; });
     TRUST.accepted = WORKS.filter(w => w.switched).length; $('#claims').hidden = true; if (window.PLANET) PLANET.locked = false; done(); }; }
-$('#actBtn').addEventListener('click', () => { if (window.PLANET) PLANET.act(); });
+$('#actBtn').addEventListener('click', () => { if (HALL_MODE){ if (window.HALL) HALL.act(); return; } if (window.PLANET) PLANET.act(); });
 /* dawn: she judges the future, then learns what Lumi was doing */
 async function openFuture(){ $('#dawn').hidden = true;
   TRUST.future = await choose('The Archive asks', 'Do you want this future?', [{ label: 'I want it', value: 'want' }, { label: 'Not like this', value: 'unsure' }, { label: 'I don’t', value: 'reject' }]);
@@ -1699,13 +2139,21 @@ function tile(it){
   else if (it.kind === 'folder'){ ico.innerHTML = `<div class="folder ${it.work ? 'work' : it.sys ? 'sys' : ''}"></div>`; nm.textContent = it.name + '/'; meta.textContent = it.sub || ''; b.addEventListener('click', () => walkTo(b, () => go(PATH.concat(it.name)))); }
   /* in 2090 a work's screen holds two medium folders: the artwork, with the picture sticking out of it, and what the Archive recovered */
   else if (it.kind === 'img' && IN_PLANET){ const got = it.w.clues.filter(c => c.got).length; b.classList.add('k-fold'); ico.innerHTML = `<div class="bigfold"><div class="peek" style="background-image:url('${it.w.src}')"></div><div class="front"></div></div>`; nm.textContent = 'artwork'; meta.textContent = 'examine'; b.addEventListener('click', () => walkTo(b, () => openImage(it.w))); }
-  else if (it.kind === 'recovered' && IN_PLANET){ const fs = it.w.frags, read = fs.filter(f => f.read).length; b.classList.add('k-fold'); ico.innerHTML = '<div class="bigfold rec"><div class="sheets"></div><div class="front"></div></div>'; nm.textContent = 'recovered info'; meta.textContent = scopeLocked(it.w) ? 'after your first look' : read ? `${read}/${fs.length} files read` : `${fs.length} files · some forged`; b.addEventListener('click', () => { if (scopeLocked(it.w)){ toast('First look first: answer A on your page, then the files open.', 2600); return; } openRecovered(it.w); }); }
+  /* the second folder is the bin, drawn as a bin: a silver waste basket with crumpled paper and a thrown-away copy of the look sticking out */
+  else if (it.kind === 'recovered' && IN_PLANET){ b.classList.add('k-fold');
+      ico.innerHTML = `<svg class="binico" viewBox="0 0 220 180" aria-hidden="true"><defs><linearGradient id="binG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dae3"/><stop offset="1" stop-color="#666c79"/></linearGradient></defs>
+        <g transform="rotate(-13 82 44)"><rect x="62" y="12" width="40" height="52" rx="2" fill="#11131a" stroke="#e6eaf0" stroke-width="1.5"/><image href="${it.w.src}" x="64" y="14" width="36" height="48" preserveAspectRatio="xMidYMin slice" opacity=".8"/></g>
+        <path d="M104 58 l10 -30 24 6 8 -18 24 16 -8 20 16 8 -22 14 z" fill="#f1eee4" stroke="#b9b4a4" stroke-width="1.5" stroke-linejoin="round"/><path d="M122 40 l10 -8 M140 40 l10 6 M132 52 l12 2" stroke="#b9b4a4" stroke-width="1.2" fill="none"/>
+        <path d="M84 60 l6 -20 18 4 6 -12 16 12 -6 18 z" fill="#e4dfd1" stroke="#b9b4a4" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M48 62 h124 l-12 104 a8 8 0 0 1 -8 7 h-84 a8 8 0 0 1 -8 -7 z" fill="url(#binG)" stroke="#eef1f5" stroke-width="1.5"/>
+        <path d="M78 76 l6 88 M110 76 v88 M142 76 l-6 88" stroke="rgba(20,22,28,.32)" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="40" y="54" width="140" height="14" rx="6" fill="#eef1f5" stroke="#8c94a3" stroke-width="1.5"/></svg>`; nm.textContent = 'the bin'; meta.textContent = scopeLocked(it.w) ? 'after your first look' : it.w.binSeen ? 'looked in' : 'what was thrown away'; b.addEventListener('click', () => { if (scopeLocked(it.w)){ toast('First look first: answer A on your page, then the bin opens.', 2600); return; } openRecovered(it.w); }); }
   else if (it.kind === 'img'){ const got = it.w.clues.filter(c => c.got).length; ico.innerHTML = `<div class="thumb" style="background-image:url('${it.w.src}')"></div>`; nm.textContent = it.name; meta.textContent = 'examine'; b.addEventListener('click', () => walkTo(b, () => openImage(it.w))); }
   else if (it.kind === 'tag'){ ico.innerHTML = '<div class="file txt"></div>'; nm.textContent = it.name; meta.textContent = it.w.shown ? MAKER_TXT[it.w.shown] : 'missing'; b.addEventListener('click', () => openTag(it.w)); }
   else if (it.kind === 'txt'){ ico.innerHTML = '<div class="file txt"></div>'; nm.textContent = it.name; meta.textContent = 'text'; b.addEventListener('click', () => openText(it.name, it.text)); }
   else if (it.kind === 'key'){ const got = KEYS.got && KEYS.got[it.id]; ico.innerHTML = `<div class="file key"></div>`; nm.textContent = it.name; meta.textContent = got ? 'taken' : 'a lens key'; if (got) b.classList.add('locked'); b.addEventListener('click', () => takeKey(it.id)); }
   else if (it.kind === 'verdict'){ ico.innerHTML = '<div class="file verdict"></div>'; nm.textContent = IN_PLANET ? 'entry' : it.name; meta.textContent = it.w.verdict ? `filed: ${MAKER_TXT[it.w.verdict]}` : IN_PLANET ? 'on the paper →' : it.w.entered ? 'write it' : 'read the files first'; b.addEventListener('click', () => { if (IN_PLANET){ document.body.classList.add('paperopen'); $('#paper').scrollTop = 99999; toast('File it on the paper'); } else openVerdict(it.w); }); }
-  else if (it.kind === 'recovered'){ const fs = it.w.frags, read = fs.filter(f => f.read).length; ico.innerHTML = '<div class="file dreamy"></div>'; nm.textContent = 'recovered info'; meta.textContent = read ? `${read}/${fs.length} files read` : `${fs.length} files · some forged`; b.classList.add('memfrag');
+  else if (it.kind === 'recovered'){ ico.innerHTML = '<div class="file dreamy"></div>'; nm.textContent = 'the bin'; meta.textContent = it.w.binSeen ? 'looked in' : 'what was thrown away'; b.classList.add('memfrag');
     b.addEventListener('click', () => openRecovered(it.w)); }
   else if (it.kind === 'memory'){ ico.innerHTML = '<div class="file dreamy"></div>'; nm.textContent = 'memory fragments'; meta.textContent = `${it.lost.length} file${it.lost.length > 1 ? 's' : ''} still out there`; b.classList.add('memfrag');
     b.addEventListener('click', () => openMemory(it.w, it.lost)); }
@@ -1721,7 +2169,7 @@ function renderTree(){ const t = $('#treeList'); t.replaceChildren(); const add 
 
 /* ---------- the viewer: images, tags, texts, fragments, the verdict ---------- */
 let VIEW = null;
-function openWin(name, body){ VIEW = name; $('#vName').textContent = name; const vb = $('#vBody'); vb.replaceChildren(); if (typeof body === 'string'){ const p = document.createElement('div'); p.className = 'body'; p.textContent = body; vb.appendChild(p); } else vb.appendChild(body); $('#viewer').hidden = false; }
+function openWin(name, body){ /* every window starts plain: the bin adds its own wider frame after opening */ $('#viewer .win').classList.remove('binwin'); document.querySelectorAll('.binlook').forEach(n => n.remove()); VIEW = name; $('#vName').textContent = name; const vb = $('#vBody'); vb.replaceChildren(); if (typeof body === 'string'){ const p = document.createElement('div'); p.className = 'body'; p.textContent = body; vb.appendChild(p); } else vb.appendChild(body); $('#viewer').hidden = false; }
 function closeViewer(){ $('#viewer').hidden = true; VIEW = null; }
 $('#vClose').addEventListener('click', closeViewer);
 /* the examination: the picture fills the room under her scope. Four tools; each mark shows under only one of them.
@@ -1752,7 +2200,7 @@ function openImage(w){ w.opened++; closeViewer(); if (LAST_OPEN && LAST_OPEN !==
     /* turn: she drags it round, an eighth of a turn at a time. Whatever side she leaves it on, the other tools then look at that side */
     if (INS.tool === 'turn' && INS.drag && TURNS[w.id]){ const a = ((INS.drag.a + Math.round((e.clientX - INS.drag.x) / (rc.width / 5))) % 8 + 8) % 8; if (a !== INS.angle) turnTo(a); }
     /* versions: the five the Archive holds, laid left to right. She says where this one sits once she has seen most of them */
-    if (INS.tool === 'history' && HIST[w.id] && !w.verdict){ const l = Math.min(4, Math.floor(Math.max(0, INS.last[0] / rc.width) * 5)); if (l !== INS.level){ INS.level = l; INS.hseen.add(l); setView(); if (!w.histLooked){ w.histLooked = true; note(w, 'looked through its five versions'); } }
+    if (INS.tool === 'history' && HIST[w.id] && !w.verdict){ const l = Math.min(histMax(w), Math.floor(Math.max(0, INS.last[0] / rc.width) * (histMax(w) + 1))); if (l !== INS.level){ INS.level = l; INS.hseen.add(l); setView(); if (!w.histLooked){ w.histLooked = true; note(w, 'looked through its versions'); } }
       if (INS.hseen.size >= 4 && !w.histSaw && !w.verdict && !INS.ask) insAsk('Where does this one sit in the series?', HIST_SAW, v => { w.histSaw = v; note(w, `series: ${HIST_SAW.find(x => x[0] === v)[1]}`); insStatus('Noted.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); } };
   pic.onpointermove = move; pic.onpointerdown = e => { try { pic.setPointerCapture(e.pointerId); } catch (_) {} if (INS.tool === 'turn') INS.drag = { x: e.clientX, a: INS.angle }; move(e); }; pic.onpointerup = () => { if (INS) INS.drag = null; }; pic.onpointerleave = () => { pic.classList.remove('on'); if (INS){ INS.last = null; INS.drag = null; } };
   $('#inspect').hidden = false; let t0 = performance.now(); const tick = now => { if (!INS || $('#inspect').hidden) return; const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; insTick(dt); INS.raf = requestAnimationFrame(tick); }; INS.raf = requestAnimationFrame(tick); INS.ready = true; }
@@ -1807,12 +2255,12 @@ function snap(){ const I = INS; if (!I) return; const w = I.w; if (scopeLocked(w
   if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
 /* the Human–AI slider, from the Perception Paradox exhibition. Once a work is filed she sees its whole series, from the human
    original (level 0) to AI-assisted variation 4, picks the level she likes best and rates it on creativity, authenticity and visual appeal */
-const LEVEL_TXT = ['Original (Human-created)', 'AI-assisted Variation 1', 'AI-assisted Variation 2', 'AI-assisted Variation 3', 'AI-assisted Variation 4'];
+const LEVEL_TXT = ['Original (Human-created)', 'AI-assisted Variation 1', 'AI-assisted Variation 2', 'AI-assisted Variation 3', 'AI-assisted Variation 4', 'AI-assisted Variation 5'];
 const RATE_K = [['creativity', 'Creativity'], ['authenticity', 'Authenticity'], ['appeal', 'Visual appeal']];
 function buildSlider(w){ const old = $('#iStage .hslide'); if (old) old.remove(); if (!HIST[w.id] || !w.verdict) return;
   const S = w.slider = w.slider || { seen: [], cur: null, fav: null, creativity: 0, authenticity: 0, appeal: 0 };
   const p = el('div', 'hslide'); p.hidden = true;
-  p.innerHTML = `<span class="eyebrow">Human–AI slider</span><div class="hd"><b class="lv">0</b><span class="ln"></span></div><input type="range" min="0" max="4" step="1" aria-label="from human to AI"><div class="ticks"><span>00</span><span>01</span><span>02</span><span>03</span><span>04</span></div><button type="button" class="fav"></button><span class="hint">Choose a favourite first, then rate it here.</span>${RATE_K.map(([k, n]) => `<div class="rt" data-k="${k}"><span>${n}</span><div>${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')}<span class="hint2">1 = very low · 5 = very high</span>`;
+  p.innerHTML = `<span class="eyebrow">Human–AI slider</span><div class="hd"><b class="lv">0</b><span class="ln"></span></div><input type="range" min="0" max="${histMax(w)}" step="1" aria-label="from human to AI"><div class="ticks">${Array.from({ length: histMax(w) + 1 }, (_, i) => `<span>0${i}</span>`).join('')}</div><button type="button" class="fav"></button><span class="hint">Choose a favourite first, then rate it here.</span>${RATE_K.map(([k, n]) => `<div class="rt" data-k="${k}"><span>${n}</span><div>${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div>`).join('')}<span class="hint2">1 = very low · 5 = very high</span>`;
   $('#iStage').appendChild(p);
   const rg = p.querySelector('input'); rg.addEventListener('input', () => setLevel(+rg.value)); rg.addEventListener('keydown', e => e.stopPropagation());
   p.querySelector('.fav').addEventListener('click', () => { if (INS.level == null) return; S.fav = INS.level; note(w, `slider: favourite is level ${S.fav}`); syncSlider(); });
@@ -1826,7 +2274,7 @@ function buildPattern(w){ const old = $('#iStage .pslide'); if (old) old.remove(
   p.append(el('b', 'q', 'What do the pieces tell you?'));
   const opts = el('div', 'opts'); PAT_SAW.forEach(([v, label]) => { const b = el('button', w.patSaw === v ? 'on' : null, label); b.type = 'button'; b.addEventListener('click', () => { if (w.verdict) return; w.patSaw = v; note(w, `deconstructed: ${label}`); opts.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); insStatus('Noted on your page.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); opts.append(b); });
   p.append(opts); $('#iStage').appendChild(p); }
-function setLevel(l){ const I = INS; if (!I || !I.w.slider) return; I.level = Math.max(0, Math.min(4, l)); I.w.slider.cur = I.level; if (!I.w.slider.seen.includes(I.level)) I.w.slider.seen.push(I.level); setView(); syncSlider(); }
+function setLevel(l){ const I = INS; if (!I || !I.w.slider) return; I.level = Math.max(0, Math.min(histMax(I.w), l)); I.w.slider.cur = I.level; if (!I.w.slider.seen.includes(I.level)) I.w.slider.seen.push(I.level); setView(); syncSlider(); }
 function syncSlider(){ const I = INS, p = $('#iStage .hslide'); if (!I || !p || !I.w.slider) return; const S = I.w.slider, l = I.level == null ? 0 : I.level, me = HIST[I.w.id][1];
   if (!S.seen.includes(l)) S.seen.push(l);
   p.querySelector('.lv').textContent = l; const ln = p.querySelector('.ln'); ln.replaceChildren(LEVEL_TXT[l]); if (l === me) ln.append(el('i', 'me', 'this work'));
@@ -1857,7 +2305,7 @@ function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unl
   if (pat && INS.angle){ INS.angle = 0; INS.sideHint = false; }
   if (!hist && INS.level != null){ INS.level = null; } if (hist && HIST[w.id] && w.verdict){ INS.level = w.slider && w.slider.cur != null ? w.slider.cur : HIST[w.id][1]; } { const hs = $('#iStage .hslide'); $('#iStage').classList.toggle('withslide', !!hs && hist); if (hs){ hs.hidden = !hist; if (hist) syncSlider(); } } if ((cmp || xr || hist) && INS.angle){ INS.angle = 0; INS.sideHint = false; }
   INS.pic.classList.toggle('cmpon', cmp && !!INS.ref); cmpPicker(cmp); INS.pic.classList.toggle('plain', turn || hist); INS.cmin = INS.cmax = 0.5; INS.scope.classList.remove('flat'); setView();
-  if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l < 5; l++) new Image().src = histSrc(HIST[w.id][0], l);
+  if (turn && TURNS[w.id]) for (let a = 1; a < 8; a++) new Image().src = angleSrc(w, a); if (hist && HIST[w.id]) for (let l = 0; l <= histMax(w); l++) new Image().src = histSrc(HIST[w.id][0], l);
   if (INS.ask) return;
   /* every tool says what it does the moment she picks it: its name, what it shows, then how to use it */
   const snapTip = INS.ready && SNAP_TOOLS.includes(k) && !w.verdict ? ' Press P to keep what you see in your notebook.' : ''; if (snapTip) SNAP.hinted = true;
@@ -1865,7 +2313,7 @@ function setTool(k){ if (!INS) return; if (scopeLocked(INS.w) && INS.ready){ unl
   else if (k === 'grain') insStatus('Grain: shows the texture of the surface. Move it over fabric or skin to see how even or uneven it is.' + snapTip);
   else if (cmp) insStatus(INS.ref ? `Compare: puts another look beside this one. Drag across the picture: left is this look, right is ${INS.ref[1]}. Pick a different look at the top.` : 'Compare: puts another look beside this one. There is no other look to compare with here.');
   else if (turn) insStatus(TURNS[w.id] ? 'Turn: shows the look from eight sides. Drag left or right (or ← →), stop on a side, then use any tool there.' : 'Turn: shows the look from other sides. The Archive has only one side of this one.');
-  else if (hist){ syncSlider(); insStatus('Human–AI slider: from the human original to AI-assisted variation 4. Choose your favourite, then rate it (← → to slide).'); }
+  else if (hist){ syncSlider(); insStatus(`Human–AI slider: from the human original to AI-assisted variation ${histMax(w)}. Choose your favourite, then rate it (← → to slide).`); }
   else if (pat) insStatus('Deconstruct: shows the flat pattern pieces the garment was cut from. Move the lens over the garment.' + snapTip);
   else if (xr) insStatus(w.xrayLeft === 0 ? 'X-ray: shows what lies under the surface. It is flat for this picture.' : 'X-ray: shows what lies under the surface. Move it where you want to look. The battery lasts a few seconds.' + snapTip);
   /* the line lights up for a moment when it changes, so the explanation is noticed */
@@ -1881,7 +2329,7 @@ function turnTo(a){ const I = INS, w = I.w; if (!TURNS[w.id] || I.level != null)
 function xrayTick(dt){ const I = INS, w = I.w, lbl = I.scope.querySelector('.lbl'); if (w.xrayLeft == null) w.xrayLeft = 6;
   if (w.xrayLeft <= 0){ I.scope.classList.add('flat'); lbl.textContent = 'X-ray · flat'; return; }
   if (!w.xrayUsed){ note(w, 'x-rayed it'); } w.xrayLeft = Math.max(0, w.xrayLeft - dt); w.xrayUsed = (w.xrayUsed || 0) + dt; lbl.textContent = `X-ray · ${w.xrayLeft.toFixed(1)}s`;
-  if (!w.xraySaw && (w.xrayUsed > 3 || w.xrayLeft <= 0)) insAsk('What is underneath?', XR_SAW, v => { w.xraySaw = v; note(w, `under it: ${XR_SAW.find(x => x[0] === v)[1]}`); insStatus(w.xrayLeft > 0 ? `Noted. ${w.xrayLeft.toFixed(1)}s of X-ray left.` : 'Noted. The X-ray is flat.'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }); }
+  /* the X-ray no longer asks "what is underneath?": she just looks */ }
 /* a question in the scope's footer: she answers it before she goes on looking */
 function insAsk(text, options, done){ const a = $('#iAsk'), s = $('#iStatus'); if (!text){ a.hidden = true; a.replaceChildren(); s.hidden = false; if (INS) INS.ask = null; return; }
   INS.ask = true; s.hidden = true; a.hidden = false; a.replaceChildren(el('span', null, text)); options.forEach(([v, label]) => { const b = el('button', null, label); b.type = 'button'; b.dataset.v = v; b.addEventListener('click', () => { insAsk(null); done(v); }); a.appendChild(b); }); }
@@ -1979,7 +2427,83 @@ function openMemory(w, lost){ const box = document.createElement('div'); box.cla
 /* recovered info: everything the Archive pulled back of a work's files, on its memory-recovery screen. Each line opens the file itself.
    Real files and the Archive's forgeries come back looking the same: telling them apart is her job */
 /* kept simple: one line per file, saying what it shows about who made the work. A picture shows small beside it; click to see it large */
-function openRecovered(w){ const box = el('div', 'reclist');
+/* the bin: a real computer bin, holding everything that was thrown away to get the one picture that was kept.
+   Every file is there, newest first, grouped by what it is, each group with its count. Click a file to see its details in the bar at the bottom;
+   double-click (or Enter) opens it. The bin is read-only: it belongs to the maker, so Restore and Empty only say so.
+   The paperwork (the file list, with its one forged file) is linked from the bottom bar.
+   !! The counts are PLACEHOLDERS. Replace them with what the team really threw away.
+   A pile is { name, n (how many files), file (name pattern, # = digits), start (first number), dir (the folder it was deleted from),
+   and either scraps (text files: what each says), imgs (real pictures) or vary (how the look's own picture is varied) } */
+const BIN = {
+  'visage': { line: '11 versions thrown away, 4 prompts rewritten', say: 'Made 12 times. This is the one that was kept.',
+    piles: [{ name: 'Versions not picked', n: 11, vary: 'ai', file: 'visage_v##.png', dir: 'renders' },
+      { name: 'Prompts rewritten', n: 4, file: 'prompt_v##.txt', dir: 'prompts', scraps: ['editorial beauty portrait of a young woman, front-facing, looking straight into the camera, liquid chrome threads running across the forehead and cheeks, white seamless background, soft clamshell lighting, 85mm, sharp focus, high detail --ar 3:4 --style raw', 'same portrait, thinner chrome lines following the bone structure, wet slicked-back hair, crystals set along the eyebrows, no jewellery, neutral expression, white background, beauty retouch --ar 3:4 --style raw --seed 418227', 'same as v02 but more symmetrical, chrome lines mirror left and right, less shine on the skin, keep the pores, eyes open and calm, studio light from the front --ar 3:4 --no smile, earrings', 'colder and calmer: lower saturation, chrome turning to silver, collar of chrome at the neck, white background, front view, centred, cover format with space at the top for a masthead --ar 3:4 --style raw'] }] },
+  'bloom-0': { line: '10 frames not used, 2 test versions, 3 sketches', say: '11 frames, two test versions and three sketches. This is the one that was kept.',
+    piles: [{ name: 'Frames not used', n: 10, vary: 'frames', file: 'DSC_####.jpg', start: 4180, dir: 'shoot/raw' },
+      { name: 'Test versions in plain cloth', n: 2, vary: 'toile', file: 'toile_test_#.jpg', dir: 'tests' },
+      { name: 'Sketches thrown away', n: 3, vary: 'sketch', file: 'sketch_scan_##.jpg', dir: 'sketches', notes: ['strap too wide', 'skirt longer?', 'flowers smaller'] }] },
+  'drip-2': { line: '9 frames not used, 4 machine variations thrown away', say: '10 frames and 4 machine variations. This is the one that was kept.',
+    piles: [{ name: 'Frames not used', n: 9, vary: 'frames', src: 'art/team/chrome-1.webp', file: 'DSC_####.jpg', start: 7710, dir: 'shoot/raw' },
+      { name: 'Machine variations thrown away', n: 4, imgs: ['art/team/chrome-2.webp', 'art/team/chrome-4.webp', 'art/team/chrome-5.webp', 'art/team/chrome-6.webp'], file: 'chrome_var_##.png', dir: 'variations' }] } };
+const binName = (p, i) => p.file.replace(/#+/, m => String((p.start || 1) + i).padStart(m.length, '0'));
+const binSize = b => b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`;
+const binDate = t => { const d = new Date(t), z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}.${z(d.getMonth() + 1)}.2090 ${z(d.getHours())}:${z(d.getMinutes())}`; };
+/* a pencil sketch made from a picture: its edges drawn dark on white paper, with a little soft shading, worked out once per picture */
+const SKETCH = new Map();
+function sketchOf(src, cb){ let g = SKETCH.get(src); if (g){ if (g.u) cb(g.u); else g.wait.push(cb); return; } g = { u: null, wait: [cb] }; SKETCH.set(src, g);
+  const im = new Image(); im.onload = () => { const W = 360, H = Math.round(W * im.naturalHeight / im.naturalWidth), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H); const d = x.getImageData(0, 0, W, H), p = d.data, N = W * H, L = new Float32Array(N), T = new Float32Array(N), B = new Float32Array(N), r = 2, k = 2 * r + 1;
+    for (let i = 0; i < N; i++) L[i] = p[i * 4] * 0.3 + p[i * 4 + 1] * 0.59 + p[i * 4 + 2] * 0.11;
+    for (let y = 0; y < H; y++){ const o = y * W; let s = 0; for (let j = -r; j <= r; j++) s += L[o + Math.min(W - 1, Math.max(0, j))]; for (let q = 0; q < W; q++){ T[o + q] = s / k; s += L[o + Math.min(W - 1, q + r + 1)] - L[o + Math.max(0, q - r)]; } }
+    for (let q = 0; q < W; q++){ let s = 0; for (let j = -r; j <= r; j++) s += T[Math.min(H - 1, Math.max(0, j)) * W + q]; for (let y = 0; y < H; y++){ B[y * W + q] = s / k; s += T[Math.min(H - 1, y + r + 1) * W + q] - T[Math.max(0, y - r) * W + q]; } }
+    for (let i = 0; i < N; i++){ const v = Math.max(0, Math.min(255, 250 - Math.abs(L[i] - B[i]) * 9 - (255 - B[i]) * 0.16)); p[i * 4] = v; p[i * 4 + 1] = v * 0.99; p[i * 4 + 2] = v * 0.96; p[i * 4 + 3] = 255; }
+    x.putImageData(d, 0, 0); g.u = c.toDataURL('image/jpeg', 0.86); g.wait.forEach(f => f(g.u)); g.wait = []; }; im.src = src; }
+/* each thrown-away picture is the look's own picture cut a little differently (another crop, mirrored, too dark, too bright, or blurred), so no two look the same */
+function binVary(im, src, kind, i){ const r = k => ((i * 9301 + k * 49297 + 1013) % 233280) / 233280; im.style.backgroundImage = `url("${src}")`; let flip = '', fx = '';
+  if (kind === 'ai'){ im.style.backgroundSize = `${105 + Math.round(r(6) * 40)}%`; im.style.backgroundPosition = `${Math.round(35 + r(7) * 30)}% ${Math.round(r(8) * 25)}%`; fx = `hue-rotate(${Math.round(r(1) * 90 - 45)}deg) saturate(${(0.5 + r(2) * 1.1).toFixed(2)}) contrast(${(0.85 + r(3) * 0.4).toFixed(2)})`; if (i % 3 === 1) flip = 'scaleX(-1)'; }
+  else if (kind === 'frames'){ im.style.backgroundSize = `${150 + Math.round(r(1) * 110)}%`; im.style.backgroundPosition = `${Math.round(10 + r(2) * 80)}% ${Math.round(r(3) * 60)}%`; fx = `brightness(${(0.65 + r(4) * 0.65).toFixed(2)})${i % 5 === 2 ? ' blur(1.6px)' : ''}`; if (i % 4 === 1) flip = 'scaleX(-1)'; }
+  else if (kind === 'toile'){ im.style.backgroundSize = 'cover'; im.style.backgroundPosition = '50% 20%'; fx = 'grayscale(1) brightness(1.45) contrast(.75) sepia(.25)'; }
+  /* a scanned pencil sketch of the look: the picture turned to grey lines on paper, a little off-square as a scan is */
+  else if (kind === 'sketch'){ im.style.backgroundImage = 'none'; im.style.backgroundColor = '#f3efe6'; im.style.backgroundSize = `${96 + Math.round(r(1) * 10)}%`; im.style.backgroundPosition = `${Math.round(40 + r(2) * 20)}% ${Math.round(10 + r(3) * 20)}%`; fx = 'sepia(.18)'; flip = `rotate(${(r(4) * 3 - 1.5).toFixed(1)}deg)`;
+    sketchOf(src, u => { im.style.backgroundImage = `url("${u}")`; }); }
+  else { im.style.backgroundSize = 'cover'; im.style.backgroundPosition = '50% 15%'; }
+  im.style.filter = fx; im.style.transform = flip; }
+/* opening a file from the bin: a quick look over the window, the picture large or the note as text. Click or Esc closes it */
+function binLook(it){ binLookClose(); const ov = el('div', 'binlook'), card = el('div', 'blcard'), cap = el('div', 'blcap'), x = el('button', 'blx', 'close'); x.type = 'button';
+  if (it.text != null){ const pg = el('div', 'bltext'); pg.append(el('span', 'blfn', it.name), el('p', null, it.text)); card.append(pg); }
+  else { const fr = el('div', 'blframe'), im = el('div', 'blimg'); binVary(im, it.src, it.vary, it.i); fr.append(im); if (it.note) fr.append(el('b', 'bnote', it.note)); card.append(fr); }
+  cap.append(el('b', null, it.name), el('span', null, `Deleted ${binDate(it.t)} · ${binSize(it.size)} · from ${it.from}`)); card.append(cap, x);
+  ov.append(card); ov.addEventListener('click', binLookClose); card.addEventListener('click', e => { if (e.target !== x) e.stopPropagation(); }); $('#viewer').append(ov); }
+function binLookClose(){ document.querySelectorAll('.binlook').forEach(n => n.remove()); }
+addEventListener('keydown', e => { if (e.code === 'Escape' && document.querySelector('.binlook')){ e.preventDefault(); e.stopPropagation(); binLookClose(); } }, true);
+function openRecovered(w){ const B = BIN[w.id]; if (!B) return openFiles(w); if (!w.binSeen){ w.binSeen = true; note(w, `looked in the bin: ${B.line}`); window.glitchTrack(`bin: ${w.title}`); }
+  const root = `ARCHIVE:/${w.cat}/${w.id}`, box = el('div', 'bin'), tool = el('div', 'bintool'), info = el('div', 'bininfo'), grid = el('div', 'bingrid'), status = el('div', 'binstatus'), stL = el('span', 'bsl'), stR = el('span', 'bsr');
+  /* the toolbar: back and forward (nothing to go back to) and where this bin is. No Restore or Empty buttons */
+  const nav = el('div', 'bnav'); ['‹', '›'].forEach(a => { const b = el('button', null, a); b.type = 'button'; b.disabled = true; nav.append(b); });
+  tool.append(nav, el('div', 'bpath', `${root}/.bin`));
+  info.append(el('i', null, 'i'), el('span', null, B.say));
+  /* every file, newest first: each group goes back in time from 02:40 on the night, a few seconds to a few minutes apart */
+  let t = new Date(2090, 2, 14, 2, 40).getTime(), total = 0, count = 0, sel = null; const tiles = [];
+  B.piles.forEach((p, pi) => { const head = el('div', 'bingrp'); head.append(el('b', null, p.name), el('span', null, `${p.n} item${p.n === 1 ? '' : 's'}`)); grid.append(head);
+    const g = el('div', 'bingrid2'); grid.append(g);
+    for (let i = 0; i < p.n; i++){ const r = k => (((i + pi * 101) * 9301 + k * 49297 + 1013) % 233280) / 233280; t -= Math.round((8 + r(1) * (p.scraps ? 420 : 140)) * 1000);
+      const it = { i, name: binName(p, i), t, from: `${root}/${p.dir}`, text: p.scraps ? p.scraps[i % p.scraps.length] : null, note: p.notes ? p.notes[i % p.notes.length] : null, src: p.imgs ? p.imgs[i % p.imgs.length] : (p.src || w.src), vary: p.imgs ? '' : p.vary, size: p.scraps ? 300 + Math.round(r(2) * 1900) : 1.6e6 + Math.round(r(3) * 3.2e6) };
+      total += it.size; count++;
+      const f = el('button', 'binf'), ic = el('span', it.text != null ? 'bdoc' : 'bthumb'); f.type = 'button'; f.title = it.name;
+      if (it.text != null) ic.append(el('i', null, it.text)); else { const im = el('i'); binVary(im, it.src, it.vary, i); ic.append(im); if (it.note) ic.append(el('b', 'bnote', it.note)); }
+      f.append(ic, el('span', 'bfn', it.name));
+      f.addEventListener('click', () => { if (sel) sel.classList.remove('on'); sel = f; f.classList.add('on'); stL.textContent = `${it.name} · ${binSize(it.size)} · deleted ${binDate(it.t)} · from ${it.from}`; });
+      f.addEventListener('dblclick', () => binLook(it)); f.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); binLook(it); } });
+      g.append(f); tiles.push(f); } });
+  const all = `${count} items · ${binSize(total)}`; stL.textContent = all;
+  const lk = el('button', 'binlink', 'the paperwork on this look ▸'); lk.type = 'button'; lk.addEventListener('click', () => openFiles(w)); stR.append(lk);
+  status.append(stL, stR);
+  /* clicking empty space in the grid drops the selection, as in any file window */
+  grid.addEventListener('click', e => { if (!e.target.closest('.binf') && sel){ sel.classList.remove('on'); sel = null; stL.textContent = all; } });
+  box.append(tool, info, grid, status);
+  openWin('the bin', box); $('#viewer .win').classList.add('binwin'); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
+/* the paperwork: the file list the bin links to. Real files and the Archive's forgeries look the same: telling them apart is her job */
+function openFiles(w){ const box = el('div', 'reclist');
   box.append(el('p', 'rechead', 'The paperwork Glitch holds on this look: what the maker sent you, and what your desk filed. Open them and read. Not every file is real.'));
   /* the tag lives here too, with the Archive's memories: the label the picture was filed under, unchecked */
   { if (!w.tagSeen){ w.tagSeen = true; note(w, `read the tag: ${w.shown ? MAKER_TXT[w.shown] : 'blank'}`); }
@@ -1993,10 +2517,10 @@ function openRecovered(w){ const box = el('div', 'reclist');
     row.append(tx, el('span', 'recmeta', f.date || '—'), el('span', 'recmeta', f.size || '—'));
     row.addEventListener('click', () => (f.body ? openDoc(w, f) : openFrag(w, f))); box.append(row); });
   box.append(el('p', 'recfoot', 'Click a file to open it.'));
-  openWin('recovered info', box); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
+  openWin('the paperwork', box); if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
 /* one recovered document, opened: an email with its header, a spreadsheet as a table, anything else as plain text on a page */
 function openDoc(w, f){ if (!f.read){ f.read = true; note(w, `opened ${f.name}: ${f.text.toLowerCase()}`); }
-  const box = el('div', 'docwrap'), back = el('button', 'docback', '← recovered info'); back.type = 'button'; back.addEventListener('click', () => openRecovered(w));
+  const box = el('div', 'docwrap'), back = el('button', 'docback', '← the paperwork'); back.type = 'button'; back.addEventListener('click', () => openFiles(w));
   const bar = el('div', 'docbar'); bar.append(back, el('span', 'docmeta', `${f.kind || 'File'} · ${f.date || '—'} · ${f.size || '—'}`)); box.append(bar);
   const page = el('div', 'docv' + (f.eml ? ' eml' : ''));
   if (f.eml){ const h = el('div', 'emlh'); [['From', f.eml.from], ['To', f.eml.to], ['Date', f.eml.date], ['Subject', f.eml.subject]].forEach(([k, v]) => { const r = el('div', 'emlr'); r.append(el('span', null, k), el('b', null, v)); h.append(r); });
@@ -2042,8 +2566,7 @@ function openVerdict(w){ if (!w.entered){ toast('Open the process folder first')
   acc.addEventListener('click', () => { if (w.verdict || !sus) return; const b = Math.min(+bet.querySelector('input').value, INK.v); w.verdict = sus; w.bet = b; INK.v -= b; $('#ink').textContent = INK.v; CASES.done++; $('#cases').textContent = `${CASES.done} / ${WORKS.length}`; closeViewer(); render(); afterVerdict(w); });
   box.append(row, bet, acc); openWin('verdict.txt', box); }
 function afterVerdict(w){ const c = CATS.find(x => x.key === w.cat), left = c.works.filter(([id]) => !WORKS.find(x => x.id === id).verdict).length;
-  /* a filed work with a series: the Human–AI slider opens straight away */
-  if (HIST[w.id] && FRAME && PAPER_W === w) setTimeout(() => { if (!FRAME || PAPER_W !== w) return; openImage(w); setTool('history'); }, 700);
+  /* the Human–AI slider is gone: nothing opens by itself after filing */
   if (CASES.done >= WORKS.length){ STATE.restore = true; render(); updateGoal(); lumiSay([[IN_PLANET ? 'All filed. Come to the core.' : 'All filed. Press RESTORE.']]); return; }
   updateGoal(); if (left) toast(`Filed · ${left} left here`); else lumiSay([[`Filed. ${IN_PLANET ? (NEXT_LINE_P[c.key] || '') : (NEXT_LINE[c.key] || '')}`]]); }
 const NEXT_LINE_P = { GARMENT: 'Next: the Atelier Bank.', GOWN: 'Now the core.', ENVIRONMENT: 'Now the core.', CHROME: 'Now the core.', ILLUSTRATION: 'Next: Fashion Hall, south-west.', DIGITAL_FASHION: 'Now the well, north.', ROOMS: '' };
@@ -2064,7 +2587,7 @@ function sniff(){ if (!inFiles()) return; const w = WORKS.find(x => x.id === PAT
     const ex = w.frags.filter(f => f.dream && f.found).map(f => f.name), exm = w.clues.filter(c => c.dream && c.got); note(w, `Pip: ${ex.length ? '✗ ' + ex.join(', ') + ' forged' : 'my files are real'}${exm.length ? ' · ✗ “' + exm[0].text + '” forged' : ''}`);
     toast('Pip crossed out the forgeries'); render();
     /* show her what Pip found: the files open, the forged ones crossed out */
-    if (w.aDone) openRecovered(w); }, 1400); }
+    if (w.aDone) openFiles(w); }, 1400); }
 $('#pip').addEventListener('click', sniff);
 function useLens(){ if (!inFiles()) return; const w = WORKS.find(x => x.id === PATH[1]); if (!w) return; if (w.verdict){ toast('Already filed'); return; } if (w.lensed){ toast('Lens key already used'); return; } if (KEYS.v <= 0){ toast('No lens key · try the core'); return; }
   KEYS.v--; $('#keys').textContent = KEYS.v; w.lensed = true; w.frags.forEach(f => { if (!f.dream) f.lensed = true; }); w.clues.forEach(c => { if (!c.dream) c.lensed = true; });
@@ -2085,6 +2608,8 @@ const _go = go; go = function(p, dir){ _go(p, dir); const key = typeof p === 'st
 
 /* ---------- keys ---------- */
 addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input:not([type=checkbox]), textarea, select')) return;
+  /* the hall game has its own looking screen: Esc closes it, and none of the first game's keys apply */
+  if (HALL_MODE){ if (HS && e.code === 'Escape'){ e.preventDefault(); hallScopeClose(); } return; }
   if (IN_PLANET && e.code === 'KeyR' && !DOC_FINAL){ e.preventDefault(); if (!$('#inspect').hidden && PAPER_W && !qsOpen()) scopeNotebook(); else if (qsOpen()) closeQs(); else openQs(); return; }
   /* Esc in the scope closes the notebook first, if it is open over the picture */
   if (!$('#inspect').hidden && e.code === 'Escape' && document.body.classList.contains('paperopen') && innerWidth <= 700){ e.preventDefault(); document.body.classList.remove('paperopen'); syncNbBtn(); return; }
@@ -2109,7 +2634,31 @@ let DOC_FINAL = false;
 /* the notebook, written the way notes get written: short lines, times, arrows, crossings-out */
 const IFAI_TXT = { cover: 'the cover', same: 'a full page', smaller: 'a quarter page', none: 'not in this issue', more: 'a bigger page' };
 const weighTxt = v => !v ? '' : v.startsWith('snap:') ? `my snapshot ${v.slice(5)}` : v.startsWith('mark:') ? `“${v.slice(5)}”` : v.startsWith('file:') ? v.slice(5) : { tag: 'the tag', archive: 'the Archive', gut: 'my gut' }[v] || v;
-function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChildren();
+/* at dawn her notes come back as a magazine feature: the night's investigation, written up as the article that runs in issue 08.
+   A dark opening with the masthead and the story so far, then a spread for each look: the picture large, the label it had, what she said,
+   who really made it (right or wrong), what she found, her stars before and after, and a line for her own note.
+   It ends with the editor's last words (the same three blanks) and her signature, then "Sign and file" as before */
+const CREDIT_TXT = { human: 'made by a person', ai: 'made by AI', both: 'made by a person and AI' };
+function renderMagFinal(){ const d = $('#doc'); d.replaceChildren(); $('#dawn').classList.add('magmode');
+  const right = WORKS.filter(w => w.verdict === w.maker).length, blanks = WORKS.filter(w => !w.shown).length, st = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '—';
+  /* kept short: the truth for each look in one line, then her decision. Keep it in issue 08, or drop it */
+  const open = el('header', 'fo'); open.append(el('div', 'fmast', 'GLITCH'), el('h2', 'fh', 'Who made what'),
+    el('p', 'fsf', `The labels are back. You got ${right} of ${WORKS.length} right. Now decide: does each look stay in issue 08?`));
+  d.append(open);
+  WORKS.forEach((w, i) => { const ok = w.verdict === w.maker, sec = el('section', 'fl' + (i % 2 ? ' flip' : '')); sec.id = 'case-' + w.id;
+    const fig = el('figure', 'ffig'), im = el('img'); im.src = w.src; im.alt = w.title; im.draggable = false; fig.append(im);
+    const tx = el('div', 'ftx'); tx.append(el('div', 'fn', `0${i + 1}`), el('h3', null, w.title));
+    const said = el('p', 'fsaid'); said.append('You said ', el('b', null, w.verdict ? MAKER_TXT[w.verdict] : 'nothing'), '. It is ', el('b', ok ? 'ok' : 'no', MAKER_TXT[w.maker]), '.'); tx.append(said, el('span', 'fstamp ' + (ok ? 'ok' : 'no'), ok ? 'Right' : 'Wrong'));
+    /* her decision, now that she knows: the look stays in the issue or goes */
+    const btns = el('div', 'fkeep'), mk = (v, t) => { const b = el('button', 'fk' + (w.keep === v ? ' on' : ''), t); b.type = 'button'; b.addEventListener('click', () => { w.keep = v; btns.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sec.classList.toggle('dropped', !v); window.glitchTrack(`${v ? 'kept' : 'dropped'} ${w.title}`); dawnCount(); }); btns.append(b); };
+    mk(true, 'Keep it'); mk(false, 'Drop it'); if (w.keep === false) sec.classList.add('dropped'); tx.append(btns);
+    sec.append(fig, tx); d.append(sec); });
+  const last = el('section', 'flast'); last.append(el('h3', null, 'Last words'),
+    para('This future: ', blank([['want', 'I want it'], ['unsure', 'not like this'], ['reject', 'no']], () => TRUST.future, v => { TRUST.future = v; }), '. Pictures should be made by ', blank([['people', 'people'], ['machines', 'machines'], ['both', 'both']], () => TRUST.makers, v => { TRUST.makers = v; }), '. Next time the Archive helps, I’ll ', blank([['yes', 'trust it'], ['lens', 'check it'], ['no', 'refuse']], () => TRUST.trustNext, v => { TRUST.trustNext = v; }), '.'),
+    el('div', 'sig', 'Lumi'));
+  d.append(last);
+  $('#dawnCount').textContent = ''; dawnCount(); $('#dawn .page').scrollTop = 0; }
+function renderDoc(final){ DOC_FINAL = final; if (final) return renderMagFinal(); $('#dawn').classList.remove('magmode'); const d = $('#doc'); d.replaceChildren();
   const hd = el('div', 'hd'); hd.append(el('span', 'k', 'Glitch · issue 08'), el('span', 't', 'Who made what'), el('span', 'k', `Lumi · ${final ? 'after' : 'during'}`));
   if (!final) hd.append(el('span', 'draft', `${WORKS.filter(w => w.verdict).length}/${WORKS.length} filed`)); d.append(hd);
   d.append(el('div', 'sticky', 'GOES OUT TOMORROW !!'));
@@ -2136,7 +2685,7 @@ function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChil
       /* what was really under it, and where it really sat in its series */
       if (w.patSaw){ const t = { human: 'cut', ai: 'gen', both: 'mixed' }[w.maker], lab = v => PAT_SAW.find(x => x[0] === v)[1]; ln(el('span', 'k', 'deconstructed: '), `I read ${lab(w.patSaw)}. `, el('span', w.patSaw === 'unsure' ? 'k' : w.patSaw === t ? 'ok' : 'no', w.patSaw === t ? '✓' : `it was ${lab(t)}`)); }
       if (w.xraySaw){ const t = XR_TRUE[w.maker], lab = v => XR_SAW.find(x => x[0] === v)[1]; ln(el('span', 'k', 'x-ray: '), `I saw ${lab(w.xraySaw)}. `, el('span', w.xraySaw === 'unsure' ? 'k' : w.xraySaw === t ? 'ok' : 'no', w.xraySaw === t ? '✓' : `under it: ${lab(t)}`)); }
-      if (w.histSaw && HIST[w.id]){ const me = HIST[w.id][1], t = me === 0 ? 'start' : me === 4 ? 'end' : 'middle', lab = v => HIST_SAW.find(x => x[0] === v)[1]; ln(el('span', 'k', 'its series: '), `I said ${lab(w.histSaw)}. `, el('span', w.histSaw === 'unsure' ? 'k' : w.histSaw === t ? 'ok' : 'no', me === 0 ? 'it was the original' : `it was variation ${me}, AI-assisted`)); } }
+      if (w.histSaw && HIST[w.id]){ const me = HIST[w.id][1], t = me === 0 ? 'start' : me === histMax(w) ? 'end' : 'middle', lab = v => HIST_SAW.find(x => x[0] === v)[1]; ln(el('span', 'k', 'its series: '), `I said ${lab(w.histSaw)}. `, el('span', w.histSaw === 'unsure' ? 'k' : w.histSaw === t ? 'ok' : 'no', me === 0 ? 'it was the original' : `it was variation ${me}, AI-assisted`)); } }
     if (pinned.length) ln(el('span', 'k', 'pinned: '), pinned.map(f => f.name).join(', '));
     if (w.lumiNote && final) ln(el('span', 'k', 'Archive was '), el('span', LUMI_TRUE ? 'ok' : 'no', LUMI_TRUE ? 'right.' : 'wrong, and sure of it.'));
     if (w.gut) ln(el('span', 'k', 'first look: '), `${MAKER_TXT[w.gut]}${w.rate1 ? ` · ${'★'.repeat(w.rate1)}${'☆'.repeat(5 - w.rate1)}` : ''}`);
@@ -2150,7 +2699,7 @@ function renderDoc(final){ DOC_FINAL = final; const d = $('#doc'); d.replaceChil
     if (w.ifAI) ln(el('span', 'k', 'in the magazine → '), IFAI_TXT[w.ifAI]);
     w.notes.forEach(n => ln(el('span', 'k', `${n.about}: `), n.text));
     if (w.verdict || final){ const cp = ln(el('span', 'k', '→ ')); if (w.verdict){ cp.append(`${MAKER_TXT[w.verdict]}`); if (final){ const right = w.verdict === w.maker; cp.append(' ', el('span', right ? 'ok' : 'no', `real: ${MAKER_TXT[w.maker]}`), el('span', 'stamp ' + (right ? 'ok' : 'no'), right ? 'right' : 'wrong')); } } else cp.append('not filed.'); }
-    if (final){ d.append(para(el('span', 'k', 'run it as: '), blank(Object.entries(SLIP_TXT), () => w.after, v => { w.after = v; })));
+    if (final){ d.append(para(el('span', 'k', 'in my layout: '), w.before ? SLIP_TXT[w.before] : 'not placed'));
       const note = el('input', 'fill'); note.type = 'text'; note.maxLength = 160; note.placeholder = 'note (optional)'; note.value = w.note || ''; note.addEventListener('input', () => { w.note = note.value.trim(); }); d.append(para(note)); }
     const clr = el('div', 'pno', `— ${i + 2} —`); clr.style.clear = 'both'; d.append(clr); });
   if (final) d.append(el('h3', null, 'Last words'));
@@ -2190,8 +2739,13 @@ const qsOpen = () => document.body.classList.contains('nbq');
 $('#docClose').addEventListener('click', closeDraft); $('#dawn').addEventListener('click', e => { if (e.target === e.currentTarget && !DOC_FINAL) closeDraft(); }); $('#repBtn').addEventListener('click', openDraft); $('#repBtn2').addEventListener('click', openDraft);
 $('#nbTab').addEventListener('click', () => { if (DOC_FINAL) return; if (qsOpen()) closeQs(); else if (FRAME && PAPER_W && innerWidth <= 700) document.body.classList.toggle('paperopen'); else openQs(); });
 function openDawn(){ let gained = 0; WORKS.forEach(w => { if (w.verdict === w.maker) gained += w.bet * 2; }); INK.v += gained; renderDoc(true); $('#printBtn').hidden = false; $('#docClose').hidden = true; $('#dawn').hidden = false; }
-function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const n = WORKS.filter(w => w.after).length, closing = TRUST.future && TRUST.makers && TRUST.trustNext; $('#dawnCount').textContent = n < WORKS.length ? `fill the blanks · ${n}/${WORKS.length}` : closing ? 'ready' : 'fill the last words'; $('#printBtn').disabled = n < WORKS.length || !closing; }
-$('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; openRevelation(); });
+function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const left = WORKS.filter(w => w.keep == null).length, words = TRUST.future && TRUST.makers && TRUST.trustNext, closing = !left && words;
+  $('#dawnCount').textContent = closing ? 'ready' : left ? `keep or drop ${left} more` : 'fill the last words'; $('#printBtn').disabled = !closing; }
+/* no layout at the end any more: Keep or Drop already decided what is in the issue. The kept looks are placed by themselves,
+   the one she liked most (her stars once she knew more) on the cover, then a full page, then a quarter page; dropped looks stay out */
+function placeKept(){ const kept = WORKS.filter(w => w.keep !== false).sort((a, b) => (b.rate2 || b.rate1 || 0) - (a.rate2 || a.rate1 || 0)), slots = ['cover', 'full', 'quarter'];
+  WORKS.forEach(w => { w.after = 'none'; }); kept.forEach((w, i) => { w.after = slots[i] || 'none'; }); window.glitchTrack('issue placed from keep / drop'); }
+$('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; placeKept(); openReport(); });
 /* the last thing she sees is the magazine itself, not a table: a cover and an inside page laid out from her own "run it as" choices.
    The look she ran as the cover fills the cover; full and quarter pages sit inside at those sizes; what she did not run is listed, greyed, as left out.
    Every look carries its real maker, what she said, and how much she liked it before and after knowing */
@@ -2221,14 +2775,22 @@ function openReport(){ $('#dawn').hidden = true; $('#report').hidden = false;
   $('#repLine').textContent = `Issue 08, as you ran it. You credited ${right} of ${WORKS.length} looks to the right maker.`;
   renderMag(right);
   const fell = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 < w.rate1).length, rose = WORKS.filter(w => w.rate1 && w.rate3 && w.rate3 > w.rate1).length;
-  $('#repNote').textContent = `Liked it: at first glance → once you knew who made it. ${fell || rose ? `Knowing changed how much you liked ${fell + rose} of ${WORKS.length}.` : 'Knowing didn’t change how much you liked them.'} The pictures stayed the same.`;
-  sendResults({ right, shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
+  /* under the magazine: per look, where it was before she knew and where it ended up, and her stars before and after */
+  const laid = WORKS.filter(w => w.before && w.after), moved = laid.filter(w => w.before !== w.after).length, G = $('#chg'); G.hidden = !laid.length;
+  if (laid.length){ const WHO = { ai: 'AI', human: 'a human', both: 'a human and AI' }, PL = { cover: 'the cover', full: 'a full page', quarter: 'a quarter page', none: 'not in this issue' }, st = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+    G.replaceChildren(el('span', 'eyebrow', 'What knowing changed'));
+    laid.forEach(w => { const row = el('div', 'row'), im = el('img'), d = el('div'), mv = w.before !== w.after; im.src = w.src; im.alt = ''; im.draggable = false;
+      d.append(el('b', null, `${w.title} · made by ${WHO[w.maker] || lcMk(w.maker)}`), el('span', mv ? 'mv' : 'same', mv ? `Moved: ${PL[w.before]} → ${PL[w.after]}` : `Stayed: ${PL[w.after]}`));
+      if (w.rate1 && w.rate3) d.append(el('span', w.rate3 !== w.rate1 ? 'mv' : 'same', `Liked: ${st(w.rate1)} → ${st(w.rate3)}`)); row.append(im, d); G.append(row); }); }
+  { const dropped = WORKS.filter(w => w.keep === false).length, droppedWrong = WORKS.filter(w => w.keep === false && w.verdict !== w.maker).length;
+  $('#repNote').textContent = `${dropped ? `Once you knew who made them, you dropped ${dropped} of ${WORKS.length} looks${droppedWrong ? ` (${droppedWrong} you had credited wrong)` : ''}. ` : 'Once you knew who made them, you kept every look. '}The look you liked most is on the cover. The pictures stayed the same.`; }
+  sendResults({ right, moved: laid.length ? moved : '', shiftAi: +sA.toFixed(2), shiftHuman: +sH.toFixed(2), shiftBoth: +sB.toFixed(2) }); }
 /* stage: 'looks filed' goes out when the third look is filed, 'finished' at the very end with the last ratings; the sheet gets a row for each, told apart by the stage column */
 function sendResults(sum, stage){ stage = stage || 'finished'; const end = stage === 'finished';
   if (!PLAYER.consent){ if (end) $('#repSaved').textContent = window.GLITCH_TEST ? 'Test run · not saved' : 'Not saved'; return; }
   if (end) window.glitchTrack('finish');
-  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
-    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
+  const payload = { type: 'result', stage, at: new Date().toISOString(), id: window.GLITCH_SESSION, email: PLAYER.email, age: PLAYER.age, background: PLAYER.background, consent: true, game: HALL_MODE ? 'hall' : 'gallery', layoutSeconds: LAYT.blind, relayoutSeconds: LAYT.knowing, secondsHall: HT.t0 && HT.t1 ? Math.round((HT.t1 - HT.t0) / 1000) : '', secondsCredits: HT.t2 && HT.t3 ? Math.round((HT.t3 - HT.t2) / 1000) : '', ink: INK.v, ...sum, lumiHonest: LUMI_TRUE, offers: TRUST.offers, accepted: TRUST.accepted, archiveCalls: TRUST.calls, guide: TRUST.guide, future: TRUST.future, makers: TRUST.makers, trustNext: TRUST.trustNext,
+    works: WORKS.map(w => ({ id: w.id, truth: w.maker, shown: w.shown, verdict: w.verdict, bet: w.bet, before: w.before, after: w.after, placedBlind: w.before ? SLIP_TXT[w.before] : '', placedKnowing: w.after ? SLIP_TXT[w.after] : '', moved: w.before && w.after ? w.before !== w.after : '', timesPlaced: (w.beforeMoves || 0) + (w.afterMoves || 0), note: w.note || '', gut: w.gut || '', gutSure: w.gutSure || 0, ratePictureOnly: w.rate1 || 0, rateAfterLooking: w.rate2 || 0, rateAfterKnowing: w.rate3 || 0, right: w.verdict === w.maker, filedVerdict: w.filedVerdict || w.verdict, archiveSaid: w.archiveSaid || '', archiveDiffered: !!w.archiveSaid && w.archiveSaid !== (w.filedVerdict || w.verdict), tookArchive: !!w.switched, rightAsFiled: (w.filedVerdict || w.verdict) === w.maker, finalSure: w.finalSure || 0, weigh: w.weigh || '', ifAI: w.ifAI || '', magazine: w.ifAI ? IFAI_TXT[w.ifAI] : '', concludedMaker: w.sus || w.verdict || '', tagSeen: !!w.tagSeen, lookedInBin: !!w.binSeen, keptAfterTruth: w.keep == null ? '' : w.keep, firstLookCue: w.cue || '', firstLook: w.q1 || '', filesTold: w.q2 || '', finding: w.q2 || '', changeMind: w.q3 || '', patternSaw: w.patSaw || '', checked: Object.keys(w.checks || {}).filter(k => w.checks[k]).join(', '), sliderSeen: w.slider ? w.slider.seen.length : 0, sliderFavLevel: w.slider && w.slider.fav != null ? w.slider.fav : '', sliderCreativity: w.slider ? w.slider.creativity : 0, sliderAuthenticity: w.slider ? w.slider.authenticity : 0, sliderAppeal: w.slider ? w.slider.appeal : 0, snapshots: (w.snaps || []).map(s => ({ x: s.x, y: s.y, tool: s.tool, side: s.side, at: s.at, remark: s.remark || '', pointsTo: s.to || '', onMark: s.mark || '' })), filesRead: w.frags.filter(f => f.found).map(f => ({ name: f.name, fake: !!f.dream, pointsTo: f.to, read: f.says || '' })), notes: w.notes.map(n => `${n.about}: ${n.text}`), basis: w.basis || '', filesFound: w.frags.filter(f => f.found).length, pinned: w.frags.filter(f => f.pinned).map(f => (f.dream ? 'generated: ' : 'real: ') + f.text), marks: w.clues.filter(c => c.got).map(c => (c.dream ? 'generated: ' : 'real: ') + c.text),
       /* new: how she read each mark, what she doubted, her cross-checks and what the comparison showed her */
       marksRead: w.clues.filter(c => c.got).map(c => ({ text: c.text, tool: c.tool, side: c.ang ? 'back' : 'front', pointsTo: c.to, fake: !!c.dream, read: c.read || '', doubted: !!c.doubt })),
       filesDoubted: w.frags.filter(f => f.doubt).map(f => ({ name: f.name, fake: !!f.dream })), crossChecks: (w.xchecks || []).length, crossChecksDisagree: (w.xchecks || []).filter(x => x.differ).length,

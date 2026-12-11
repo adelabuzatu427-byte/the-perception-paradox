@@ -56,7 +56,10 @@ function hash2(x, z){ let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 66
 function vnoise2(x, z){ const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
   const a = hash2(xi, zi), b = hash2(xi + 1, zi), c = hash2(xi, zi + 1), d = hash2(xi + 1, zi + 1); return lerp(lerp(a, b, u), lerp(c, d, u), v); }
 /* where everything is (x, z) */
-const S = { start: [0, 0], gal1: [-32, -4], gal2: [35, -10], gal3: [-22, 38], gal4: [24, 38], well: [0, -34], towers: [0, -56] };
+/* the places she walks between are close together, so getting around takes little time: from where she lands it is about 30 m to the Atelier Bank
+   (it was 56 m when the bank stood at [-32, -4] and the core at [0, -34]). Everything else is placed from these points */
+/* the Atelier Bank stands straight ahead of where she lands: one straight walkway from the core, over the crossing, to its door. No turn to find */
+const S = { start: [0, 0], gal1: [0, 28], gal2: [35, -10], gal3: [-22, 38], gal4: [24, 38], well: [0, -22], towers: [0, -44] };
 const FLAT = [[S.start, 8], [S.gal1, 9], [S.gal2, 9], [S.gal3, 9], [S.gal4, 9], [S.well, 11], [S.towers, 12]].map(([p, r]) => ({ x: p[0], z: p[1], r }));
 function terrainH(x, z){
   let h = 0, a = 1, f = 0.035;
@@ -172,7 +175,7 @@ function buildGallery(def){
   /* a holographic sign turning above the roof, readable from any side */
   const hs = holoSign(def.name.toUpperCase(), '', 9); hs.position.set(0, 12.4, -1.6); P.add(hs);
   ANIM.push(t => { hs.rotation.y = t * 0.25; hs.material.opacity = 0.7 + Math.sin(t * 13) * 0.06; });
-  def.works.forEach((wk, j) => { const x = (j - (def.works.length - 1) / 2) * 4.6, H = Math.min(2.7, 2.6 / wk.ar), W = H * wk.ar, yc = 2.3, src = `art/${wk.id}.jpg?v=2`;
+  def.works.forEach((wk, j) => { const x = (j - (def.works.length - 1) / 2) * 4.6, H = Math.min(2.7, 2.6 / wk.ar), W = H * wk.ar, yc = 2.3, src = wk.src || `art/${wk.id}.jpg?v=2`;
     const tex = ARTLOAD.load(src); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32, roughness: 0.6 })); pic.position.set(x, yc, -6.33); P.add(pic);
     [[0, H / 2 + 0.06, W + 0.24, 0.12], [0, -H / 2 - 0.06, W + 0.24, 0.12], [-W / 2 - 0.06, 0, 0.12, H], [W / 2 + 0.06, 0, 0.12, H]].forEach(([fx, fy, w, h]) => box(w, h, 0.1, FRAME, x + fx, yc + fy, -6.33));
@@ -391,7 +394,7 @@ function holoSign(text, sub, w = 7){ const c = document.createElement('canvas');
     /* no arrows painted on the strip itself: the only arrows are the glowing ones that show the way */
     const t = cv => { const x = new THREE.CanvasTexture(cv); x.wrapT = THREE.RepeatWrapping; x.anisotropy = 8; x.colorSpace = THREE.SRGBColorSpace; return x; }; return { map: t(C), em: t(E) }; })();
   const PATH_M = new THREE.MeshStandardMaterial({ map: pathTex.map, emissiveMap: pathTex.em, emissive: 0xffffff, emissiveIntensity: 0.55, metalness: 0.75, roughness: 0.38, polygonOffset: true, polygonOffsetFactor: -2 });
-  const walk = (a, b, endGap) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux, W = 1.3, from = 3, to = L - endGap, pos = [], uv = [], idx = [];
+  const walk = (a, b, endGap, from = 3) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux, W = 1.3, to = L - endGap, pos = [], uv = [], idx = [];
     for (let d = from, k = 0; d <= to + 0.01; d += 0.8, k++){ const cx = a[0] + ux * d, cz = a[1] + uz * d;
       [-1, 1].forEach(s => { const x = cx + nx * W * s, z = cz + nz * W * s; pos.push(x, Math.max(terrainH(x, z), terrainH(cx, cz)) + 0.07, z); uv.push(s < 0 ? 0 : 1, (d - from) / 5); });
       if (k) { const i = k * 2; idx.push(i - 2, i - 1, i, i - 1, i + 1, i); } }
@@ -399,11 +402,12 @@ function holoSign(text, sub, w = 7){ const c = document.createElement('canvas');
     const m = new THREE.Mesh(geo, PATH_M); m.receiveShadow = true; scene.add(m); };
   /* the bank walkways run right up to the doorstep (4.4 m from the middle of the hall) */
   /* only two walkways: to the one bank and to the core. The third, which led to an empty spot where no bank stands, is gone */
-  walk(S.start, S.gal1, 4.5); walk(S.start, S.well, 11.5);
+  /* the two walkways meet in the middle and run on as one: there is no round plate between them any more */
+  walk(S.start, S.gal1, 4.5, 0); walk(S.start, S.well, 11.5, 0);
   /* a round plate with a glowing rim: one at the crossing, and the same one where she starts, in front of the core */
   const pad = (x, z) => { const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.3, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x23262c, metalness: 0.85, roughness: 0.32 })); plate.position.set(x, terrainH(x, z) + 0.06, z); plate.receiveShadow = true; scene.add(plate);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.07, 8, 64).rotateX(Math.PI / 2), glow(0xdfe8ff, 1.2)); rim.position.copy(plate.position).add(new V3(0, 0.07, 0)); scene.add(rim); };
-  pad(S.start[0], S.start[1]); pad(0, S.well[1] + 10);
+  pad(0, S.well[1] + 10);
 })();
 
 /* ---------- the machine around her: the great fan in the lid with its ring of green light, the walls of the case and their screens,
@@ -677,11 +681,12 @@ function updateCamera(dt){
     if (k < 1) want.copy(off.multiplyScalar(Math.max(k, 0.12)).add(CAMS.look)); }
   const floor = terrainH(want.x, want.z) + 0.45; if (want.y < floor) want.y = floor;
   CAMS.pos.lerp(want, 1 - Math.exp(-dt * (INTRO_K < 1 ? 1.6 : 4.5))); camera.position.copy(CAMS.pos); camera.lookAt(CAMS.look);
-  /* her point of view, with her in the picture: once the Archive has finished talking the camera comes in close over her right shoulder
-     and looks where she looks, so you see what she sees and still see her walking. V switches between this and the view from further back */
+  /* her point of view, with her still in the picture: once the Archive has finished talking the camera comes in tight over her right shoulder,
+     at her head height, and looks where she looks. You see what she sees and still see her walking. V switches to the view from further back */
   PV = damp(PV, POV && !FOCUS && INTRO_K >= 1 ? 1 : 0, 3.2, dt);
   if (PV > 0.001){ const cq = Math.cos(CAMS.pitch), dir = new V3(-Math.sin(CAMS.yaw) * cq, -Math.sin(CAMS.pitch), -Math.cos(CAMS.yaw) * cq);
-    const pivot = new V3(PL.pos.x + Math.cos(CAMS.yaw) * 0.55, PL.pos.y + 1.55, PL.pos.z - Math.sin(CAMS.yaw) * 0.55), eye = pivot.clone().addScaledVector(dir, -1.7), ahead = pivot.clone().addScaledVector(dir, 10);
+    const bob = Math.sin(simT * 9) * 0.03 * Math.min(1, Math.hypot(PL.vel ? PL.vel.x : 0, PL.vel ? PL.vel.z : 0) / 4);
+    const pivot = new V3(PL.pos.x + Math.cos(CAMS.yaw) * 0.5, PL.pos.y + 1.68 + bob, PL.pos.z - Math.sin(CAMS.yaw) * 0.5), eye = pivot.clone().addScaledVector(dir, -1.25), ahead = pivot.clone().addScaledVector(dir, 10);
     const fl = terrainH(eye.x, eye.z) + 0.45; if (eye.y < fl) eye.y = fl;
     /* inside a hall it stays inside the walls and under the roof */
     if (HALL){ const c = HALL.P.worldToLocal(eye.clone()); c.x = clamp(c.x, -6.9, 6.9); if (c.z < 3.4) c.y = Math.min(c.y, 4.2); c.z = Math.max(c.z, -6.1); eye.copy(HALL.P.localToWorld(c)); }
@@ -790,8 +795,8 @@ ANIM.push((t) => { const on = !!GOAL && !LOCK && !FOCUS;
     const put = (x, z, yaw, total) => { if (n >= GUIDE.arrows.length) return; const m = GUIDE.arrows[n++]; m.visible = true; m.position.set(x, terrainH(x, z) + 0.16, z); m.rotation.y = yaw;
       const ph = ((t * 1.1 - total / 9) % 1 + 1) % 1; m.material.opacity = 0.35 + 0.65 * Math.pow(1 - ph, 4); };
     const C = S.start, F = GUIDE.from; let base = 0;
-    if (F){ const far = F.L - F.gap; for (let d = far; d >= 3.4; d -= 1.5) put(C[0] + F.ux * d, C[1] + F.uz * d, Math.atan2(F.ux, F.uz), far - d); base = far; }
-    for (let d = 3.4; d <= lane.L - lane.gap; d += 1.5) put(C[0] + lane.ux * d, C[1] + lane.uz * d, Math.atan2(-lane.ux, -lane.uz), base + d);
+    if (F){ const far = F.L - F.gap; for (let d = far; d >= 0.6; d -= 1.5) put(C[0] + F.ux * d, C[1] + F.uz * d, Math.atan2(F.ux, F.uz), far - d); base = far; }
+    for (let d = 0.6; d <= lane.L - lane.gap; d += 1.5) put(C[0] + lane.ux * d, C[1] + lane.uz * d, Math.atan2(-lane.ux, -lane.uz), base + d);
   } else if (on){
     /* a place with no walkway: the path is laid on the floor once, when the goal is set, and stays put; it is only laid again if she wanders well off it */
     const key = GOAL.x + ',' + GOAL.z, offPath = GUIDE.route && distToRoute(GUIDE.route, PL.pos.x, PL.pos.z).d > 9;
@@ -816,8 +821,40 @@ function frame(){ if (!running) return; const dt = Math.min(0.05, clock.getDelta
   updatePlayer(dt, simT); updateLumi(dt, simT); updatePip(dt, simT); ANIM.forEach(fn => fn(simT, dt)); updateCamera(dt); if (!paused) updateNear(); updateCompass(); updateHud(dt);
   renderer.render(scene, camera); requestAnimationFrame(frame); }
 
+/* loose magazine pages hanging on thin wires all over the Archive, like an issue that came apart in the air.
+   Each is a printed page: a small GLITCH header, a picture, a page number. They sway slowly and turn a little.
+   They are scenery only (nothing to press) and they keep clear of the walkways, the banks and the core.
+   To add pictures (for example posts saved from Glitch's Instagram into art/instagram/), add their paths to PAGE_ART */
+const PAGE_ART = ['art/team/chrome-2.webp', 'art/team/bloom-3.webp', 'art/team/chrome-5.webp', 'art/team/bloom-2.webp', 'art/team/chrome-4.webp', 'art/team/bloom-4.webp', 'art/team/chrome-6.webp',
+  'art/chrome-a.jpg', 'art/fashion-a.jpg', 'art/illustration-b.jpg', 'art/chrome-b.jpg', 'art/fashion-b.jpg', 'art/illustration-c.jpg', 'art/chrome-c.jpg', 'art/fashion-c.jpg', 'art/lilac-0.jpg',
+  'art/gown-mermaid.jpg', 'art/garment-0.jpg', 'art/room-a.jpg', 'art/room-c.jpg', 'art/illustration-a.jpg', 'art/environment-0.jpg', 'art/p/gown-mood-l1.jpg', 'art/p/green-3d.jpg'];
+function pageTexture(src, n){ const W = 512, H = 680, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const paint = im => { g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, W, H); g.fillStyle = '#17171b'; g.font = `900 40px ${FONT}`; g.fillText('GLITCH', 30, 62);
+    g.font = `600 13px ${FONT}`; g.fillStyle = '#7a7a82'; g.fillText('ISSUE 08 · THE FUTURE ISSUE', W - 250, 58);
+    const x = 30, y = 84, w = W - 60, h = H - 150; g.fillStyle = '#d9d6cd'; g.fillRect(x, y, w, h);
+    if (im){ const s = Math.max(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(im, x + (w - dw) / 2, y + (h - dh) * 0.15, dw, dh); g.restore(); }
+    g.fillStyle = '#17171b'; g.font = `800 15px ${FONT}`; g.fillText('THE NEW COUTURE', 30, H - 34); g.font = `500 15px ${FONT}`; g.fillStyle = '#7a7a82'; g.fillText(String(n).padStart(2, '0'), W - 56, H - 34); tex.needsUpdate = true; };
+  paint(null); const im = new Image(); im.onload = () => paint(im); im.src = src; return tex; }
+function hangPages(){ const rnd = mulberryP(9091), pages = [], geo = new THREE.PlaneGeometry(1.8, 2.4), wireGeo = new THREE.CylinderGeometry(0.008, 0.008, 1, 4), wireMat = new THREE.MeshBasicMaterial({ color: 0x8a8f9c });
+  /* a spot is fine if it is off the walkways (a band round the straight path from the landing to the bank and to the core) and away from the banks and the core */
+  const clear = (x, z) => !(Math.abs(x) < 4.5 && z > -30 && z < 36) && Math.hypot(x - S.gal1[0], z - S.gal1[1]) > 12 && Math.hypot(x - S.well[0], z - S.well[1]) > 13 && Math.hypot(x - S.start[0], z - S.start[1]) > 6 && Math.hypot(x, z) < 52;
+  let tries = 0; while (pages.length < PAGE_ART.length && tries++ < 900){
+    /* most pages float near the walk from the landing to the bank, so she passes them; the rest are spread wider */
+    const near = pages.length < PAGE_ART.length * 0.65, x = near ? (rnd() < 0.5 ? -1 : 1) * (5.5 + rnd() * 9) : (rnd() * 2 - 1) * 45, z = near ? -18 + rnd() * 50 : (rnd() * 2 - 1) * 45;
+    if (!clear(x, z) || pages.some(p => Math.hypot(p.x - x, p.z - z) < 3.2)) continue;
+    const i = pages.length, tex = pageTexture(PAGE_ART[i], 9 + i * 2), mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.32, roughness: 0.85, side: THREE.DoubleSide });
+    /* hung at eye height or a little above, so they sit in view as she walks */
+    const top = terrainH(x, z) + 3.9 + rnd() * 1.8, G = new THREE.Group(); G.position.set(x, top, z);
+    const pg = new THREE.Mesh(geo, mat); pg.position.y = -1.35; G.add(pg);
+    const wire = new THREE.Mesh(wireGeo, wireMat); wire.scale.y = 24; wire.position.y = 12; G.add(wire);
+    /* turned roughly towards the walkway so she sees the picture side as she passes */
+    const yaw = Math.atan2(-x, 4 - z) * 0.6 + (rnd() - 0.5) * 1.2; G.rotation.y = yaw; scene.add(G);
+    pages.push({ G, x, z, top, yaw, ph: rnd() * 6.28, sp: 0.3 + rnd() * 0.35 }); }
+  ANIM.push(t => pages.forEach(p => { p.G.rotation.y = p.yaw + Math.sin(t * p.sp + p.ph) * 0.4; p.G.rotation.z = Math.sin(t * p.sp * 1.7 + p.ph) * 0.05; p.G.position.y = p.top + Math.sin(t * p.sp * 1.3 + p.ph) * 0.15; }));
+  return pages.length; }
+function mulberryP(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 window.PLANET = {
-  build(cats){ cats.forEach((c, i) => { const G = buildGallery({ key: c.key, name: c.name, at: S['gal' + (i + 1)], works: c.works }); c.works.forEach(w => { if (w.files) placeShards(G, w.id, w.files); }); }); },
+  build(cats){ cats.forEach((c, i) => { const G = buildGallery({ key: c.key, name: c.name, at: S['gal' + (i + 1)], works: c.works }); c.works.forEach(w => { if (w.files) placeShards(G, w.id, w.files); }); }); this.pages = hangPages(); },
   say(sec = 3){ LUMI.talk = sec; }, shardsLeft(workId){ return SHARDS.filter(s => s.workId === workId && !s.found).length; },
   prepare(){ resize(); camera.position.set(-12, 60, 26); camera.lookAt(0, 0, 0); renderer.compile(scene, camera); renderer.render(scene, camera); },
   start(){ resize(); setTimeout(resize, 50); running = true; paused = false; simT = 0; INTRO_K = 0; PL.pos.copy(START); PL.pos.y = terrainH(START.x, START.z); PL.vel.set(0, 0, 0); PL.yaw = Math.PI;

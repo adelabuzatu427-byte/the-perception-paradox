@@ -787,6 +787,8 @@ body.paper #world.over{--pr:calc(min(420px,42vw) + 4vw);padding-right:var(--pr)}
 #world.over #space::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.06),transparent 30%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
 #world.over #floor,#world.over #fog,#world.over #dust,#world.over #avatar{display:none}
 #world.over #plates{position:static;width:auto;height:auto;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:22px 18px;padding:36px 28px 78px;transform:none;transform-style:flat;transition:opacity .3s}
+/* one folder per look now: it sits in the middle of the window, both ways */
+#world.over #plates{align-content:center;align-items:center;min-height:100%;box-sizing:border-box;padding-bottom:36px}
 #world.over #plates.out,#world.over #plates.in{transform:none;opacity:0;filter:none}
 #world.over .plate{position:relative;margin:0;width:112px;height:128px;transform:none!important;background:transparent;border:1px solid transparent;box-shadow:none;border-radius:8px}
 #world.over .plate::before,#world.over .plate::after{display:none}

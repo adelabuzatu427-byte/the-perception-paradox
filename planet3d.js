@@ -854,7 +854,7 @@ function hangPages(){ const rnd = mulberryP(9091), pages = [], geo = new THREE.P
   return pages.length; }
 function mulberryP(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 window.PLANET = {
-  build(cats){ cats.forEach((c, i) => { const G = buildGallery({ key: c.key, name: c.name, at: S['gal' + (i + 1)], works: c.works }); c.works.forEach(w => { if (w.files) placeShards(G, w.id, w.files); }); }); this.pages = hangPages(); },
+  build(cats){ cats.forEach((c, i) => { const G = buildGallery({ key: c.key, name: c.name, at: S['gal' + (i + 1)], works: c.works }); c.works.forEach(w => { if (w.files) placeShards(G, w.id, w.files); }); }); /* the loose hanging pages are switched off: only the three looks in their frames */ this.pages = 0; },
   say(sec = 3){ LUMI.talk = sec; }, shardsLeft(workId){ return SHARDS.filter(s => s.workId === workId && !s.found).length; },
   prepare(){ resize(); camera.position.set(-12, 60, 26); camera.lookAt(0, 0, 0); renderer.compile(scene, camera); renderer.render(scene, camera); },
   start(){ resize(); setTimeout(resize, 50); running = true; paused = false; simT = 0; INTRO_K = 0; PL.pos.copy(START); PL.pos.y = terrainH(START.x, START.z); PL.vel.set(0, 0, 0); PL.yaw = Math.PI;

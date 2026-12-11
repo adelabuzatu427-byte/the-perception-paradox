@@ -2742,13 +2742,18 @@ const qsOpen = () => document.body.classList.contains('nbq');
 $('#docClose').addEventListener('click', closeDraft); $('#dawn').addEventListener('click', e => { if (e.target === e.currentTarget && !DOC_FINAL) closeDraft(); }); $('#repBtn').addEventListener('click', openDraft); $('#repBtn2').addEventListener('click', openDraft);
 $('#nbTab').addEventListener('click', () => { if (DOC_FINAL) return; if (qsOpen()) closeQs(); else if (FRAME && PAPER_W && innerWidth <= 700) document.body.classList.toggle('paperopen'); else openQs(); });
 function openDawn(){ let gained = 0; WORKS.forEach(w => { if (w.verdict === w.maker) gained += w.bet * 2; }); INK.v += gained; renderDoc(true); $('#printBtn').hidden = false; $('#docClose').hidden = true; $('#dawn').hidden = false; }
-function dawnCount(){ if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const left = WORKS.filter(w => w.keep == null).length, words = TRUST.future && TRUST.makers && TRUST.trustNext, closing = !left && words;
+function dawnCount(){ if (typeof FILED !== 'undefined' && FILED) return; if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const left = WORKS.filter(w => w.keep == null).length, words = TRUST.future && TRUST.makers && TRUST.trustNext, closing = !left && words;
   $('#dawnCount').textContent = closing ? 'ready' : left ? `keep or drop ${left} more` : 'fill the last words'; $('#printBtn').disabled = !closing; }
 /* no layout at the end any more: Keep or Drop already decided what is in the issue. The kept looks are placed by themselves,
    the one she liked most (her stars once she knew more) on the cover, then a full page, then a quarter page; dropped looks stay out */
 function placeKept(){ const kept = WORKS.filter(w => w.keep !== false).sort((a, b) => (b.rate2 || b.rate1 || 0) - (a.rate2 || a.rate1 || 0)), slots = ['cover', 'full', 'quarter'];
   WORKS.forEach(w => { w.after = 'none'; }); kept.forEach((w, i) => { w.after = slots[i] || 'none'; }); window.glitchTrack('issue placed from keep / drop'); }
-$('#printBtn').addEventListener('click', () => { $('#dawn').hidden = true; placeKept(); openReport(); });
+/* the game ends here, on Who made what: no magazine page after it. Sign and file still places the kept looks and saves the results
+   (openReport does the counting and sending), then the report stays hidden and the button turns into Play again */
+var FILED = false;
+$('#printBtn').addEventListener('click', () => { if (FILED){ location.reload(); return; } FILED = true; placeKept(); openReport(); $('#report').hidden = true; $('#dawn').hidden = false;
+  document.querySelectorAll('#dawn .fk').forEach(b => { b.disabled = true; }); $('#printBtn').textContent = 'Play again'; $('#printBtn').disabled = false;
+  $('#dawnCount').textContent = `Filed. Thanks for playing · ${$('#repSaved').textContent}`; });
 /* the last thing she sees is the magazine itself, not a table: a cover and an inside page laid out from her own "run it as" choices.
    The look she ran as the cover fills the cover; full and quarter pages sit inside at those sizes; what she did not run is listed, greyed, as left out.
    Every look carries its real maker, what she said, and how much she liked it before and after knowing */

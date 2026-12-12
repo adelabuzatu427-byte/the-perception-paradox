@@ -29,7 +29,7 @@ window.glitchTrack('open');
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.OFFICE_ERR = null; addEventListener('error', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.message || 'script error') + (e.filename ? ' (' + e.filename.split('/').pop() + ')' : ''); }); addEventListener('unhandledrejection', e => { if (!window.OFFICE3D) window.OFFICE_ERR = (e.reason && e.reason.message) || String(e.reason); });</script>
 <script type="module" src="office3d.js?v=37" onerror="window.OFFICE_ERR='office3d.js did not load'"></script>
-<script type="module" src="planet3d.js?v=84"></script>
+<script type="module" src="planet3d.js?v=87"></script>
 <script src="layoutdesk.js?v=10"></script>
 <script type="module" src="hall3d.js?v=4"></script>
 <style>
@@ -361,7 +361,7 @@ input.fill{width:100%;margin-top:0;cursor:text;color:#1a3fa0}input.fill::placeho
 .binlink{flex:none;background:none;border:0;padding:0;color:#9aa0ad;font-size:12px;text-decoration:underline;white-space:nowrap;cursor:pointer}.binlink:hover{color:#eef1f5}
 /* quick look: the file opened large over the window */
 .binlook{position:fixed;inset:0;z-index:14;display:grid;place-items:center;padding:24px;background:rgba(4,5,8,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-body.paper .binlook{padding-right:calc(min(420px,42vw) + 24px)}
+body.paper .binlook{padding-right:calc(var(--pw) + 24px)}
 .blcard{position:relative;display:grid;gap:10px;justify-items:center;max-width:min(560px,100%)}
 .blimg{width:min(420px,72vw);aspect-ratio:3/4;background-repeat:no-repeat;background-color:#22252d;border:4px solid #f2f2ef;box-shadow:0 30px 80px rgba(0,0,0,.7)}
 .bltext{width:min(420px,80vw);min-height:220px;padding:22px 24px;background:#f4f4f1;color:#22252b;box-shadow:0 30px 80px rgba(0,0,0,.7);display:grid;align-content:start;gap:14px}
@@ -461,7 +461,7 @@ body.paper .binlook{padding-right:calc(min(420px,42vw) + 24px)}
 .nbin{flex:1;min-width:0;font:inherit;color:#1a3fa0;background:transparent;border:0;border-bottom:2px dashed rgba(26,63,160,.55);padding:0 4px;line-height:24px}.nbin:focus{outline:none;border-bottom-style:solid}.nbin::placeholder{color:rgba(26,63,160,.45)}
 .nb .nbadd{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#232a3b;background:transparent;border:1px solid rgba(35,42,59,.4);border-radius:3px;padding:4px 8px}
 /* the paper report, beside the frame: she answers on paper while she looks */
-#paper{position:fixed;right:0;top:0;bottom:0;width:min(420px,42vw);z-index:13;overflow:auto;padding:22px 22px 28px 34px;color:#232a3b;font-family:var(--display);font-size:14px;line-height:28px;box-shadow:-20px 0 50px rgba(0,0,0,.6);
+#paper{position:fixed;right:0;top:0;bottom:0;width:var(--pw);z-index:13;overflow:auto;padding:22px 22px 28px 34px;color:#232a3b;font-family:var(--display);font-size:14px;line-height:28px;box-shadow:-20px 0 50px rgba(0,0,0,.6);
   background:linear-gradient(90deg,transparent 18px,rgba(214,80,80,.35) 18px,rgba(214,80,80,.35) 19px,transparent 19px),repeating-linear-gradient(180deg,transparent 0 27px,rgba(80,110,170,.22) 27px 28px),linear-gradient(180deg,#f6f1e6,#efe8da);scrollbar-width:thin;scrollbar-color:rgba(35,42,59,.35) transparent}
 #paper::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:4px;background:repeating-linear-gradient(180deg,transparent 0 18px,rgba(35,42,59,.35) 18px 26px)}
 #paper .ph{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#6b7891;line-height:28px}
@@ -500,7 +500,7 @@ body.paper .binlook{padding-right:calc(min(420px,42vw) + 24px)}
 #paper .verdict{display:inline-block;margin-left:10px;padding:1px 8px;border:2px solid;border-radius:3px;font-weight:700;font-size:13px;transform:rotate(-2deg)}#paper .verdict.ok{color:#1f7a3a}#paper .verdict.no{color:#b4343a}
 #paper .pick2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#paper .pbtn{font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border:2px solid #232a3b;border-radius:4px;background:transparent;color:#232a3b;cursor:pointer}#paper .pbtn:hover{background:#232a3b;color:#f6f1e6}
 #paper .pclose{position:absolute;z-index:3;right:12px;top:10px;background:none;border:1px solid rgba(35,42,59,.4);border-radius:3px;color:#232a3b;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;display:none}
-body.paper #viewer{padding-right:calc(min(420px,42vw) + 20px)}
+body.paper #viewer{padding-right:calc(var(--pw) + 20px)}
 /* the notebook: the question page on its own, in the middle, with a tab per look */
 body.nbq #paper{display:block;left:50%;right:auto;top:3vh;bottom:3vh;width:min(560px,94vw);transform:translateX(-50%);border-radius:4px;z-index:40;box-shadow:0 0 0 100vmax rgba(5,6,9,.6),0 30px 70px rgba(0,0,0,.6)}body.nbq #paper .pclose{display:block}
 #paper .qtabs{display:flex;gap:8px;margin:2px 60px 10px 0;flex-wrap:wrap}#paper .qtab{position:relative;width:46px;height:56px;padding:0;border:1px solid rgba(35,42,59,.3);border-radius:3px;background:#fff;cursor:pointer;overflow:hidden;opacity:.65}#paper .qtab img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}#paper .qtab span{position:absolute;right:2px;bottom:2px;min-width:14px;padding:0 3px;background:#232a3b;color:#fff;font:700 9px/14px var(--mono);border-radius:2px}#paper .qtab.on{opacity:1;outline:2px solid #232a3b;outline-offset:1px}#paper .qtab.done span{background:#2f7a52}
@@ -508,7 +508,7 @@ body.nbq #paper{display:block;left:50%;right:auto;top:3vh;bottom:3vh;width:min(5
 #planetCanvas.tear{filter:contrast(1.7) brightness(1.3) grayscale(.6);transform:translateX(var(--gx,8px)) skewX(-1.5deg);clip-path:polygon(0 0,100% 0,100% 38%,96% 38%,96% 45%,100% 45%,100% 100%,0 100%,0 72%,4% 72%,4% 63%,0 63%)}
 /* the forensic scope: the picture fills the room, four tools on the left, the marks she finds drawn on it in red pen */
 #inspect{position:fixed;inset:0;z-index:12;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 55% 45%,#121620,#030406 78%);color:var(--fg)}
-body.paper #inspect{right:min(420px,42vw)}
+body.paper #inspect{right:var(--pw)}
 #inspect .ibar{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid rgba(230,234,240,.14);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #inspect .ibar b{color:var(--fg);font-weight:500;letter-spacing:.06em;text-transform:none}
 #inspect .sig{display:none!important;gap:3px;align-items:flex-end;height:14px}#inspect .sig i{width:4px;background:rgba(230,234,240,.18);border-radius:1px}#inspect .sig i:nth-child(1){height:4px}#inspect .sig i:nth-child(2){height:6px}#inspect .sig i:nth-child(3){height:9px}#inspect .sig i:nth-child(4){height:11px}#inspect .sig i:nth-child(5){height:14px}#inspect .sig i.on{background:var(--ice);box-shadow:0 0 6px var(--ice)}
@@ -626,11 +626,11 @@ body.paper #inspect{right:min(420px,42vw)}
 #iMarks{gap:8px;flex-wrap:wrap;margin-left:auto}#iMarks span{font:600 12px/1.1 var(--display);color:#ff8080;border:1px solid rgba(255,90,90,.35);border-radius:3px;padding:4px 8px}#iMarks span.fake{color:var(--muted);border-color:rgba(230,234,240,.2);text-decoration:line-through}#iMarks span.real{color:#7dffc2;border-color:rgba(76,240,165,.4)}
 /* the tools sit in one row above the picture, at every width */
 #inspect{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#inspect .tools{grid-template-columns:none;grid-auto-flow:column;justify-content:center;border-right:0;border-bottom:1px solid rgba(230,234,240,.1);padding:8px 10px;overflow-x:auto}
-@media(max-width:700px){body.paper #inspect{right:0}#inspect{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#inspect .tools{grid-auto-flow:column;justify-content:center;border-right:0;border-bottom:1px solid rgba(230,234,240,.1);padding:8px}#inspect .tool{width:68px;padding:6px 2px}#inspect .tool small{display:none}#inspect .pic>img{max-height:calc(100vh - 250px)}}
-body.paper #pip{right:calc(min(420px,42vw) + 18px)}
-body.paper #lumi{left:calc((100% - min(420px,42vw)) / 2)}
-body.paper #world.over{padding-right:min(420px,42vw)}
-@media(max-width:700px){#paper{display:none;width:100%}body.paperopen #paper{display:block}#paper .pclose{display:block}body.paper #viewer{padding-right:20px}body.paper #pip{right:18px}body.paper #lumi{left:50%}body.paper #world.over{padding-right:0}}
+@media(max-width:520px){body.paper #inspect{right:0}}@media(max-width:700px){#inspect{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#inspect .tools{grid-auto-flow:column;justify-content:center;border-right:0;border-bottom:1px solid rgba(230,234,240,.1);padding:8px}#inspect .tool{width:68px;padding:6px 2px}#inspect .tool small{display:none}#inspect .pic>img{max-height:calc(100vh - 250px)}}
+body.paper #pip{right:calc(var(--pw) + 18px)}
+body.paper #lumi{left:calc((100% - var(--pw)) / 2)}
+body.paper #world.over{padding-right:var(--pw)}
+@media(max-width:520px){#paper{display:none;width:100%}body.paperopen #paper{display:block}#paper .pclose{display:block}body.paper #viewer{padding-right:20px}body.paper #pip{right:18px}body.paper #lumi{left:50%}body.paper #world.over{padding-right:0}}
 #nbTab{position:fixed;left:18px;bottom:18px;z-index:9;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:4px;border:1px solid rgba(230,234,240,.35);background:linear-gradient(180deg,#1b1d24,#0d0e13);color:#e9eaec;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 #nbTab svg{width:30px;height:30px;display:block;image-rendering:pixelated}#nbTab .caret{animation:nbcaret 1s steps(1) infinite}@keyframes nbcaret{50%{opacity:0}}
 /* her headset: tap it to call the Archive. A cyan ring pulses out from the middle of the screen while the line opens */
@@ -643,8 +643,8 @@ body.paper #world.over{padding-right:min(420px,42vw)}
 #nbTab.pulse svg{animation:nbpen .6s steps(2) 2}@keyframes nbpen{50%{transform:translate(-1px,1px)}}
 #nbTab .badge{position:absolute;right:-8px;top:-8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#b4343a;color:#fff;font:700 11px/20px var(--mono);text-align:center;font-style:normal}
 #nbTab.pulse{animation:nbpulse .6s ease-out}@keyframes nbpulse{0%{transform:scale(1)}30%{transform:scale(1.08) rotate(-2deg)}100%{transform:scale(1)}}
-@media(max-width:760px){#nbTab{left:auto;right:12px;bottom:auto;top:52px}body.paper #nbTab{right:calc(min(420px,42vw) + 12px);top:auto;bottom:18px}}
-@media(max-width:700px){body.paper #nbTab{right:12px}}
+@media(max-width:760px){#nbTab{left:auto;right:12px;bottom:auto;top:52px}body.paper #nbTab{right:calc(var(--pw) + 12px);top:auto;bottom:18px}}
+@media(max-width:520px){body.paper #nbTab{right:12px}}
 #viewer .body{font-size:15px;line-height:1.6}
 #viewer .body.glitchy{font-family:var(--mono);letter-spacing:.06em;text-shadow:1px 0 var(--glitch),-1px 0 var(--ice)}
 #viewer .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -775,7 +775,7 @@ body.paper #world.over{padding-right:min(420px,42vw)}
 #world.over{grid-template-columns:1fr;background:rgba(7,8,11,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}#world.over #tree{display:none}
 /* in 2090 she looks into a frame the way you look into a computer: a monitor, one window, a few files on a plain desktop */
 #world.over{--pt:7vh;--pl:7vw;--pr:7vw;--pb:13vh;padding:var(--pt) var(--pr) var(--pb) var(--pl);grid-template-rows:auto 1fr;background:radial-gradient(90% 80% at 50% 45%,rgba(20,24,34,.7),rgba(3,4,6,.92))}
-body.paper #world.over{--pr:calc(min(420px,42vw) + 4vw);padding-right:var(--pr)}
+body.paper #world.over{--pr:calc(var(--pw) + 4vw);padding-right:var(--pr)}
 #world.over::before{content:"";position:absolute;z-index:-1;inset:calc(var(--pt) - 18px) calc(var(--pr) - 18px) calc(var(--pb) - 34px) calc(var(--pl) - 18px);border-radius:16px;background:linear-gradient(180deg,#2a2d35,#121318 60%,#1b1d23);box-shadow:0 50px 90px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.05)}
 #world.over::after{content:"ARCHIVE · MEMORY";position:absolute;z-index:-1;top:calc(100% - var(--pb) + 8px);left:calc(var(--pl) + (100% - var(--pl) - var(--pr)) / 2);transform:translateX(-50%);font-family:var(--mono);font-size:9px;letter-spacing:.4em;color:rgba(230,234,240,.35);padding-top:2px}
 #world.over #path{border-radius:6px 6px 0 0;padding:9px 14px 9px 78px;position:relative;background:linear-gradient(180deg,#2c303a,#1d2027);border:1px solid rgba(255,255,255,.08);border-bottom-color:rgba(0,0,0,.5);box-shadow:none;font-size:11px}
@@ -811,6 +811,10 @@ body.paper #world.over{--pr:calc(min(420px,42vw) + 4vw);padding-right:var(--pr)}
 body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));bottom:112px}
 #choice .card p{font-size:15px;line-height:1.6;color:var(--fg)}#choice .actions{justify-content:flex-start}
 #revel .big{font-size:clamp(15px,2vw,19px)}
+/* the very last screen: a thank-you card over the Who made what page */
+#thanks{z-index:40}#thanks .big{font-size:clamp(15px,2vw,19px)}
+/* the Thank you card leads on to the team's print page, where the same three looks can be seen at every AI stage */
+#thanks .thxnext{margin:0;color:var(--muted);line-height:1.5}#thanks .thxbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}#thanks a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #revel,#claims{place-items:start center;z-index:27}#revel .card,#claims .card{width:min(100%,600px);margin:auto}#claims .big{font-size:clamp(15px,2vw,18px)}
 .rrow .verd.agree{color:#cfd5df;opacity:.7}.rrow .verd.differ{color:#ffd27a}
 .rrow .pick button{font:inherit;font-size:12.5px;color:#e9edf3;background:rgba(255,255,255,.05);border:1px solid rgba(214,220,230,.3);border-radius:4px;padding:7px 11px;cursor:pointer}
@@ -828,6 +832,32 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 @media(max-width:760px){#planetHud{font-size:9px;gap:8px;padding:6px 8px}#compass{font-size:10.5px;bottom:64px;padding:8px 14px}}
 @media(max-width:760px){#world{grid-template-columns:1fr}#tree{display:none}#lumi{left:12px;width:calc(100% - 120px)}#pipOffice{left:6%;width:80px}#office .clock{right:6%}#office .monitor{left:34%;width:56vw}#roseOffice{left:76%;width:38vw}#avatar{width:72px;left:22%}}
 @media(prefers-reduced-motion:reduce){.plate .in,#bg,#dive .t,#dive .bar,#dive .ring,#floor,#dust i,#lensAv,.mark.seen{animation:none}}
+/* ===== design fixes (12-11) ===== */
+/* the notebook stays on the right down to phone size (520px). One width for the panel; on narrow screens it takes a little more room,
+   and the small photo on the page hides there (the picture is right next to it anyway) */
+:root{--pw:min(420px,42vw)}
+@media(max-width:900px){:root{--pw:max(48vw,280px)}#paper{padding:18px 16px 24px 28px}#paper .photo{display:none}}
+@media(max-width:520px){:root{--pw:100%}}
+/* one main button per background: silver on the dark screens (.btn), dark ink on the light pages (notebook, Who made what) */
+#paper .fileBtn.next{background:#232a3b;border-color:#232a3b;color:#f6f1e6;animation:nextPulse 1.5s ease-in-out infinite}#paper .fileBtn.next:hover{background:#343d54}
+@keyframes nextPulse{50%{box-shadow:0 0 0 7px rgba(35,42,59,.18)}}
+@media (prefers-reduced-motion:reduce){#paper .fileBtn.next{animation:none}}
+#dawn.magmode #printBtn{background:#17171b;color:#f6f4ef;border:0}#dawn.magmode #printBtn:disabled{opacity:.35}
+/* the chrome logo on Who made what, like the cover and the Thank you card */
+.fmast img{display:block;height:clamp(56px,9vw,96px);width:auto;filter:drop-shadow(0 4px 14px rgba(0,0,0,.45))}
+/* readable small text: nothing a player needs below 11–12px, and darker greys on the light pages */
+.eyebrow{font-size:11.5px}
+.who label{font-size:12px}
+#lumi .who,#bubble .who{font-size:11.5px}#lumi .go,#bubble .go{font-size:12px;color:#c3c8d2}
+#pip,#nbTab,#callTab{font-size:11.5px}
+#paper .ph{font-size:11.5px;color:#4f5a72}#paper .psec i{font-size:12px;color:#5f6a85}#paper .pclose{font-size:11.5px}
+#iNb,#iClose{font-size:11.5px}
+@media(min-width:701px){#inspect .tool{font-size:10.5px;width:84px}#inspect .tool small{font-size:10.5px;color:#b4bac6}}
+@media(max-width:700px){#inspect .tool{font-size:10.5px}}
+#iStage .cmppick>span,#iStage .cmppick i,#inspect .cmplab{font-size:11px}
+.hint3 kbd.wide{font-size:11px}
+#dawn.magmode #dawnCount{color:#4a5468;font-size:11.5px}
+.stars button{color:rgba(35,42,59,.45)}
 </style>
 </head>
 <body>
@@ -904,6 +934,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
 <aside id="paper" hidden aria-label="Her report page for this work"></aside>
 <div class="wrap" id="choice" hidden><div class="card"><span class="eyebrow" id="chWho">The Archive</span><p id="chText"></p><div class="actions" id="chBtns"></div></div></div>
 <div class="wrap" id="claims" hidden><div class="card"><div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">the Archive</span><h1 class="silver">My answers</h1></div></div><p class="big" id="clLine"></p><div class="revres" id="clRes"></div><div class="actions"><span class="eyebrow"></span><button class="btn" id="clBtn" type="button">bring the labels back →</button></div></div></div>
+<div class="wrap" id="thanks" hidden><div class="card"><div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">Issue 08 · sent</span><h1 class="silver">Thank you!</h1></div></div><p class="big">Your issue is sent. Thank you for playing The Perception Paradox and for helping with this research.</p><p class="thxnext">Next: see the same three looks at every AI stage, and choose what goes into the printed issue.</p><div class="actions"><span class="eyebrow" id="thxSaved"></span><span class="thxbtns"><button class="btn ghost" id="thxBtn" type="button">Play again</button><a class="btn" id="thxPrint" href="https://glitchweb.figma.site/customise-for-print" target="_blank" rel="noopener">Customise for print</a></span></div></div></div>
 <div class="wrap" id="revel" hidden><div class="card"><div class="head"><img class="logo" src="art/glitch-logo.png" alt="Glitch" draggable="false"><div><span class="eyebrow">the Archive</span><h1 class="silver">Before you go</h1></div></div><div class="revres" id="revRes"></div><p class="big" id="revLine"></p><p id="revMore"></p><div class="actions"><span class="eyebrow" id="revChoice"></span><button class="btn" id="revBtn" type="button">Report</button></div></div></div>
 
 <div id="world" hidden>
@@ -939,7 +970,7 @@ body.planet #lumi{left:50%;transform:translateX(-50%);width:min(560px,calc(100% 
     <div class="ribbons" id="ribbons"></div>
     <div class="page">
       <div class="doc" id="doc"></div>
-      <div class="devfoot"><span class="eyebrow" id="dawnCount"></span><button class="btn" id="printBtn" type="button" disabled hidden>Sign and file</button><button class="btn ghost" id="docClose" type="button" hidden>Close</button></div>
+      <div class="devfoot"><span class="eyebrow" id="dawnCount"></span><button class="btn" id="printBtn" type="button" disabled hidden>Send it</button><button class="btn ghost" id="docClose" type="button" hidden>Close</button></div>
     </div>
   </div>
 </div>
@@ -976,9 +1007,11 @@ const CATS_ALL = [
     works: [['garment-0', 'Lookbook A · the green dress', 'ai'], ['lilac-0', 'Lookbook B · the lilac set', 'human']] },
   /* Kas's gowns: his three finished looks (level 3: generated, but held to his own hand sketches step by step), the ones with the most process behind them */
   { key: 'GOWN', name: 'The Atelier', tip: 'Three finished looks. Read their files, and see how each one was made.',
-    /* the three looks are the team's own artworks: a generated face (visage), a photographed look (bloom-0), and a photograph with AI chrome added (drip-2).
+    /* the three looks are the team's own artworks, credited the same way as the team's Customise for print page (glitchweb.figma.site):
+       visage = "Epulsion", a real photograph with AI chrome added (both); bloom-0 = "Cartoon Garden", a photograph (human);
+       drip-2 = "AI Fashion Editorial", AI-made from the start (ai).
        Before these, the looks were garment-0, lilac-0 and gown-mermaid; their marks and files are still below, unused */
-    works: [['visage', 'Atelier A', 'ai'], ['bloom-0', 'Atelier B', 'human'], ['drip-2', 'Atelier C', 'both']] },
+    works: [['visage', 'Atelier A', 'both'], ['bloom-0', 'Atelier B', 'human'], ['drip-2', 'Atelier C', 'ai']] },
   { key: 'ENVIRONMENT', name: 'Environment', tip: 'Count the lights. Generated rooms are lit from nowhere.',
     works: [['room-a', 'Environment · Colour & Light', 'human'], ['room-b', 'Environment · Threads & Texture', 'ai'], ['environment-4', 'Environment · the white room', 'both']] },
   { key: 'ILLUSTRATION', name: 'Fashion illustration', tip: 'Look at the hands and the pen lines. A person’s line hesitates and overlaps; a machine’s is smooth everywhere, and the hands go strange.',
@@ -997,18 +1030,18 @@ const CATS = ORDER.map(k => CATS_ALL.find(c => c.key === k));
 const TEAM_SRC = { 'visage': 'art/team/visage.webp', 'bloom-0': 'art/team/bloom-1.webp', 'drip-2': 'art/team/chrome-3.webp' };
 const SPEC = {
   /* the team's three looks: marks written from what is really in each picture */
-  /* Atelier A, the front-facing chrome face: generated from start to end */
-  'visage': { ai: [['The skin on the forehead is a maze of tiny lines, not pores.', 50, 17, 'grain'], ['The eyebrows are made of scales, not hairs.', 34, 37, 'loupe'], ['Left and right mirror each other, line for line.', 50, 30, 'loupe'],
-      ['The chrome threads sink into the skin and come out again with no join.', 30, 55, 'loupe'], ['Under the grain, skin and metal are made of the same smooth stuff.', 62, 62, 'grain']],
-    human: [['Metal wire, bent and glued on by hand, stud by stud.', 68, 30, 'loupe'], ['A real hairline, combed back wet.', 50, 5, 'loupe']], both: [['A real portrait, with the chrome drawn over it later.', 50, 76, 'loupe'], ['Real eyes in a face that a machine smoothed.', 62, 43, 'grain']] },
+  /* Atelier A, the front-facing chrome face ("Epulsion"): a real photograph, with the chrome lines added by AI afterwards */
+  'visage': { both: [['A real hairline, combed back wet: each strand catches the light its own way.', 50, 5, 'loupe'], ['The chrome lines cast no shadow on the skin under them.', 30, 55, 'loupe'], ['Left and right chrome lines mirror each other, line for line, on a face that does not.', 50, 30, 'loupe'],
+      ['Under the chrome the skin has real pores and a little shine.', 62, 62, 'grain'], ['Under the grain the chrome is smooth as glass, the skin is not.', 50, 17, 'grain']],
+    human: [['Metal wire, bent and glued on by hand, stud by stud.', 68, 30, 'loupe'], ['A make-up artist painted the silver lines on set.', 40, 45, 'loupe']], ai: [['The eyebrows are made of scales, not hairs.', 34, 37, 'loupe'], ['A face that never sat in front of a camera.', 60, 40, 'grain']] },
   /* Atelier B, the floral two-piece: a photograph of a sewn look, nothing added */
   'bloom-0': { human: [['Stray hairs cross her forehead, each one going its own way.', 78, 12, 'loupe'], ['The print bends and breaks where the fabric is gathered at the strap.', 30, 24, 'loupe'], ['A thin drawstring hangs at the edge of the skirt, knotted by hand.', 4, 62, 'loupe'],
       ['Skin with freckles and a little shine: no two patches alike.', 62, 28, 'grain'], ['The cloth has a weave under the grain, and the print sits in it.', 38, 82, 'grain']],
     ai: [['The flowers repeat across the skirt like a stamp.', 30, 86, 'grain'], ['Her arm disappears behind her with no elbow.', 82, 56, 'loupe']], both: [['A photographed body in a print that a machine drew.', 45, 42, 'grain'], ['Real braids, with strands too smooth to be hair.', 90, 30, 'loupe']] },
-  /* Atelier C, the chrome portrait: a photograph (the ear cuffs are real metal) with liquid chrome added on the skin by AI */
-  'drip-2': { both: [['The ear cuffs throw a hard reflection of the studio lights: real metal, photographed.', 18, 34, 'loupe'], ['The chrome on the cheek casts no shadow on the skin under it.', 40, 40, 'loupe'], ['Each drip ends in the same perfect bead, like a rule repeated.', 46, 47, 'loupe'],
-      ['The skin has pores and uneven shine: a real face under the lines.', 62, 50, 'grain'], ['Under the grain the added chrome is smooth as glass, with none of the scratches the ear cuffs have.', 33, 78, 'grain']],
-    human: [['Liquid metal, piped onto the skin by a make-up artist.', 42, 36, 'loupe'], ['A real chain lying on the knit, heavy enough to dent it.', 36, 80, 'grain']], ai: [['A face that never sat in front of a camera.', 60, 38, 'loupe'], ['The knit of the collar repeats like a tile.', 45, 72, 'grain']] },
+  /* Atelier C, the chrome portrait with ear spikes ("AI Fashion Editorial"): AI-made from the start, ear spikes and all */
+  'drip-2': { ai: [['The ear spikes and the chrome on the skin shine the same way: one material, drawn together.', 18, 34, 'loupe'], ['The chrome on the cheek casts no shadow on the skin under it.', 40, 40, 'loupe'], ['Each drip ends in the same perfect bead, like a rule repeated.', 46, 47, 'loupe'],
+      ['The skin is too even: the same smooth shine from brow to chin.', 62, 50, 'grain'], ['The knit of the collar repeats like a tile.', 45, 72, 'grain']],
+    human: [['Liquid metal, piped onto the skin by a make-up artist.', 42, 36, 'loupe'], ['A real chain lying on the knit, heavy enough to dent it.', 36, 80, 'grain']], both: [['A real face, photographed, with chrome drawn over it later.', 60, 38, 'loupe'], ['Steel ear cuffs worn on set, scratched from use.', 33, 78, 'grain']] },
   /* Kas's gowns: marks written from what is really in each picture */
   'gown-mermaid': { both: [['The seams curve down the skirt along the panel lines of his sketch.', 56, 70, 'grain'], ['The ruching on the bodice melts into itself: generated cloth.', 52, 40, 'loupe'], ['Her fingers rest on fabric that has no edge under them.', 43, 50, 'loupe'], ['The train is one smooth sweep, no seam where it meets the floor.', 24, 86, 'grain'], ['Under the grain the red has no weave at all: one flat, generated surface.', 60, 47, 'grain']],
     human: [['Each fold pinned by hand on a stand.', 52, 42, 'loupe'], ['A real studio floor under the train.', 50, 95, 'grain']], ai: [['A dress made from a sentence alone.', 50, 70, 'grain'], ['A face from nowhere: no sketch behind it.', 50, 9, 'loupe']] },
@@ -1073,49 +1106,49 @@ const REALF = {
 /* Each file is a real document she opens and reads: n = file name, kind/date/size for the file list, sum = the one line her notebook
    keeps once she has opened it, body = what is in the file. Emails carry their own header (eml). The game is set in 2090 */
 const REALT = {
-  /* the team's three looks. A: the generated face. B: the photographed floral look. C: the photographed portrait with AI chrome added */
+  /* the team's three looks, credited like the team's print page. A: a photograph with AI chrome added. B: the photographed floral look. C: AI-made from the start */
   'visage': [
-    { n: 'submission_form.pdf', kind: 'PDF document', date: '14.03.2090 02:40', size: '2 KB', sum: 'Submission form: no model on set, no shoot. Made with “GENERA Studio”, time spent 21 minutes.',
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '14.03.2090 11:20', size: '2 KB', sum: 'Submission form: a model on set for an hour, shot on camera. The chrome lines on the face were added afterwards with “GENERA Retouch”.',
       body: `GLITCH · SUBMISSION FORM · issue 08
 
 Maker                  Atelier A (M.)
 Look                   chrome face, front view
-Model on set           no
-Shoot                  —
-Made with              GENERA Studio 6.2
-Time spent             21 minutes
-Raw files on request   no
-Sent                   14.03.2090 02:40` },
-    { n: 'invoice_A-0314.pdf', kind: 'PDF document', date: '14.03.2090 02:46', size: '1 KB', sum: 'Invoice: 80 generated images and half an hour of direction. No model, no studio. Total € 61.',
+Model on set           yes, one, one hour
+Shoot                  studio
+Made with              camera; then GENERA Retouch
+                       for the chrome on the face
+Time spent             one day, and three hours of retouch
+Raw files on request   yes, the frame before retouch
+Sent                   14.03.2090 11:20` },
+    { n: 'invoice_A-0314.pdf', kind: 'PDF document', date: '14.03.2090 11:26', size: '1 KB', sum: 'Invoice: a photographer, a model and make-up, plus four passes of AI retouch. Total € 490.',
       body: `INVOICE A-0314 · to Glitch Magazine
 
-Image generation, 80 images     € 15
-Upscale, 4K                      €  6
-Direction, 0.5 h                 € 40
-Model                            —
-Studio                           —
+Photographer, 1 h                € 150
+Model, 1 h                       € 125
+Hair and make-up                 €  90
+AI retouch, 4 passes             €  25
+Direction, 2 h                   € 100
 
-Total                            € 61` },
-    { n: 'picture_desk_check.txt', kind: 'Text document', date: '14.03.2090 08:15', size: '1 KB', sum: 'Picture desk check: no camera, no photographer. Software “GENERA Studio”, source “text-to-image”.',
-      body: `PICTURE DESK · file check before print
-look_A_final.jpg
+Total                            € 490` },
+    { n: 'credit_and_rights.pdf', kind: 'PDF document', date: '14.03.2090 11:30', size: '1 KB', sum: 'Credit and rights form: photograph by M., chrome on the face generated. Asks for the credit “photograph with generated elements”.',
+      body: `CREDIT AND RIGHTS · issue 08
 
-Created        14.03.2090 02:31
-Camera         —
-Photographer   —
-Software       GENERA Studio 6.2
-Source         text-to-image
-Size           3840 × 4410 px
+Photograph          M., Atelier A
+Hair and make-up    slicked back, on set
+Chrome on face      generated, GENERA Retouch 3
+Model release       signed, covers the retouch
 
-Note: maker says a larger file can be
-regenerated “in a minute”.` },
-    { n: 'email_to_editor.eml', kind: 'Email', date: '14.03.2090 02:44', size: '3 KB', sum: 'Email, 02:44 at night: “We ran it with the new tool overnight, so there was no model and no shoot.”',
-      eml: { from: 'M. (Atelier A) <studio@atelier-a.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Chrome face for issue 08', date: '14.03.2090 02:44' },
+Credit line asked for:
+“Atelier A · photograph with generated elements”` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '14.03.2090 11:18', size: '3 KB', sum: 'Email: “The portrait is a real shoot. The chrome lines on her face were added afterwards with the retouch tool.”',
+      eml: { from: 'M. (Atelier A) <studio@atelier-a.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Chrome face, with a note', date: '14.03.2090 11:18' },
       body: `Hi Lumi,
 
-Attached is the chrome face for the future issue. We ran it with the new tool overnight, so there was no model and no shoot. One file only.
+The portrait is a real shoot: she sat for an hour, hair slicked back, plain skin.
 
-Let me know if the metal needs to be warmer. I can regenerate in a minute.
+The chrome lines across her forehead, cheeks and neck were not there on set. I added them afterwards with the retouch tool, four passes, choosing where each line runs. I can send you the frame from before if you want to see the difference.
+
+Please credit it as a photograph with generated elements.
 
 M.` }],
   'bloom-0': [
@@ -1159,48 +1192,49 @@ Nothing was retouched except the dust on the backdrop.
 
 I.` }],
   'drip-2': [
-    { n: 'submission_form.pdf', kind: 'PDF document', date: '13.03.2090 21:15', size: '2 KB', sum: 'Submission form: a model on set for two hours, shot on camera. The chrome on the skin was added afterwards with “GENERA Retouch”.',
+    { n: 'submission_form.pdf', kind: 'PDF document', date: '13.03.2090 23:40', size: '2 KB', sum: 'Submission form: no model on set, no shoot. Made with “GENERA Studio”, time spent 26 minutes.',
       body: `GLITCH · SUBMISSION FORM · issue 08
 
 Maker                  Atelier C (Y.)
-Look                   chrome portrait
-Model on set           yes, one, two hours
-Shoot                  studio
-Made with              camera; then GENERA Retouch
-                       for the chrome on the skin
-Jewellery              ear cuffs, cast steel, worn on set
-Time spent             one day, and two hours of retouch
-Raw files on request   yes, the frame before retouch
-Sent                   13.03.2090 21:15` },
-    { n: 'invoice_C-0313.pdf', kind: 'PDF document', date: '13.03.2090 21:20', size: '1 KB', sum: 'Invoice: a photographer, a model and the loan of the ear cuffs, plus three passes of AI retouch. Total € 750.',
+Look                   chrome portrait, ear spikes
+Model on set           no
+Shoot                  —
+Made with              GENERA Studio 6.2
+Jewellery              —
+Time spent             26 minutes
+Raw files on request   no
+Sent                   13.03.2090 23:40` },
+    { n: 'invoice_C-0313.pdf', kind: 'PDF document', date: '13.03.2090 23:45', size: '1 KB', sum: 'Invoice: 96 generated images and half an hour of direction. No model, no studio, no jewellery. Total € 64.',
       body: `INVOICE C-0313 · to Glitch Magazine
 
-Photographer, 2 h                € 300
-Model, 2 h                       € 250
-Ear cuffs, loan                  €  80
-AI retouch, 3 passes             €  20
-Direction, 2 h                   € 100
+Image generation, 96 images     € 18
+Upscale, 4K                      €  6
+Direction, 0.5 h                 € 40
+Model                            —
+Studio                           —
+Jewellery                        —
 
-Total                            € 750` },
-    { n: 'credit_and_rights.pdf', kind: 'PDF document', date: '13.03.2090 21:30', size: '1 KB', sum: 'Credit and rights form: photograph by Y., jewellery cast by hand, chrome on the skin generated. Asks for the credit “photograph with generated elements”.',
-      body: `CREDIT AND RIGHTS · issue 08
+Total                            € 64` },
+    { n: 'picture_desk_check.txt', kind: 'Text document', date: '14.03.2090 08:20', size: '1 KB', sum: 'Picture desk check: no camera, no photographer. Software “GENERA Studio”, source “text-to-image”. No loan slip for the ear spikes.',
+      body: `PICTURE DESK · file check before print
+look_C_final.jpg
 
-Photograph          Y., Atelier C
-Jewellery           ear cuffs, cast by hand
-Chrome on skin      generated, GENERA Retouch 3
-Model release       signed, covers the retouch
+Created        13.03.2090 23:31
+Camera         —
+Photographer   —
+Software       GENERA Studio 6.2
+Source         text-to-image
+Size           3840 × 4627 px
 
-Credit line asked for:
-“Atelier C · photograph with generated elements”` },
-    { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 21:12', size: '3 KB', sum: 'Email: “The ear pieces are steel, she wore them for two hours. The lines on her face were added afterwards with the retouch tool.”',
-      eml: { from: 'Y. (Atelier C) <y@atelier-c.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Chrome portrait, with a note', date: '13.03.2090 21:12' },
+Note: no loan slip or maker on file
+for the ear spikes.` },
+    { n: 'email_to_editor.eml', kind: 'Email', date: '13.03.2090 23:38', size: '3 KB', sum: 'Email: “No model, no shoot: the ear spikes are part of the picture, not real pieces.”',
+      eml: { from: 'Y. (Atelier C) <y@atelier-c.example>', to: 'Lumi <lumi@glitch-magazine.example>', subject: 'Chrome portrait for issue 08', date: '13.03.2090 23:38' },
       body: `Hi Lumi,
 
-The portrait is a real shoot. The ear pieces are steel and she wore them for two hours, so they are in the photograph.
+Here is the chrome portrait for the future issue. I art-directed it with the new tool: no model, no shoot, and the ear spikes are part of the picture, not real pieces.
 
-The liquid lines on her face and neck were not there on set. I added them afterwards with the retouch tool, three passes, choosing where each one runs. I can send you the frame from before if you want to see the difference.
-
-Please credit it as a photograph with generated elements.
+I can make the chrome heavier or lighter in a minute.
 
 Y.` }],
   'garment-0': [
@@ -1408,7 +1442,7 @@ const TOOLS = [
   { k: 'grain', name: 'Grain', sub: 'the surface', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h.01M11 7h.01M15 9h.01M8 12h.01M12 11h.01M16 13h.01M7 16h.01M11 15h.01M15 17h.01" stroke-width="2.6" stroke-linecap="round"/></svg>' },
 ];
 /* the fifth tool finds no marks: it wipes the work against another version from the same series, so she can see for herself what changed */
-TOOLS.push({ k: 'compare', name: 'Compare', sub: 'another version', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M12 2v20"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2" opacity=".7"/></svg>' });
+TOOLS.push({ k: 'compare', name: 'Compare', sub: 'side by side', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M12 2v20"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2" opacity=".7"/></svg>' });
 const REF = { 'gown-mermaid': ['art/p/gown-render-5.jpg', 'the same look, another final'], 'gown-slash': ['art/p/gown-render-38.jpg', 'the same notes, another final'], 'gown-cape': ['art/gown-mermaid.jpg', 'another final from his sketches'], 'environment-4': ['art/environment-0.jpg', 'another version'], 'hairstyle-4': ['art/garment-0.jpg', 'another version'], 'chrome-c': ['art/chrome-b.jpg', 'another in the series'], 'chrome-a': ['art/chrome-b.jpg', 'another in the series'], 'chrome-b': ['art/chrome-c.jpg', 'another in the series'], 'garment-4': ['art/garment-0.jpg', 'another version'], 'fashion-b': ['art/fashion-a.jpg', 'another in the series'], 'room-a': ['art/room-c.jpg', 'another in the series'], 'room-b': ['art/room-c.jpg', 'another in the series'] };
 const CMP_SAW = [['figure', 'the figure'], ['surface', 'the fabric or skin'], ['room', 'the room around it'], ['nothing', 'nothing I can see']];
 /* what she takes a mark to mean. Finding it is half the job; reading it is the other half, and she can read it wrong */
@@ -1573,7 +1607,7 @@ $('#roseAv').innerHTML = roseSVG(); $('#pipAv').innerHTML = pipSVG();
 /* ---------- the office: the story before the dream ---------- */
 const OFFICE_LINES = ['Issue 08 goes out tomorrow. Last checks. My name’s on it.', `${WORKS[1].title}, page seven. ${MAKER_TXT[WORKS[1].maker]}. Placed.`, 'What… what is this?', 'The labels moved. Two are blank. ARCHIVE did it, on its own.', 'A wrong label ruins an artist. Or it’s fraud, under my name.', '“Go into your memory and find it.”', 'My memory? I’ve seen these pictures every day for a month…', 'The folders are locked till morning. There’s nothing else.', 'Okay. Eyes closed. Take me in.'];
 /* the Archive's red message, typed out on her screen while the camera is in close */
-const MEM_MSG = 'Something went wrong.\nThe authors got mixed: I can’t tell who made what any more.\nAnd some of the images are gone from the drive.\n\nBut I still have them, in my memory.\nCome inside it, and you can check them there.\n\nPress OK.';
+const MEM_MSG = 'Something went wrong.\nThe authors got mixed: I can’t tell who made what any more.\nAnd some of the images are gone from the drive.\n\nBut I still have them, in my memory.\nCome inside it, and you can check them there.';
 function archiveMessage(done){ const e = $('#appErr'), b = $('#appErrBody'); e.querySelector('.eh').textContent = '⚠ ERROR'; e.querySelector('.ef').hidden = true; e.classList.add('msg'); b.textContent = '';
   let i = 0; const iv = setInterval(() => { if (OFFICE_OFF){ clearInterval(iv); return; } i += 4; b.textContent = MEM_MSG.slice(0, i) + (i < MEM_MSG.length ? '▌' : '');
     /* typed out: an OK button, and it waits. A click anywhere on the screen, or Enter, presses it */
@@ -1832,7 +1866,8 @@ window.keyHint = (box, items, near) => { const sig = JSON.stringify(items); box.
 const plainHint = (box, text) => { box.classList.remove('keys', 'near'); box.dataset.sig = ''; box.textContent = text; };
 const PLANET_KEYS = [[['W', 'A', 'S', 'D'], 'walk'], [['Space'], 'jump'], [['Drag'], 'look'], [['V'], 'view'], [['M'], 'map']];
 /* a line can bring something with it: the map opens while the Archive talks about it, and closes again on the next line */
-const INTRO_P = [['Lumi. You’re inside my memory.'], ['I made this map for you, so you can find your way around my memory. It’s top left: press M to open or close it.', () => { MINI.ready = true; MINI.on = true; }], ['Three works. For each: human, machine, or both?', () => { MINI.on = false; }], ['If you need help, press Help (Q). I’ll hear you anywhere in here.'], ['There’s a little report in your notebook (R). Fill it in with the evidence and clues you find. It makes it easier.'], ['Follow the glowing arrows on the floor to the Atelier Bank.'], ['Good luck. I hope you can find the truth.']];
+/* kept to three lines, so she can walk sooner */
+const INTRO_P = [['Lumi, you’re inside my memory. Three looks lost their labels. For each one: human-made, AI-generated, or human + AI?'], ['Here’s a map, top left (M). Need help? Press Q. Your notebook is R.', () => { MINI.ready = true; MINI.on = true; }], ['Follow the glowing arrows to the Atelier Bank. Good luck.', () => { MINI.on = false; }]];
 const CAT_LINES_P = { CHROME: ['Chrome Bank.'], GARMENT: ['The Lookbook Bank. The shoot pages of the issue.'], GOWN: ['The Atelier Bank. Three finished looks for the issue. Their process files are in each picture’s folder.'], ENVIRONMENT: ['Environment Bank.'], ILLUSTRATION: ['Illustration Hall. Check the hands and lines.'], DIGITAL_FASHION: ['Fashion Hall. Don’t trust everything.'], ROOMS: ['Rooms Hall. Count the lights.'] };
 function choose(who, text, options){ return new Promise(res => { $('#chWho').textContent = who; $('#chText').textContent = text; const b = $('#chBtns'); b.replaceChildren();
   options.forEach((o, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn' + (i ? ' ghost' : ''); bt.textContent = o.label; bt.addEventListener('click', () => { $('#choice').hidden = true; res(o.value); }); b.appendChild(bt); }); $('#choice').hidden = false; }); }
@@ -1877,6 +1912,8 @@ function updateGoal(){ if (!IN_PLANET) return; const S = PLANET.sites;
 function planetEvent(type, data){
   if (type === 'near'){ const hint = $('#planetHint'), act = $('#actBtn');
     if (!data){ if (COARSE_T) plainHint(hint, 'stick to walk · drag to look'); else keyHint(hint, PLANET_KEYS); act.hidden = true; return; }
+    /* close to a look but not on its circle yet: say where to stand */
+    if (data.kind === 'close'){ plainHint(hint, `stand on the glowing circle to look at ${data.title}`); act.hidden = true; return; }
     /* on a keyboard the hint shows a glowing E key; the button only shows on touch screens */
     if (data.kind === 'work'){ if (COARSE_T) plainHint(hint, `tap · ${data.title}`); else keyHint(hint, [[['E'], `step into ${data.title}`]], true); act.textContent = 'Step in ▶'; act.hidden = !COARSE_T; }
     else { if (COARSE_T) plainHint(hint, STATE.restore ? 'tap · wake up' : 'tap · the core'); else keyHint(hint, [[['E'], STATE.restore ? 'wake up' : 'look into the core']], true); act.textContent = STATE.restore ? 'Wake up ▶' : 'Look in ▶'; act.hidden = !COARSE_T; } }
@@ -1888,8 +1925,8 @@ function planetEvent(type, data){
 }
 let PAPER_W = null;
 function openFrame(w){ if (w && !w.tracked){ w.tracked = true; window.glitchTrack(`opened ${w.title}`); } PLANET.paused = true; FRAME = true; $('#actBtn').hidden = true; $('#world').hidden = false; $('#world').classList.add('over'); go(w ? [w.cat, w.id] : ['system']);
-  /* stepping into a work shows its two folders first: she opens the artwork herself */
-  PAPER_W = w || null; if (w){ if (!w.at) w.at = gameClock(); w.entered = true; /* the notebook page waits: it opens once she opens the artwork folder (openImage) */ } }
+  /* stepping into a work opens the picture straight away (no folder screen to click first) */
+  PAPER_W = w || null; if (w){ if (!w.at) w.at = gameClock(); w.entered = true; openImage(w); } }
 function closeFrame(){ closeViewer(); closeInspect(); $('#world').hidden = true; $('#pip').hidden = true; $('#paper').hidden = true; document.body.classList.remove('paper', 'paperopen'); PAPER_W = null; FRAME = false; PLANET.paused = false; }
 /* her report page for the work she is in: she answers on the paper while she looks at the picture and the files */
 /* the questions on her page. A gut call from the picture alone, what she notices, the evidence as it comes in, what weighs most,
@@ -1911,13 +1948,14 @@ function renderPaper(w){ const P = $('#paper'); P.replaceChildren(); const i = W
   const aDone = filed || !!w.aDone, bDone = filed || !!w.bDone; let fileBtn = null, aBtn = null, bBtn = null;
   const ta = (key, ph, lock = filed) => { const t = document.createElement('textarea'); t.rows = 2; t.maxLength = 300; t.placeholder = ph; t.value = w[key] || ''; t.disabled = lock; t.addEventListener('input', () => { w[key] = t.value.trim(); }); t.addEventListener('keydown', e => e.stopPropagation()); P.append(t); return t; };
   const sel = (opts, get, set, lock, empty) => { const s = blank(opts, () => (get() == null ? '' : String(get())), v => { set(v); check(); }, empty); s.disabled = lock; return s; };
-  const stars = (get, set, lock) => { const sp = el('span', 'stars'); const bs = []; const paint = () => bs.forEach((b, i) => b.classList.toggle('on', i < (get() || 0)));
-    for (let i = 1; i <= 5; i++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.disabled = lock; b.addEventListener('click', () => { set(i); paint(); check(); }); sp.appendChild(b); bs.push(b); } paint(); return sp; };
+  const stars = (get, set, lock) => { const sp = el('span', 'stars'); const bs = []; const paint = () => bs.forEach((b, i) => { b.classList.toggle('on', i < (get() || 0)); b.setAttribute('aria-pressed', String(get() === i + 1)); });
+    for (let i = 1; i <= 5; i++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', `${i} of 5 stars`); b.disabled = lock; b.addEventListener('click', () => { set(i); paint(); check(); }); sp.appendChild(b); bs.push(b); } paint(); return sp; };
   const MKO = MK.map(m => [m, lcMk(m)]), SURE_O = [['1', 'a guess'], ['2', 'not very sure'], ['3', 'fairly sure'], ['4', 'sure'], ['5', 'certain']];
   /* three parts, like a case file: what she thinks at a glance, what she found and what each clue points to, then her call */
   const READO = [['human', 'a person'], ['ai', 'a machine'], ['both', 'a person and a machine'], ['unsure', 'can’t tell']];
   const sec = (t, sub) => { const h = el('div', 'psec', t); if (sub) h.append(el('i', null, sub)); P.append(h); };
-  const ask = (q, ...parts) => { const p = line(el('span', 'k', q)); parts.forEach(x => p.append(' ', x)); return p; };
+  /* screen readers: the dropdown and the stars carry the question as their name */
+  const ask = (q, ...parts) => { const p = line(el('span', 'k', q)); parts.forEach(x => { if (x && x.tagName === 'SELECT') x.setAttribute('aria-label', q); else if (x && x.classList && x.classList.contains('stars')){ x.setAttribute('role', 'group'); x.setAttribute('aria-label', q); } p.append(' ', x); }); return p; };
   /* A · the gut call, from the picture alone, before any tool. It locks once she starts investigating */
   sec('A · First look', aDone ? 'done' : '');
   /* kept simple: three quick answers before any tool */
@@ -2253,7 +2291,7 @@ function snap(){ const I = INS; if (!I) return; const w = I.w; if (scopeLocked(w
     const an = ph.animate([{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 }, { transform: 'translate(0,0) scale(.9) rotate(-4deg)', opacity: 1, offset: 0.35 }, { transform: `translate(${dx}px,${dy}px) scale(.14) rotate(8deg)`, opacity: 0.2 }], { duration: 850, delay: 180, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }); an.onfinish = () => ph.remove(); }
   insStatus(`Snapped (${w.snaps.length}). It’s in your notebook: write what it shows.`);
   /* the snapshot goes straight into her notebook, open at its own text box, ready to type in */
-  setTimeout(() => { if (PAPER_W !== w) return; if (document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); if (innerWidth <= 700) document.body.classList.add('paperopen'); syncNbBtn();
+  setTimeout(() => { if (PAPER_W !== w) return; if (document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); if (innerWidth <= 520) document.body.classList.add('paperopen'); syncNbBtn();
     const ta = $(`#paper textarea[data-snap="${w.snaps.length - 1}"]`); if (ta){ ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => ta.focus({ preventScroll: true }), 350); } }, 1100);
   if (PAPER_W === w && document.activeElement?.tagName !== 'TEXTAREA') renderPaper(w); }
 /* the Human–AI slider, from the Perception Paradox exhibition. Once a work is filed she sees its whole series, from the human
@@ -2347,9 +2385,9 @@ const scopeLocked = w => !w.aDone && !w.verdict;
 function unlockScope(w, reveal){ if (!INS || INS.w !== w) return; const lk = scopeLocked(w), tl = $('#iTools'); [...tl.children].forEach((b, i) => { b.disabled = lk; b.classList.toggle('locked', lk); b.style.setProperty('--i', i); });
   tl.classList.toggle('away', lk); $('#iStage .toolcall')?.remove();
   if (!lk && reveal){ tl.classList.add('reveal'); setTimeout(() => tl.classList.remove('reveal'), 2600);
-    const c = el('div', 'toolcall'); c.append(el('b', null, '◀ Your tools'), el('span', null, 'Pick one, then move it over the picture.')); $('#iStage').appendChild(c); setTimeout(() => c.remove(), 12000); }
+    const c = el('div', 'toolcall'); c.append(el('b', null, '▲ Your tools'), el('span', null, 'Pick one, then move it over the picture.')); $('#iStage').appendChild(c); setTimeout(() => c.remove(), 12000); }
   INS.scope.style.visibility = lk ? 'hidden' : ''; const sb = $('#iStage .snap'); if (sb) sb.style.visibility = lk ? 'hidden' : '';
-  insStatus(lk ? 'First look: just look at it. Answer A · First look on your page to unlock the tools.' : 'Tools unlocked. Look closely, and snap (P) what you notice.'); }
+  insStatus(lk ? 'Look first. Then answer on the right to open the tools.' : 'Tools open. Look closely, and snap (P) what you notice.'); }
 function insTick(dt){ const I = INS, w = I.w; const bars = [...$('#iSig').children], sig = v => bars.forEach((b, i) => b.classList.toggle('on', i < Math.round(v * 5)));
   if (scopeLocked(w)) return;
   if (I.tool === 'xray' && I.last && !I.ask && !w.verdict) xrayTick(dt);
@@ -2382,10 +2420,12 @@ function cmpPicker(on){ const old = $('#iStage .cmppick'); if (old) old.remove()
 /* the look she examined before this one (the last different one), for Compare */
 let PREV_W = null, LAST_OPEN = null;
 function closeInspect(){ if (!INS && $('#inspect').hidden) return; if (INS) cancelAnimationFrame(INS.raf); $('#inspect').hidden = true; INS = null; if (!$('#world').hidden) render(); }
-$('#iClose').addEventListener('click', closeInspect);
+/* done / Esc on a look in the Archive: there is no folder screen behind it any more, so she goes straight back to the room */
+function closeLook(){ closeInspect(); if (IN_PLANET && FRAME && PAPER_W) closeFrame(); }
+$('#iClose').addEventListener('click', closeLook);
 /* the notebook in the scope: on a narrow screen the question page opens over the picture and closes again; on a wide one it is already beside it, so it scrolls to the top and flashes */
-function scopeNotebook(){ if (!PAPER_W) return; noteSeen(); if (innerWidth <= 700){ document.body.classList.toggle('paperopen'); } else { const p = $('#paper'); p.scrollTop = 0; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); } syncNbBtn(); }
-function syncNbBtn(){ const b = $('#iNb'); if (b) b.classList.toggle('on', document.body.classList.contains('paperopen') && innerWidth <= 700); }
+function scopeNotebook(){ if (!PAPER_W) return; noteSeen(); if (innerWidth <= 520){ document.body.classList.toggle('paperopen'); } else { const p = $('#paper'); p.scrollTop = 0; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); } syncNbBtn(); }
+function syncNbBtn(){ const b = $('#iNb'); if (b) b.classList.toggle('on', document.body.classList.contains('paperopen') && innerWidth <= 520); }
 $('#iNb').addEventListener('click', scopeNotebook);
 /* her notebook, open under whatever she is looking at. She writes a line, it goes into the case */
 function notebookBox(w, about){ const nb = document.createElement('div'); nb.className = 'nb'; const h = document.createElement('div'); h.className = 'nbh'; h.textContent = `Notebook · ${w.title} · ${about}`;
@@ -2615,10 +2655,10 @@ addEventListener('keydown', e => { if (e.target.closest && e.target.closest('inp
   if (HALL_MODE){ if (HS && e.code === 'Escape'){ e.preventDefault(); hallScopeClose(); } return; }
   if (IN_PLANET && e.code === 'KeyR' && !DOC_FINAL){ e.preventDefault(); if (!$('#inspect').hidden && PAPER_W && !qsOpen()) scopeNotebook(); else if (qsOpen()) closeQs(); else openQs(); return; }
   /* Esc in the scope closes the notebook first, if it is open over the picture */
-  if (!$('#inspect').hidden && e.code === 'Escape' && document.body.classList.contains('paperopen') && innerWidth <= 700){ e.preventDefault(); document.body.classList.remove('paperopen'); syncNbBtn(); return; }
+  if (!$('#inspect').hidden && e.code === 'Escape' && document.body.classList.contains('paperopen') && innerWidth <= 520){ e.preventDefault(); document.body.classList.remove('paperopen'); syncNbBtn(); return; }
   if (qsOpen() && e.code === 'Escape'){ e.preventDefault(); closeQs(); return; }
   if (!$('#dawn').hidden && !DOC_FINAL && e.code === 'Escape'){ closeDraft(); return; }
-  if (!$('#inspect').hidden){ if (e.code === 'Escape'){ e.preventDefault(); closeInspect(); } else if (e.code === 'KeyP' && INS && !INS.ask){ e.preventDefault(); snap(); } else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && INS && INS.tool === 'history' && INS.w.slider){ e.preventDefault(); setLevel((INS.level == null ? 0 : INS.level) + (e.code === 'ArrowRight' ? 1 : -1)); } else if (/^Digit[1-9]$/.test(e.code)){ const t = INS && INS.tools[+e.code.slice(5) - 1]; if (t) setTool(t.k); } else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && INS && !INS.ask && TURNS[INS.w.id] && !['compare', 'history', 'xray', 'pattern'].includes(INS.tool)){ e.preventDefault(); turnTo(INS.angle + (e.code === 'ArrowRight' ? 1 : -1)); } return; }
+  if (!$('#inspect').hidden){ if (e.code === 'Escape'){ e.preventDefault(); closeLook(); } else if (e.code === 'KeyP' && INS && !INS.ask){ e.preventDefault(); snap(); } else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && INS && INS.tool === 'history' && INS.w.slider){ e.preventDefault(); setLevel((INS.level == null ? 0 : INS.level) + (e.code === 'ArrowRight' ? 1 : -1)); } else if (/^Digit[1-9]$/.test(e.code)){ const t = INS && INS.tools[+e.code.slice(5) - 1]; if (t) setTool(t.k); } else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && INS && !INS.ask && TURNS[INS.w.id] && !['compare', 'history', 'xray', 'pattern'].includes(INS.tool)){ e.preventDefault(); turnTo(INS.angle + (e.code === 'ArrowRight' ? 1 : -1)); } return; }
   if ($('#world').hidden){ if (IN_PLANET && window.PLANET && !PLANET.paused && $('#choice').hidden && (e.code === 'KeyE' || e.code === 'Enter') && !(e.target.closest && e.target.closest('button'))){ e.preventDefault(); PLANET.act(); } return; } if (e.code === 'Escape'){ e.preventDefault(); up(); } else if (e.code === 'KeyF'){ sniff(); } else if (e.code === 'KeyL'){ useLens(); } });
 
 /* ---------- the restore: dawn and the report ---------- */
@@ -2645,21 +2685,25 @@ const CREDIT_TXT = { human: 'made by a person', ai: 'made by AI', both: 'made by
 function renderMagFinal(){ const d = $('#doc'); d.replaceChildren(); $('#dawn').classList.add('magmode');
   const right = WORKS.filter(w => w.verdict === w.maker).length, blanks = WORKS.filter(w => !w.shown).length, st = n => n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '—';
   /* kept short: the truth for each look in one line, then her decision. Keep it in issue 08, or drop it */
-  const open = el('header', 'fo'); open.append(el('div', 'fmast', 'GLITCH'), el('h2', 'fh', 'Who made what'),
+  /* the same chrome Glitch logo as the cover and the Thank you card */
+  const mast = el('div', 'fmast'), logo = el('img'); logo.src = 'art/glitch-logo.png'; logo.alt = 'Glitch'; logo.draggable = false; mast.append(logo);
+  const open = el('header', 'fo'); open.append(mast, el('h2', 'fh', 'Who made what'),
     el('p', 'fsf', `The labels are back. You got ${right} of ${WORKS.length} right. Now decide: does each look stay in issue 08?`));
   d.append(open);
   WORKS.forEach((w, i) => { const ok = w.verdict === w.maker, sec = el('section', 'fl' + (i % 2 ? ' flip' : '')); sec.id = 'case-' + w.id;
     const fig = el('figure', 'ffig'), im = el('img'); im.src = w.src; im.alt = w.title; im.draggable = false; fig.append(im);
     const tx = el('div', 'ftx'); tx.append(el('div', 'fn', `0${i + 1}`), el('h3', null, w.title));
-    const said = el('p', 'fsaid'); said.append('You said ', el('b', null, w.verdict ? MAKER_TXT[w.verdict] : 'nothing'), '. It is ', el('b', ok ? 'ok' : 'no', MAKER_TXT[w.maker]), '.'); tx.append(said, el('span', 'fstamp ' + (ok ? 'ok' : 'no'), ok ? 'Right' : 'Wrong'));
+    const said = el('p', 'fsaid'); said.append('You said ', el('b', null, w.verdict ? lcMk(w.verdict) : 'nothing'), '. It is ', el('b', ok ? 'ok' : 'no', lcMk(w.maker)), '.'); tx.append(said, el('span', 'fstamp ' + (ok ? 'ok' : 'no'), ok ? 'Right' : 'Wrong'));
     /* her decision, now that she knows: the look stays in the issue or goes */
     const btns = el('div', 'fkeep'), mk = (v, t) => { const b = el('button', 'fk' + (w.keep === v ? ' on' : ''), t); b.type = 'button'; b.addEventListener('click', () => { w.keep = v; btns.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sec.classList.toggle('dropped', !v); window.glitchTrack(`${v ? 'kept' : 'dropped'} ${w.title}`); dawnCount(); }); btns.append(b); };
     mk(true, 'Keep it'); mk(false, 'Drop it'); if (w.keep === false) sec.classList.add('dropped'); tx.append(btns);
     sec.append(fig, tx); d.append(sec); });
   const last = el('section', 'flast'); last.append(el('h3', null, 'Last words'),
-    para('This future: ', blank([['want', 'I want it'], ['unsure', 'not like this'], ['reject', 'no']], () => TRUST.future, v => { TRUST.future = v; }), '. Pictures should be made by ', blank([['people', 'people'], ['machines', 'machines'], ['both', 'both']], () => TRUST.makers, v => { TRUST.makers = v; }), '. Next time the Archive helps, I’ll ', blank([['yes', 'trust it'], ['lens', 'check it'], ['no', 'refuse']], () => TRUST.trustNext, v => { TRUST.trustNext = v; }), '.'),
+    para('This future: ', blank([['want', 'I want it'], ['unsure', 'I’m not sure'], ['reject', 'I don’t want it']], () => TRUST.future, v => { TRUST.future = v; }), '. Pictures should be made by ', blank([['people', 'humans'], ['machines', 'AI'], ['both', 'humans + AI']], () => TRUST.makers, v => { TRUST.makers = v; }), '. Next time the Archive helps, I’ll ', blank([['yes', 'trust it'], ['lens', 'check it'], ['no', 'refuse']], () => TRUST.trustNext, v => { TRUST.trustNext = v; }), '.'),
     el('div', 'sig', 'Lumi'));
   d.append(last);
+  /* screen readers: each blank says what it is for */
+  last.querySelectorAll('select').forEach((s, i) => s.setAttribute('aria-label', ['This future', 'Pictures should be made by', 'Next time the Archive helps, I’ll'][i]));
   $('#dawnCount').textContent = ''; dawnCount(); $('#dawn .page').scrollTop = 0; }
 function renderDoc(final){ DOC_FINAL = final; if (final) return renderMagFinal(); $('#dawn').classList.remove('magmode'); const d = $('#doc'); d.replaceChildren();
   const hd = el('div', 'hd'); hd.append(el('span', 'k', 'Glitch · issue 08'), el('span', 't', 'Who made what'), el('span', 'k', `Lumi · ${final ? 'after' : 'during'}`));
@@ -2706,7 +2750,7 @@ function renderDoc(final){ DOC_FINAL = final; if (final) return renderMagFinal()
       const note = el('input', 'fill'); note.type = 'text'; note.maxLength = 160; note.placeholder = 'note (optional)'; note.value = w.note || ''; note.addEventListener('input', () => { w.note = note.value.trim(); }); d.append(para(note)); }
     const clr = el('div', 'pno', `— ${i + 2} —`); clr.style.clear = 'both'; d.append(clr); });
   if (final) d.append(el('h3', null, 'Last words'));
-  if (final){ d.append(para('This future: ', blank([['want', 'I want it'], ['unsure', 'not like this'], ['reject', 'no']], () => TRUST.future, v => { TRUST.future = v; }), '. Pictures should be made by ', blank([['people', 'people'], ['machines', 'machines'], ['both', 'both']], () => TRUST.makers, v => { TRUST.makers = v; }), '. Next time the Archive helps, I’ll ', blank([['yes', 'trust it'], ['lens', 'check it'], ['no', 'refuse']], () => TRUST.trustNext, v => { TRUST.trustNext = v; }), '.'));
+  if (final){ d.append(para('This future: ', blank([['want', 'I want it'], ['unsure', 'I’m not sure'], ['reject', 'I don’t want it']], () => TRUST.future, v => { TRUST.future = v; }), '. Pictures should be made by ', blank([['people', 'humans'], ['machines', 'AI'], ['both', 'humans + AI']], () => TRUST.makers, v => { TRUST.makers = v; }), '. Next time the Archive helps, I’ll ', blank([['yes', 'trust it'], ['lens', 'check it'], ['no', 'refuse']], () => TRUST.trustNext, v => { TRUST.trustNext = v; }), '.'));
     d.append(el('div', 'sig', 'Lumi')); }
   $('#dawnCount').textContent = ''; dawnCount(); renderSide(final); $('#dawn .page').scrollTop = 0; }
 /* the left page: the open case drawn as an old plate, with its counts; the ribbons pick which case */
@@ -2740,10 +2784,10 @@ function openQs(w){ if (FRAME && PAPER_W && !document.body.classList.contains('n
 function closeQs(){ if (!document.body.classList.contains('nbq')) return; document.body.classList.remove('nbq'); $('#paper').hidden = true; PAPER_W = null; if (window.PLANET && IN_PLANET && !FRAME) PLANET.paused = false; }
 const qsOpen = () => document.body.classList.contains('nbq');
 $('#docClose').addEventListener('click', closeDraft); $('#dawn').addEventListener('click', e => { if (e.target === e.currentTarget && !DOC_FINAL) closeDraft(); }); $('#repBtn').addEventListener('click', openDraft); $('#repBtn2').addEventListener('click', openDraft);
-$('#nbTab').addEventListener('click', () => { if (DOC_FINAL) return; if (qsOpen()) closeQs(); else if (FRAME && PAPER_W && innerWidth <= 700) document.body.classList.toggle('paperopen'); else openQs(); });
+$('#nbTab').addEventListener('click', () => { if (DOC_FINAL) return; if (qsOpen()) closeQs(); else if (FRAME && PAPER_W && innerWidth <= 520) document.body.classList.toggle('paperopen'); else openQs(); });
 function openDawn(){ let gained = 0; WORKS.forEach(w => { if (w.verdict === w.maker) gained += w.bet * 2; }); INK.v += gained; renderDoc(true); $('#printBtn').hidden = false; $('#docClose').hidden = true; $('#dawn').hidden = false; }
 function dawnCount(){ if (typeof FILED !== 'undefined' && FILED) return; if (!DOC_FINAL){ $('#dawnCount').textContent = 'R, Esc or click outside to close'; return; } const left = WORKS.filter(w => w.keep == null).length, words = TRUST.future && TRUST.makers && TRUST.trustNext, closing = !left && words;
-  $('#dawnCount').textContent = closing ? 'ready' : left ? `keep or drop ${left} more` : 'fill the last words'; $('#printBtn').disabled = !closing; }
+  $('#dawnCount').textContent = closing ? 'ready to send' : left ? `keep or drop ${left} more look${left > 1 ? 's' : ''}` : 'fill in the last words'; $('#printBtn').disabled = !closing; }
 /* no layout at the end any more: Keep or Drop already decided what is in the issue. The kept looks are placed by themselves,
    the one she liked most (her stars once she knew more) on the cover, then a full page, then a quarter page; dropped looks stay out */
 function placeKept(){ const kept = WORKS.filter(w => w.keep !== false).sort((a, b) => (b.rate2 || b.rate1 || 0) - (a.rate2 || a.rate1 || 0)), slots = ['cover', 'full', 'quarter'];
@@ -2751,9 +2795,11 @@ function placeKept(){ const kept = WORKS.filter(w => w.keep !== false).sort((a, 
 /* the game ends here, on Who made what: no magazine page after it. Sign and file still places the kept looks and saves the results
    (openReport does the counting and sending), then the report stays hidden and the button turns into Play again */
 var FILED = false;
-$('#printBtn').addEventListener('click', () => { if (FILED){ location.reload(); return; } FILED = true; placeKept(); openReport(); $('#report').hidden = true; $('#dawn').hidden = false;
-  document.querySelectorAll('#dawn .fk').forEach(b => { b.disabled = true; }); $('#printBtn').textContent = 'Play again'; $('#printBtn').disabled = false;
-  $('#dawnCount').textContent = `Filed. Thanks for playing · ${$('#repSaved').textContent}`; });
+/* Send it: saves the results, then the last screen is a thank-you card on top of the page */
+$('#printBtn').addEventListener('click', () => { if (FILED) return; FILED = true; placeKept(); openReport(); $('#report').hidden = true; $('#dawn').hidden = false;
+  document.querySelectorAll('#dawn .fk').forEach(b => { b.disabled = true; }); $('#printBtn').disabled = true; $('#printBtn').textContent = 'Sent';
+  $('#dawnCount').textContent = 'Sent'; $('#thxSaved').textContent = $('#repSaved').textContent; $('#thanks').hidden = false; });
+$('#thxBtn').addEventListener('click', () => location.reload());
 /* the last thing she sees is the magazine itself, not a table: a cover and an inside page laid out from her own "run it as" choices.
    The look she ran as the cover fills the cover; full and quarter pages sit inside at those sizes; what she did not run is listed, greyed, as left out.
    Every look carries its real maker, what she said, and how much she liked it before and after knowing */

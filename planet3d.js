@@ -182,8 +182,9 @@ function buildGallery(def){
     const fix = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.34, 12), STEEL); fix.position.set(x, 4.5, -5.1); fix.rotation.x = -0.85; P.add(fix);
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.8, H + 1.8), new THREE.MeshBasicMaterial({ map: RADIAL, color: new THREE.Color(0.9, 0.93, 1).multiplyScalar(0.32), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); pool.position.set(x, yc + 0.25, -6.38); P.add(pool);
     const plaque = plaqueSign('ABC'[j], wk.title); plaque.position.set(x + W / 2 + 0.62, 1.45, -6.38); P.add(plaque);
-    /* a ring on the floor where she stands to step in */
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.62, 40), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: 0.35, toneMapped: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.17, -4.0); P.add(ring);
+    /* a ring on the floor where she stands to step in: big and bright, with a faint fill, so it reads as a spot to stand on */
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.0, 48), new THREE.MeshBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: 0.55, toneMapped: false, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.17, -4.0); P.add(ring);
+    const fill = new THREE.Mesh(new THREE.CircleGeometry(0.85, 48), new THREE.MeshBasicMaterial({ color: 0xbff6ff, transparent: true, opacity: 0.1, toneMapped: false, depthWrite: false, side: THREE.DoubleSide })); fill.position.z = -0.002; ring.add(fill);
     const vw = wp(x, -4.0); G.works.push({ ...wk, src, view: new V3(vw.x, 0, vw.z), letter: 'ABC'[j], ring, pic }); });
   GALLERIES.push(G); return G;
 }
@@ -229,9 +230,16 @@ const SCREENS = (() => { /* what the screens in here show: the nine pictures, co
 const CRT_BODY = new THREE.MeshStandardMaterial({ color: 0x3e424a, roughness: 0.38, metalness: 0.8 }), CABLE = new THREE.MeshStandardMaterial({ color: 0x08090b, roughness: 0.55, metalness: 0.2 }), CABLE_RED = new THREE.MeshStandardMaterial({ color: 0x9199a5, roughness: 0.32, metalness: 0.95 });
 /* monitors are gathered up and merged: one mesh for all the cases, one for each kind of picture */
 const CRTS = { body: [], scr: new Map(), M: new THREE.Matrix4(), one: new V3(1, 1, 1) };
-function placeCRT(w, pos, quat, mat){ const h = w * 0.78, d = w * 0.8; CRTS.M.compose(pos, quat, CRTS.one);
-  CRTS.body.push(new THREE.BoxGeometry(w, h, d * 0.5).applyMatrix4(CRTS.M), new THREE.BoxGeometry(w * 0.7, h * 0.7, d * 0.5).translate(0, 0, -d * 0.45).applyMatrix4(CRTS.M));
-  if (!CRTS.scr.has(mat)) CRTS.scr.set(mat, []); CRTS.scr.get(mat).push(new THREE.PlaneGeometry(w * 0.82, h * 0.78).translate(0, 0, d * 0.25 + 0.012).applyMatrix4(CRTS.M)); }
+function placeCRT(w, pos, quat, mat){ const h = w * 0.78, d = w * 0.8, snow = mat === SCREENS.stat; CRTS.M.compose(pos, quat, CRTS.one);
+  CRTS.body.push(new THREE.BoxGeometry(w, h, d * 0.5).applyMatrix4(CRTS.M)); if (!snow) CRTS.body.push(new THREE.BoxGeometry(w * 0.7, h * 0.7, d * 0.5).translate(0, 0, -d * 0.45).applyMatrix4(CRTS.M));
+  if (!CRTS.scr.has(mat)) CRTS.scr.set(mat, []); const L = CRTS.scr.get(mat), o = 0.012, dd = d * 0.5;
+  L.push(new THREE.PlaneGeometry(w * 0.82, h * 0.78).translate(0, 0, dd / 2 + o).applyMatrix4(CRTS.M));
+  /* a static TV is static on every face: back, both sides, top and bottom too (no tube behind it) */
+  if (snow) L.push(new THREE.PlaneGeometry(w * 0.82, h * 0.78).rotateY(Math.PI).translate(0, 0, -dd / 2 - o).applyMatrix4(CRTS.M),
+    new THREE.PlaneGeometry(dd * 0.82, h * 0.78).rotateY(Math.PI / 2).translate(w / 2 + o, 0, 0).applyMatrix4(CRTS.M),
+    new THREE.PlaneGeometry(dd * 0.82, h * 0.78).rotateY(-Math.PI / 2).translate(-w / 2 - o, 0, 0).applyMatrix4(CRTS.M),
+    new THREE.PlaneGeometry(w * 0.82, dd * 0.82).rotateX(-Math.PI / 2).translate(0, h / 2 + o, 0).applyMatrix4(CRTS.M),
+    new THREE.PlaneGeometry(w * 0.82, dd * 0.82).rotateX(Math.PI / 2).translate(0, -h / 2 - o, 0).applyMatrix4(CRTS.M)); }
 function flushCRTs(){ if (CRTS.body.length){ const m = new THREE.Mesh(mergeGeometries(CRTS.body), CRT_BODY); m.castShadow = true; scene.add(m); } CRTS.scr.forEach((geos, mat) => scene.add(new THREE.Mesh(mergeGeometries(geos), mat))); CRTS.body = []; CRTS.scr = new Map(); }
 const pickScreen = r => { const v = r(); return v < 0.62 ? SCREENS.art[Math.floor(r() * 9)] : v < 0.8 ? SCREENS.stat : v < 0.92 ? SCREENS.bars : SCREENS.nosig; };
 ANIM.push((t, dt) => SCREENS.tick(dt));
@@ -736,12 +744,16 @@ const nearKey = n => n ? n.kind + ':' + (n.id || '') : '';
 function updateNear(){ /* no screen-tear glitches any more */
   let near = null;
   for (const s of SHARDS){ if (!s.found && Math.hypot(PL.pos.x - s.x, PL.pos.z - s.z) < 1.5){ s.found = true; s.g.visible = false; emit('shard', { workId: s.workId, name: s.name, i: s.i }); } }
-  /* she can step into a work only while she stands on its circle on the floor (the ring is 0.6 m across the middle) */
-  for (const G of GALLERIES){ for (const w of G.works){ if (Math.hypot(PL.pos.x - w.view.x, PL.pos.z - w.view.z) < 0.7){ near = { kind: 'work', id: w.id, cat: G.key, title: w.title }; break; } } if (near) break;
+  /* she can step into a work while she stands on its circle on the floor (the ring is 1 m across the middle).
+     Close to a look but not on its circle: 'close', so the hint says to step onto the circle and that circle pulses */
+  let close = null;
+  for (const G of GALLERIES){ for (const w of G.works){ const d = Math.hypot(PL.pos.x - w.view.x, PL.pos.z - w.view.z); if (d < 1.05){ near = { kind: 'work', id: w.id, cat: G.key, title: w.title }; break; } if (d < 3.2 && (!close || d < close.d)) close = { kind: 'close', id: w.id, title: w.title, d }; } if (near) break;
     if (!G.said && Math.hypot(PL.pos.x - G.at[0], PL.pos.z - G.at[1]) < 14){ G.said = true; emit('gallery', G.key); } }
   if (!near && Math.hypot(PL.pos.x - WELL.x, PL.pos.z - WELL.z) < 4.8) near = { kind: 'well' };
+  if (!near && close){ delete close.d; near = close; }
   if (nearKey(near) !== nearKey(NEAR)){ NEAR = near; emit('near', near); }
-  GALLERIES.forEach(G => G.works.forEach(w => { w.ring.material.opacity = NEAR && NEAR.id === w.id ? 0.9 : 0.35; }));
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+  GALLERIES.forEach(G => G.works.forEach(w => { const on = NEAR && NEAR.id === w.id; w.ring.material.opacity = on && NEAR.kind === 'work' ? 1 : on ? 0.6 + 0.4 * pulse : 0.55; }));
 }
 const _cf = new V3();
 /* is she already at the place the label points to: on the floor of that bank, or at the edge of the core */
@@ -865,7 +877,7 @@ window.PLANET = {
   /* locked: she can't walk or jump yet (the Archive is still talking). focus: the camera's close two-shot of her and the Archive */
   get locked(){ return LOCK; }, set locked(v){ LOCK = !!v; keys.clear(); }, focus(v){ FOCUS = !!v; },
   set onEvent(f){ onEvent = f; },
-  act(){ if (NEAR) emit('act', NEAR); }, get near(){ return NEAR; },
+  act(){ if (NEAR && NEAR.kind !== 'close') emit('act', NEAR); }, get near(){ return NEAR; },
   setGoal(g){ GOAL = g; },
   /* turn her and the camera towards the goal, so the arrows and the beam are right in front of her */
   faceGoal(){ if (!GOAL) return; const R = guideRoute(), dx = R[1][0] - PL.pos.x, dz = R[1][1] - PL.pos.z; PL.yaw = Math.atan2(dx, dz); CAMS.yaw = Math.atan2(-dx, -dz); CAMS.pitch = 0.32; CAMS.lastDrag = simT; }, sites: S, lumiHome(){ LUMI.goal.copy(LUMI.home); }, lumiCome(){ LUMI.goal.set(PL.pos.x + 2.0, 0, PL.pos.z - 1.5); },
